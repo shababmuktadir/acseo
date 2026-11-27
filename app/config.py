@@ -1,7 +1,9 @@
 import os
+from pathlib import Path
 from dotenv import load_dotenv
 
-load_dotenv(override=True)
+ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
+load_dotenv(dotenv_path=ENV_PATH, override=True)
 
 class Settings:
     FIREBASE_API_KEY: str = os.getenv("FIREBASE_API_KEY", "").strip()
@@ -14,7 +16,10 @@ class Settings:
     CF_WORKER_URL: str = os.getenv("CF_WORKER_URL", "").strip().rstrip("/")
     CF_WORKER_SECRET: str = os.getenv("CF_WORKER_SECRET", "").strip()
 
+    GOOGLE_CSE_CX: str = os.getenv("GOOGLE_CSE_CX", "").strip()
+    SERPAPI_API_KEY: str = os.getenv("SERPAPI_API_KEY", "").strip()
     SERPER_API_KEY: str = os.getenv("SERPER_API_KEY", "").strip()
+
     APP_ENV: str = os.getenv("APP_ENV", "development").strip()
 
     @property
