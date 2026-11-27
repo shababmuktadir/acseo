@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ACSEO // Restricted Access</title>
+    <link rel="stylesheet" href="/static/css/brutal.css" />
+</head>
+<body style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
+    <div class="sketch-box" style="width:100%;max-width:400px;padding:28px;">
+        <div style="border-bottom:1px solid #2b2b2b;padding-bottom:14px;margin-bottom:20px;">
+            <div style="font-size:11px;color:#8a8a8a;letter-spacing:0.12em;">PRIVATE SEO WORKSPACE</div>
+            <h1 style="margin:4px 0 0;font-size:20px;letter-spacing:0.08em;">ACSEO // ADMIN LOGIN</h1>
+        </div>
+
+        <form id="loginForm" autocomplete="off">
+            <div style="margin-bottom:14px;">
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:6px;text-transform:uppercase;">Authorized Email</label>
+                <input id="emailInput" type="email" class="sharp-input" placeholder="Enter authorized email" required />
+                <div id="emailGateStatus" style="font-size:11px;margin-top:5px;color:#666;">LOCKED — Email verification required</div>
+            </div>
+
+            <div style="margin-bottom:18px;">
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:6px;text-transform:uppercase;">Password</label>
+                <input id="passwordInput" type="password" class="sharp-input" placeholder="Enter password" required />
+            </div>
+
+            <div id="errorBox" style="display:none;border:1px solid #ff4d4d;color:#ff4d4d;padding:8px 10px;margin-bottom:14px;font-size:12px;"></div>
+
+            <button id="submitBtn" type="submit" class="sharp-btn sharp-btn-primary" style="width:100%;" disabled>
+                SIGN IN
+            </button>
+        </form>
+    </div>
+
+    <script type="module">
+        import { initFirebaseAuth, signInWithEmailAndPassword } from "/static/js/auth.js";
+
+        const emailInput = document.getElementById("emailInput");
+        const passwordInput = document.getElementById("passwordInput");
+        const submitBtn = document.getElementById("submitBtn");
+        const gateStatus = document.getElementById("emailGateStatus");
+        const errorBox = document.getElementById("errorBox");
+        const loginForm = document.getElementById("loginForm");
+
+        let emailAllowed = false;
+        let timer = null;
+
+        emailInput.addEventListener("input", () => {
+            emailAllowed = false;
+            submitBtn.disabled = true;
+            clearTimeout(timer);
+            const val = emailInput.value.trim();
+            if (!val) {
+                gateStatus.textContent = "LOCKED — Email verification required";
+                gateStatus.style.color = "#666";
+                return;
+            }
+            timer = setTimeout(async () => {
+                try {
+                    const res = await fetch("/api/auth/check-email", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ email: val })
+                    });
+                    const data = await res.json();
+                    emailAllowed = Boolean(data.allowed);
+                    submitBtn.disabled = !emailAllowed;
+                    if (emailAllowed) {
+                        gateStatus.textContent = "VERIFIED — Submit unlocked";
+                        gateStatus.style.color = "#ffffff";
+                    } else {
+                        gateStatus.textContent = "DENIED — Unauthorized email";
+                        gateStatus.style.color = "#ff4d4d";
+                    }
+                } catch {
+                    submitBtn.disabled = true;
+                }
+            }, 220);
+        });
+
+        loginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            if (!emailAllowed) return;
+            errorBox.style.display = "none";
+            submitBtn.disabled = true;
+            submitBtn.textContent = "AUTHENTICATING...";
+
+            try {
+                const auth = await initFirebaseAuth();
+                await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+                window.location.href = "/tools/topic-selection";
+            } catch (err) {
+                errorBox.textContent = "Authentication failed. Check credentials.";
+                errorBox.style.display = "block";
+                submitBtn.disabled = !emailAllowed;
+                submitBtn.textContent = "SIGN IN";
+            }
+        });
+    </script>
+</body>
+</html>

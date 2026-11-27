@@ -1,0 +1,54 @@
+from fastapi import FastAPI, Request
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel
+
+from app.config import settings
+from app.tools.registry import TOOLS_REGISTRY
+from app.tools.topic_selection.router import router as topic_selection_router
+
+app = FastAPI(title="ACSEO — Modular SEO Suite", docs_url=None, redoc_url=None)
+app.mount("/static", StaticFiles(directory="static"), name="static")
+templates = Jinja2Templates(directory="templates")
+
+app.include_router(topic_selection_router)
+
+class EmailGateCheck(BaseModel):
+    email: str
+
+@app.get("/api/health")
+async def health():
+    return {"status": "ok", "storage": "cloudflare_d1" if settings.use_d1 else "local_sqlite"}
+
+@app.get("/api/auth/public-config")
+async def firebase_public_config():
+    return {
+        "apiKey": settings.FIREBASE_API_KEY,
+        "authDomain": settings.FIREBASE_AUTH_DOMAIN,
+        "projectId": settings.FIREBASE_PROJECT_ID,
+    }
+
+@app.post("/api/auth/check-email")
+async def check_email_gate(payload: EmailGateCheck):
+    allowed = payload.email.strip().lower() == settings.ADMIN_EMAIL and bool(settings.ADMIN_EMAIL)
+    return {"allowed": allowed}
+
+@app.get("/", response_class=HTMLResponse)
+async def root():
+    return RedirectResponse(url="/tools/topic-selection")
+
+@app.get("/login", response_class=HTMLResponse)
+async def login_page(request: Request):
+    return templates.TemplateResponse("login.html", {"request": request})
+
+@app.get("/tools/topic-selection", response_class=HTMLResponse)
+async def topic_selection_page(request: Request):
+    return templates.TemplateResponse(
+        "tools/topic_selection.html",
+        {
+            "request": request,
+            "tools": TOOLS_REGISTRY,
+            "active_slug": "topic-selection",
+        },
+    )

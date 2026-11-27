@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}ACSEO // Content Topic Selection{% endblock %}
+
+{% block content %}
+<div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+    <div>
+        <div style="font-size:11px;color:#8a8a8a;letter-spacing:0.1em;">TOOL 01 // 10-STEP RESEARCH & SCORING ENGINE</div>
+        <h1 style="margin:2px 0 0;font-size:18px;">CONTENT TOPIC SELECTION</h1>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <select id="projectSelect" class="sharp-select" style="width:240px;"></select>
+        <button id="newProjectBtn" class="sharp-btn">+ NEW TOPIC</button>
+        <button id="openReportBtn" class="sharp-btn sharp-btn-primary">FINAL REPORT</button>
+    </div>
+</div>
+
+<div class="sketch-box" style="padding:12px 16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+    <div>
+        <div style="font-size:11px;color:#8a8a8a;">TOTAL SCORE</div>
+        <div id="overallScoreVal" style="font-size:20px;font-weight:700;">0 / 100</div>
+    </div>
+    <div>
+        <div style="font-size:11px;color:#8a8a8a;">RATING</div>
+        <div id="overallRatingVal" style="font-size:16px;font-weight:700;">Very Poor</div>
+    </div>
+    <div>
+        <div style="font-size:11px;color:#8a8a8a;">DECISION</div>
+        <div id="overallDecisionVal" style="font-size:16px;font-weight:700;">Reject</div>
+    </div>
+    <div>
+        <div style="font-size:11px;color:#8a8a8a;">CURRENT STEP SCORE</div>
+        <div id="currentStepScoreVal" style="font-size:16px;font-weight:700;">0 / 10</div>
+    </div>
+</div>
+
+<div id="stepTabs" class="step-tabs"></div>
+
+<div class="workspace-grid">
+    <div class="sketch-box" style="padding:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #2b2b2b;padding-bottom:12px;margin-bottom:16px;">
+            <div>
+                <div id="stepCodeLabel" style="font-size:11px;color:#8a8a8a;">STEP 01</div>
+                <h2 id="stepFormTitle" style="margin:2px 0 4px;font-size:16px;">Niche Research Form</h2>
+                <div id="stepPurpose" style="font-size:12px;color:#b5b5b5;"></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0;">
+                <button id="autoScoreBtn" class="sharp-btn">⚡ ENGINE SCORE</button>
+                <button id="saveStepBtn" class="sharp-btn sharp-btn-primary">SAVE STEP</button>
+            </div>
+        </div>
+
+        <div id="dynamicFormContainer" class="form-grid"></div>
+
+        <div style="margin-top:22px;border-top:1px solid #2b2b2b;padding-top:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                <strong style="letter-spacing:0.06em;">STEP SCORING (MAX 10)</strong>
+                <span id="engineDiagnostic" style="font-size:11px;color:#8a8a8a;">০ = প্রমাণ নেই | ১ = আংশিক | ২ = সম্পূর্ণ ও প্রমাণসমর্থিত</span>
+            </div>
+            <div id="scoringContainer" style="display:grid;gap:8px;"></div>
+        </div>
+    </div>
+
+    <aside class="pinned-panel sketch-box" style="padding:16px;">
+        <div style="border-bottom:1px solid #2b2b2b;padding-bottom:8px;margin-bottom:12px;font-weight:700;letter-spacing:0.08em;">
+            PINNED // FREE RESEARCH TOOLS
+        </div>
+        <div id="pinnedToolsList" style="margin-bottom:18px;"></div>
+
+        <div style="border-bottom:1px solid #2b2b2b;padding-bottom:8px;margin-bottom:12px;font-weight:700;letter-spacing:0.08em;">
+            করণীয় // STEP INSTRUCTIONS
+        </div>
+        <ol id="pinnedInstructionsList" style="padding-left:18px;margin:0;color:#ccc;font-size:12px;display:grid;gap:8px;"></ol>
+    </aside>
+</div>
+
+<div id="newProjectModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:460px;">
+        <h3 style="margin-top:0;border-bottom:1px solid #2b2b2b;padding-bottom:10px;">NEW TOPIC RESEARCH PROJECT</h3>
+        <div style="display:grid;gap:12px;margin-bottom:16px;">
+            <div>
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">TOPIC / PROJECT TITLE *</label>
+                <input id="npTitle" class="sharp-input" placeholder="e.g., Watercolor Wash Techniques Guide" />
+            </div>
+            <div>
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">WEBSITE NAME</label>
+                <input id="npWebsite" class="sharp-input" placeholder="e.g., Academy Bangladesh" />
+            </div>
+            <div>
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">MAIN NICHE</label>
+                <input id="npNiche" class="sharp-input" placeholder="e.g., Education / Fine Arts" />
+            </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button id="cancelNewProjBtn" class="sharp-btn">CANCEL</button>
+            <button id="confirmNewProjBtn" class="sharp-btn sharp-btn-primary">CREATE</button>
+        </div>
+    </div>
+</div>
+
+<div id="reportModal" class="modal-backdrop">
+    <div class="modal-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2b2b2b;padding-bottom:12px;margin-bottom:16px;">
+            <h3 style="margin:0;">FINAL TOPIC SELECTION REPORT</h3>
+            <div style="display:flex;gap:8px;">
+                <button id="downloadReportMdBtn" class="sharp-btn">EXPORT .MD</button>
+                <button id="closeReportBtn" class="sharp-btn">CLOSE</button>
+            </div>
+        </div>
+        <div id="reportContent"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="/static/js/topic_selection.js"></script>
+{% endblock %}
