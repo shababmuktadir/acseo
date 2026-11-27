@@ -511,3 +511,88 @@ input.gsc-input {
 .gs-visibleUrl {
     color: #777777 !important;
 }
+/* Complete Google PSE Dark Sharp Override (Inline Full-Width, Zero White Background) */
+.gsc-control-cse,
+.gsc-control-wrapper-cse,
+.gsc-results-wrapper-nooverlay,
+.gsc-results-wrapper-overlay,
+.gsc-tabsArea,
+.gsc-above-wrapper-area,
+.gsc-result-info-container,
+.gsc-orderby-container,
+.gsc-webResult.gsc-result,
+.gsc-results .gsc-cursor-box,
+.gsc-cursor-page,
+.gsc-option-menu,
+.gsc-option-menu-item,
+.gcsc-more-maybe-branding-root {
+    background-color: #000000 !important;
+    background: #000000 !important;
+    color: #e5e5e5 !important;
+    border-color: #2b2b2b !important;
+    border-radius: 0px !important;
+    box-shadow: none !important;
+}
+
+.gsc-tabHeader.gsc-tabhInactive {
+    background: #000000 !important;
+    color: #888888 !important;
+    border: 1px solid #2b2b2b !important;
+}
+
+.gsc-tabHeader.gsc-tabhActive {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #ffffff !important;
+    font-weight: 700 !important;
+}
+
+.gsc-result-info,
+.gsc-orderby-label,
+.gsc-selected-option {
+    color: #aaaaaa !important;
+}
+
+.gsc-option-selector {
+    background: #000000 !important;
+    border: 1px solid #333333 !important;
+    color: #ffffff !important;
+}
+
+.gsc-option-menu-item-highlighted {
+    background: #1a1a1a !important;
+    color: #ffffff !important;
+}
+
+.gsc-webResult.gsc-result {
+    border: 1px solid #222222 !important;
+    padding: 12px !important;
+    margin-bottom: 8px !important;
+}
+
+.gsc-webResult.gsc-result:hover {
+    border-color: #ffffff !important;
+    background: #0a0a0a !important;
+}
+
+.gsc-results .gsc-cursor-box .gsc-cursor-current-page {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 2px 7px !important;
+    font-weight: 700 !important;
+}
+
+.gsc-search-button-v2 {
+    background-color: #ffffff !important;
+    border: 1px solid #ffffff !important;
+    padding: 7px 14px !important;
+    cursor: pointer !important;
+}
+
+.gsc-search-button-v2 svg {
+    fill: #000000 !important;
+}
+
+.gsc-modal-background-image {
+    background-color: #000000 !important;
+}
