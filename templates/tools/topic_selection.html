@@ -18,7 +18,7 @@
 <!-- Mode Switcher: 10-Step Workflow | Google PSE Search | Top 10 Full Content Reader -->
 <div class="mode-tabs">
     <button class="mode-tab active" data-mode="workflow">01 // 10-STEP WORKFLOW</button>
-    <button class="mode-tab" data-mode="serp">02 // GOOGLE PSE SEARCH & FILTER</button>
+    <button class="mode-tab" data-mode="serp">02 // LIVE SERP SEARCH & FILTER</button>
     <button class="mode-tab" data-mode="reader">03 // TOP 10 CONTENT READER <span id="readerCountBadge">[0]</span></button>
 </div>
 
@@ -89,7 +89,7 @@
     <div class="workspace-grid">
         <div class="sketch-box" style="padding:18px;">
             <div style="border-bottom:1px solid #2b2b2b;padding-bottom:10px;margin-bottom:14px;">
-                <div style="font-size:11px;color:#8a8a8a;">EMBEDDED GOOGLE PROGRAMMABLE SEARCH ENGINE (FREE STANDARD ELEMENT + JSON API)</div>
+                <div style="font-size:11px;color:#8a8a8a;">ABSEO NATIVE SERP ENGINE (FREE WEB SEARCH + OPTIONAL SERPER GOOGLE API)</div>
                 <h2 style="margin:2px 0 0;font-size:16px;">LIVE SERP SEARCH INSIDE ABSEO</h2>
             </div>
 
@@ -104,9 +104,7 @@
             <div id="pseNotice" style="display:none;border:1px dashed #666;padding:12px;margin-bottom:14px;font-size:12px;color:#ccc;"></div>
 
             <!-- Embedded Google Programmable Search Element -->
-            <div id="googlePseContainer" style="border:1px solid #2b2b2b;padding:10px;background:#000;min-height:120px;margin-bottom:14px;">
-                <div class="gcse-search"></div>
-            </div>
+            
 
             <!-- Structured API Results (if JSON API used) -->
             <div id="serpApiResultsWrap"></div>
@@ -121,7 +119,7 @@
                 Google সার্চ রেজাল্ট থেকে <strong>CAPTURE RESULTS</strong> ক্লিক করে অথবা ম্যানুয়ালি ১০টি URL বসিয়ে এক ক্লিকে পুরো আর্টিকেল ফেচ করো।
             </p>
             <div style="display:flex;gap:6px;margin-bottom:10px;">
-                <button id="capturePseUrlsBtn" class="sharp-btn" style="flex:1;">↓ CAPTURE PSE LINKS</button>
+                <button id="capturePseUrlsBtn" class="sharp-btn" style="flex:1;">↓ SYNC RESULTS</button>
                 <button id="clearUrlsBtn" class="sharp-btn">CLEAR</button>
             </div>
             <textarea id="top10UrlsBox" class="sharp-textarea" rows="10" placeholder="https://competitor1.com/article&#10;https://competitor2.com/article"></textarea>
@@ -196,3 +194,4 @@
 {% block scripts %}
 <script type="module" src="/static/js/topic_selection.js"></script>
 {% endblock %}
+

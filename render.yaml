@@ -22,7 +22,5 @@ services:
         sync: false
       - key: CF_WORKER_SECRET
         sync: false
-      - key: GOOGLE_CSE_CX
-        sync: false
-      - key: GOOGLE_CSE_API_KEY
+      - key: SERPER_API_KEY
         sync: false

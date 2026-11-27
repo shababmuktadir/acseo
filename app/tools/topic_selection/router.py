@@ -4,7 +4,7 @@ import re
 import uuid
 from datetime import datetime, timezone
 from typing import Dict, Any, List
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs, unquote
 
 import httpx
 from bs4 import BeautifulSoup
@@ -22,6 +22,13 @@ from app.tools.topic_selection.engine import (
 )
 
 router = APIRouter(prefix="/api/topic-selection", tags=["Topic Selection"])
+
+DDG_REGIONS = {
+    "US": "us-en", "GB": "uk-en", "CA": "ca-en", "AU": "au-en",
+    "FR": "fr-fr", "IT": "it-it", "DE": "de-de", "IN": "in-en",
+    "ES": "es-es", "NL": "nl-nl", "SG": "sg-en", "MY": "my-en",
+    "PK": "pk-en", "ID": "id-en", "PH": "ph-en", "BR": "br-pt",
+}
 
 class ProjectCreate(BaseModel):
     title: str
@@ -49,8 +56,7 @@ def _now_iso() -> str:
 async def get_schema(_: dict = Depends(verify_admin)):
     return {
         "steps": STEPS_SCHEMA,
-        "pse_cx": settings.GOOGLE_CSE_CX,
-        "has_json_api": bool(settings.GOOGLE_CSE_CX and settings.GOOGLE_CSE_API_KEY),
+        "serp_engine": "serper_google" if settings.SERPER_API_KEY else "free_web_search",
     }
 
 @router.get("/projects")
@@ -131,7 +137,6 @@ async def save_step(project_id: str, step_num: int, payload: StepSavePayload, _:
         [project_id, step_num, json.dumps(payload.form_data, ensure_ascii=False), json.dumps(scores), step_score, notes, now],
     )
 
-    # Sync website_name / website_url / main_niche back to project if updated
     w_name = str(payload.form_data.get("website_name", "")).strip()
     w_url = str(payload.form_data.get("website_url", "")).strip()
     m_niche = str(payload.form_data.get("main_niche", "")).strip()
@@ -167,44 +172,87 @@ async def save_step(project_id: str, step_num: int, payload: StepSavePayload, _:
         "evaluation": eval_result,
     }
 
-@router.post("/serp-json-search")
-async def serp_json_search(payload: SerpSearchPayload, _: dict = Depends(verify_admin)):
-    if not (settings.GOOGLE_CSE_CX and settings.GOOGLE_CSE_API_KEY):
-        raise HTTPException(
-            status_code=400,
-            detail="Custom Search JSON API key not configured. Use the embedded Google Search Element or set GOOGLE_CSE_API_KEY in .env.",
-        )
+@router.post("/live-serp-search")
+async def live_serp_search(payload: SerpSearchPayload, _: dict = Depends(verify_admin)):
+    q = payload.query.strip()
+    if not q:
+        raise HTTPException(status_code=400, detail="Search query is required.")
 
-    params = {
-        "key": settings.GOOGLE_CSE_API_KEY,
-        "cx": settings.GOOGLE_CSE_CX,
-        "q": payload.query.strip(),
-        "num": 10,
-    }
-    if payload.country_code:
-        params["gl"] = payload.country_code.lower()
-
-    async with httpx.AsyncClient(timeout=15.0) as client:
-        resp = await client.get("https://www.googleapis.com/customsearch/v1", params=params)
-    if resp.status_code != 200:
-        raise HTTPException(status_code=resp.status_code, detail=resp.text[:300])
-
-    items = resp.json().get("items", [])
     excludes = [d.strip().lower() for d in payload.exclude_domains if d.strip()]
+    country = payload.country_code.strip().upper()
+
+    # Mode 1: Real Google SERP via Serper.dev (when SERPER_API_KEY is set)
+    if settings.SERPER_API_KEY:
+        body = {"q": q, "num": 15}
+        if country and country != "GLOBAL":
+            body["gl"] = country.lower()
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            resp = await client.post(
+                "https://google.serper.dev/search",
+                headers={"X-API-KEY": settings.SERPER_API_KEY, "Content-Type": "application/json"},
+                json=body,
+            )
+        if resp.status_code != 200:
+            raise HTTPException(status_code=resp.status_code, detail=f"Serper API Error: {resp.text[:200]}")
+        data = resp.json()
+        results = []
+        for item in data.get("organic", []):
+            link = item.get("link", "")
+            domain = urlparse(link).netloc.lower()
+            if any(ex in domain for ex in excludes):
+                continue
+            results.append({
+                "rank": len(results) + 1,
+                "title": item.get("title", ""),
+                "link": link,
+                "domain": domain,
+                "snippet": item.get("snippet", ""),
+            })
+            if len(results) >= 10:
+                break
+        paa = [p.get("question", "") for p in data.get("peopleAlsoAsk", []) if p.get("question")]
+        related = [r.get("query", "") for r in data.get("relatedSearches", []) if r.get("query")]
+        return {"engine": "Google SERP (Serper)", "results": results, "paa": paa, "related": related}
+
+    # Mode 2: Free Web Search Fallback (DuckDuckGo HTML — zero API key required)
+    kl = DDG_REGIONS.get(country, "wt-wt")
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9,bn;q=0.8",
+    }
+    async with httpx.AsyncClient(timeout=15.0, headers=headers, follow_redirects=True) as client:
+        resp = await client.post("https://html.duckduckgo.com/html/", data={"q": q, "kl": kl})
+
+    if resp.status_code != 200:
+        raise HTTPException(status_code=502, detail=f"Free search blocked (HTTP {resp.status_code}). Add a free SERPER_API_KEY in .env for guaranteed Google SERP.")
+
+    soup = BeautifulSoup(resp.text, "html.parser")
     results = []
-    for idx, it in enumerate(items, start=1):
-        link = it.get("link", "")
-        domain = urlparse(link).netloc.lower()
-        if any(ex in domain for ex in excludes):
+    for block in soup.select(".result"):
+        a = block.select_one("a.result__a")
+        if not a:
             continue
+        raw_href = a.get("href", "")
+        parsed = urlparse(raw_href)
+        qs = parse_qs(parsed.query)
+        link = unquote(qs["uddg"][0]) if "uddg" in qs else raw_href
+        if not link.startswith("http"):
+            continue
+        domain = urlparse(link).netloc.lower()
+        if "duckduckgo.com" in domain or any(ex in domain for ex in excludes):
+            continue
+        snip_el = block.select_one(".result__snippet")
         results.append({
-            "rank": idx,
-            "title": it.get("title", ""),
+            "rank": len(results) + 1,
+            "title": a.get_text(" ", strip=True),
             "link": link,
             "domain": domain,
-            "snippet": it.get("snippet", ""),
+            "snippet": snip_el.get_text(" ", strip=True) if snip_el else "",
         })
-    return {"results": results[:10]}
+        if len(results) >= 10:
+            break
+
+    return {"engine": "Free Web Search", "results": results, "paa": [], "related": []}
 
 async def _fetch_single_url(client: httpx.AsyncClient, url: str, rank: int) -> Dict[str, Any]:
     domain = urlparse(url).netloc

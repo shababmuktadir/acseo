@@ -175,18 +175,10 @@ function createCustomDropdown({ options, value = "", placeholder = "— Select O
 
 function initGooglePSE() {
     const notice = document.getElementById("pseNotice");
-    if (!PSE_CX) {
-        notice.style.display = "block";
-        notice.innerHTML =
-            `<strong>Google Programmable Search Engine (CX) সেট করা নেই।</strong><br/>` +
-            `ফ্রি Search Engine ID (cx) তৈরি করতে <a href="https://programmablesearchengine.google.com/controlpanel/all" target="_blank" style="color:#fff;">Google PSE Control Panel</a> থেকে <em>Search the entire web</em> অন করে <code>GOOGLE_CSE_CX</code> তোমার <code>.env</code> (এবং Render Env)-এ বসিয়ে সার্ভার রিস্টার্ট করো।<br/>` +
-            `এছাড়াও ডানপাশের <strong>TOP 10 URL QUEUE</strong> বক্সে যেকোনো ১০টি URL পেস্ট করে এখনই Full Content ফেচ করতে পারবে।`;
-        return;
-    }
-    const script = document.createElement("script");
-    script.async = true;
-    script.src = `https://cse.google.com/cse.js?cx=${encodeURIComponent(PSE_CX)}`;
-    document.head.appendChild(script);
+    notice.style.display = "block";
+    notice.innerHTML = HAS_JSON_API
+        ? `<strong>ENGINE ACTIVE:</strong> Real Google SERP (Serper.dev) + People Also Ask enabled.`
+        : `<strong>ENGINE ACTIVE:</strong> Instant Free Web Search (No API Key needed). <em>Optional:</em> Add a free <code>SERPER_API_KEY</code> from <a href="https://serper.dev" target="_blank" style="color:#fff;">serper.dev</a> (2,500 free Google searches) in <code>.env</code> for Google PAA &amp; Related Searches.`;
 }
 
 function switchMode(mode) {
@@ -202,7 +194,7 @@ async function boot() {
     const sJson = await sRes.json();
     SCHEMA = sJson.steps;
     PSE_CX = sJson.pse_cx || "";
-    HAS_JSON_API = Boolean(sJson.has_json_api);
+    HAS_JSON_API = sJson.serp_engine === "serper_google";
 
     initGooglePSE();
 
@@ -499,57 +491,70 @@ async function saveCurrentStep(autoScore = false) {
 }
 
 /* --- GOOGLE PSE SEARCH + TOP 10 CONTENT READER --- */
+let LAST_SERP_URLS = [];
+
 async function runSerpSearch() {
     const q = document.getElementById("serpQueryInput").value.trim();
     if (!q) return;
 
-    // 1) Drive Embedded Google PSE Element if loaded
-    if (window.google && window.google.search && window.google.search.cse) {
-        const el = window.google.search.cse.element.getAllElements();
-        const firstKey = Object.keys(el)[0];
-        if (firstKey) el[firstKey].execute(q);
-    }
+    const btn = document.getElementById("serpSearchBtn");
+    const wrap = document.getElementById("serpApiResultsWrap");
+    btn.disabled = true;
+    btn.textContent = "SEARCHING...";
+    wrap.innerHTML = `<div style="border:1px dashed #333;padding:14px;color:#888;">Searching live SERP for "${q}"...</div>`;
 
-    // 2) If JSON API is configured, also fetch structured Top 10 directly
-    if (HAS_JSON_API) {
+    try {
         const excludeDomains = document.getElementById("serpExcludeInput").value.split(",").map((s) => s.trim()).filter(Boolean);
-        const res = await apiFetch("/api/topic-selection/serp-json-search", {
+        const res = await apiFetch("/api/topic-selection/live-serp-search", {
             method: "POST",
             body: JSON.stringify({ query: q, country_code: SERP_COUNTRY_CODE, exclude_domains: excludeDomains }),
         });
-        if (res.ok) {
-            const data = await res.json();
-            const urls = data.results.map((r) => r.link);
-            document.getElementById("top10UrlsBox").value = urls.join("\n");
-            document.getElementById("serpApiResultsWrap").innerHTML = data.results
-                .map(
-                    (r) => `<div style="border:1px solid #222;padding:10px;margin-bottom:8px;background:#050505;">
-                        <div style="font-size:11px;color:#777;">#${r.rank} // ${r.domain}</div>
-                        <a href="${r.link}" target="_blank" style="color:#fff;font-weight:700;text-decoration:none;">${r.title} ↗</a>
-                        <div style="font-size:12px;color:#aaa;margin-top:4px;">${r.snippet}</div>
-                    </div>`
-                )
-                .join("");
+        const data = await res.json();
+        if (!res.ok) {
+            wrap.innerHTML = `<div style="border:1px solid #ff4d4d;padding:12px;color:#ff4d4d;">${data.detail || "Search failed"}</div>`;
+            return;
         }
+
+        const results = data.results || [];
+        LAST_SERP_URLS = results.map((r) => r.link);
+        document.getElementById("top10UrlsBox").value = LAST_SERP_URLS.join("\n");
+        document.getElementById("fetchStatusMsg").textContent = `Loaded ${results.length} URLs from ${data.engine}. Click FETCH TOP 10 FULL CONTENT.`;
+
+        if (!results.length) {
+            wrap.innerHTML = `<div style="border:1px solid #333;padding:12px;color:#aaa;">No organic results found. Try another keyword or clear filters.</div>`;
+            return;
+        }
+
+        const paaHtml = (data.paa && data.paa.length)
+            ? `<div style="border:1px solid #333;padding:12px;margin-bottom:12px;background:#080808;">
+                <div style="font-size:11px;color:#888;margin-bottom:6px;">PEOPLE ALSO ASK</div>
+                <ul style="margin:0;padding-left:18px;font-size:12px;color:#ddd;">${data.paa.map((p) => `<li>${p}</li>`).join("")}</ul>
+               </div>`
+            : "";
+
+        wrap.innerHTML = paaHtml + results
+            .map(
+                (r) => `<div style="border:1px solid #2b2b2b;padding:12px;margin-bottom:8px;background:#050505;">
+                    <div style="display:flex;justify-content:space-between;font-size:11px;color:#888;margin-bottom:3px;">
+                        <span>RANK #${r.rank} // ${r.domain}</span>
+                        <a href="${r.link}" target="_blank" rel="noopener noreferrer" style="color:#aaa;text-decoration:none;">OPEN ↗</a>
+                    </div>
+                    <a href="${r.link}" target="_blank" rel="noopener noreferrer" style="color:#fff;font-weight:700;font-size:14px;text-decoration:none;display:block;margin-bottom:4px;">${r.title}</a>
+                    <div style="font-size:12px;color:#bbb;">${r.snippet}</div>
+                </div>`
+            )
+            .join("");
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "SEARCH";
     }
 }
 
 function capturePseLinks() {
-    const excludes = document.getElementById("serpExcludeInput").value.split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-    const anchors = document.querySelectorAll("#googlePseContainer a.gs-title[href]");
-    const urls = [];
-    anchors.forEach((a) => {
-        const href = a.getAttribute("data-ctorig") || a.href;
-        if (!href || !href.startsWith("http")) return;
-        const lower = href.toLowerCase();
-        if (excludes.some((ex) => lower.includes(ex))) return;
-        if (!urls.includes(href)) urls.push(href);
-    });
-    const top10 = urls.slice(0, 10);
-    document.getElementById("top10UrlsBox").value = top10.join("\n");
-    document.getElementById("fetchStatusMsg").textContent = top10.length
-        ? `Captured ${top10.length} ranked URLs from Google PSE.`
-        : "No links found yet. Run a search inside Google PSE first.";
+    if (LAST_SERP_URLS.length) {
+        document.getElementById("top10UrlsBox").value = LAST_SERP_URLS.join("\n");
+        document.getElementById("fetchStatusMsg").textContent = `Synced ${LAST_SERP_URLS.length} ranked URLs.`;
+    }
 }
 
 async function fetchTop10Content() {
@@ -756,3 +761,4 @@ function bindGlobalEvents() {
 }
 
 boot();
+
