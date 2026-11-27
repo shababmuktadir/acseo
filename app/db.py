@@ -17,24 +17,18 @@ def _init_local_sqlite():
 
 async def db_query(sql: str, params: List[Any] | None = None) -> List[Dict[str, Any]]:
     params = params or []
-    if settings.use_d1:
-        url = (
-            f"https://api.cloudflare.com/client/v4/accounts/"
-            f"{settings.CF_ACCOUNT_ID}/d1/database/{settings.CF_D1_DATABASE_ID}/query"
-        )
+    if settings.use_worker:
+        url = f"{settings.CF_WORKER_URL}/query"
         headers = {
-            "Authorization": f"Bearer {settings.CF_API_TOKEN}",
+            "X-ACSEO-Secret": settings.CF_WORKER_SECRET,
             "Content-Type": "application/json",
         }
         async with httpx.AsyncClient(timeout=20.0) as client:
             resp = await client.post(url, headers=headers, json={"sql": sql, "params": params})
         data = resp.json()
         if resp.status_code != 200 or not data.get("success"):
-            raise RuntimeError(f"Cloudflare D1 Error: {data}")
-        results = data.get("result", [])
-        if not results:
-            return []
-        return results[0].get("results", [])
+            raise RuntimeError(f"Worker D1 Gateway Error: {data}")
+        return data.get("results", [])
 
     conn = _init_local_sqlite()
     try:

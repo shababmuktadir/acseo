@@ -19,7 +19,7 @@ class EmailGateCheck(BaseModel):
 
 @app.get("/api/health")
 async def health():
-    return {"status": "ok", "storage": "cloudflare_d1" if settings.use_d1 else "local_sqlite"}
+    return {"status": "ok", "storage": "cloudflare_worker_d1" if settings.use_worker else "local_sqlite"}
 
 @app.get("/api/auth/public-config")
 async def firebase_public_config():
@@ -52,3 +52,4 @@ async def topic_selection_page(request: Request):
             "active_slug": "topic-selection",
         },
     )
+

@@ -11,14 +11,13 @@ class Settings:
     ADMIN_UID: str = os.getenv("ADMIN_UID", "").strip()
     ADMIN_EMAIL: str = os.getenv("ADMIN_EMAIL", "").strip().lower()
 
-    CF_ACCOUNT_ID: str = os.getenv("CF_ACCOUNT_ID", "").strip()
-    CF_D1_DATABASE_ID: str = os.getenv("CF_D1_DATABASE_ID", "").strip()
-    CF_API_TOKEN: str = os.getenv("CF_API_TOKEN", "").strip()
+    CF_WORKER_URL: str = os.getenv("CF_WORKER_URL", "").strip().rstrip("/")
+    CF_WORKER_SECRET: str = os.getenv("CF_WORKER_SECRET", "").strip()
 
     APP_ENV: str = os.getenv("APP_ENV", "development").strip()
 
     @property
-    def use_d1(self) -> bool:
-        return bool(self.CF_ACCOUNT_ID and self.CF_D1_DATABASE_ID and self.CF_API_TOKEN)
+    def use_worker(self) -> bool:
+        return bool(self.CF_WORKER_URL and self.CF_WORKER_SECRET)
 
 settings = Settings()

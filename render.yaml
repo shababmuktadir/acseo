@@ -18,9 +18,7 @@ services:
         sync: false
       - key: ADMIN_EMAIL
         sync: false
-      - key: CF_ACCOUNT_ID
+      - key: CF_WORKER_URL
         sync: false
-      - key: CF_D1_DATABASE_ID
-        sync: false
-      - key: CF_API_TOKEN
+      - key: CF_WORKER_SECRET
         sync: false
