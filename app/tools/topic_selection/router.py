@@ -192,7 +192,7 @@ async def live_serp_search(payload: SerpSearchPayload, _: dict = Depends(verify_
         resp = await client.get("https://serpapi.com/search.json", params=params)
 
     if resp.status_code != 200:
-        raise HTTPException(status_code=resp.status_code, detail=f"SerpApi Error: {resp.text[:250]}")
+        raise HTTPException(status_code=502, detail=f"SerpApi Upstream Error ({resp.status_code}): {resp.text[:250]}")
 
     data = resp.json()
     if data.get("error"):
@@ -289,3 +289,4 @@ async def fetch_top_content(payload: FetchContentPayload, _: dict = Depends(veri
         articles = await asyncio.gather(*tasks)
 
     return {"count": len(articles), "articles": articles}
+
