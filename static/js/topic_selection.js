@@ -159,7 +159,7 @@ function createCustomDropdown({ options, value = "", placeholder = "— Select O
 function initSearchEngines() {
     const statusBox = document.getElementById("serpEngineStatus");
     if (HAS_SERPAPI) {
-        statusBox.innerHTML = `<strong>ACTIVE:</strong> Official <strong>SerpApi (Google)</strong> connected — Top 10 + PAA + Related Searches.`;
+        statusBox.innerHTML = `<strong>ACTIVE:</strong> <strong>SerpApi (গুগল)</strong> সক্রিয় — রিয়েল টপ ১০ রেজাল্ট + People Also Ask + Related Searches।`;
     } else if (HAS_SERPER) {
         statusBox.innerHTML = `<strong>ACTIVE:</strong> Serper Google SERP connected.`;
     } else {
@@ -214,7 +214,7 @@ async function boot() {
         createCustomDropdown({
             options: COUNTRIES.map((c) => ({ value: c.code, label: `${c.name} (${c.code})` })),
             value: "",
-            placeholder: "Country Filter",
+            placeholder: "দেশ ফিল্টার",
             searchable: true,
             onChange: (val) => {
                 SERP_COUNTRY_CODE = val === "GLOBAL" ? "" : val;
@@ -235,7 +235,7 @@ async function loadProjects() {
     host.innerHTML = "";
 
     if (PROJECTS.length === 0) {
-        host.appendChild(createCustomDropdown({ options: [], placeholder: "— No Topic Project Yet —" }));
+        host.appendChild(createCustomDropdown({ options: [], placeholder: "— এখনো কোনো টপিক নেই —" }));
         document.getElementById("newProjectModal").classList.add("open");
         return;
     }
@@ -248,7 +248,7 @@ async function loadProjects() {
         createCustomDropdown({
             options: PROJECTS.map((p) => ({ value: p.id, label: `[${p.total_score}/100] ${p.title}` })),
             value: CURRENT_PROJECT_ID,
-            placeholder: "— Select Topic Project —",
+            placeholder: "— প্রজেক্ট নির্বাচন করুন —",
             searchable: true,
             onChange: async (val) => {
                 CURRENT_PROJECT_ID = val;
@@ -393,13 +393,13 @@ function renderStep(stepNum) {
                 createCustomDropdown({
                     options: COUNTRIES.map((c) => ({ value: c.name, label: `${c.name} (${c.code})` })),
                     value: val,
-                    placeholder: "— Search & Select Country —",
+                    placeholder: "— দেশ খুঁজুন ও নির্বাচন করুন —",
                     fieldName: fld.name,
                     searchable: true,
                 })
             );
         } else if (fld.type === "select") {
-            box.appendChild(createCustomDropdown({ options: fld.options, value: val, placeholder: "— Select Option —", fieldName: fld.name }));
+            box.appendChild(createCustomDropdown({ options: fld.options, value: val, placeholder: "— অপশন নির্বাচন করুন —", fieldName: fld.name }));
         } else if (fld.type === "textarea") {
             const ta = document.createElement("textarea");
             ta.className = "sharp-textarea";
@@ -530,7 +530,7 @@ async function runSerpSearch() {
     const btn = document.getElementById("serpSearchBtn");
     const wrap = document.getElementById("serpApiResultsWrap");
     btn.disabled = true;
-    btn.textContent = "SEARCHING...";
+    btn.textContent = "খোঁজা হচ্ছে...";
     wrap.innerHTML = `<div style="border:1px dashed #333;padding:14px;color:#888;">Searching live SERP for "${q}"...</div>`;
 
     try {
@@ -567,8 +567,8 @@ async function runSerpSearch() {
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#888;margin-bottom:5px;">
                     <span>RANK #${r.rank} // ${r.domain}</span>
                     <div style="display:flex;gap:6px;">
-                        <button class="sharp-btn read-single-btn" style="padding:3px 9px;font-size:10px;">READ INSIDE ABSEO</button>
-                        <a href="${r.link}" target="_blank" rel="noopener noreferrer" class="sharp-btn" style="padding:3px 8px;font-size:10px;text-decoration:none;">OPEN ↗</a>
+                        <button class="sharp-btn read-single-btn" style="padding:3px 9px;font-size:10px;">এখানেই পড়ুন</button>
+                        <a href="${r.link}" target="_blank" rel="noopener noreferrer" class="sharp-btn" style="padding:3px 8px;font-size:10px;text-decoration:none;">লিংক ↗</a>
                     </div>
                 </div>
                 <div style="color:#fff;font-weight:700;font-size:14px;margin-bottom:4px;">${r.title}</div>
@@ -579,7 +579,7 @@ async function runSerpSearch() {
         });
     } finally {
         btn.disabled = false;
-        btn.textContent = "SEARCH";
+        btn.textContent = "সার্চ করুন";
     }
 }
 
@@ -612,12 +612,12 @@ async function fetchTop10Content() {
 
     const btn = document.getElementById("fetchTop10Btn");
     btn.disabled = true;
-    btn.textContent = "FETCHING TOP 10...";
+    btn.textContent = "ফেচ হচ্ছে...";
     try {
         await readUrlsInsideSite(urls);
     } finally {
         btn.disabled = false;
-        btn.textContent = "⚡ FETCH TOP 10 FULL CONTENT";
+        btn.textContent = "⚡ টপ ১০ ফুল কনটেন্ট আনুন";
     }
 }
 
@@ -661,15 +661,15 @@ function renderReaderTab() {
 
     view.innerHTML = `
         <div style="border-bottom:1px solid #2b2b2b;padding-bottom:12px;margin-bottom:16px;">
-            <div style="font-size:11px;color:#888;">SITE #${a.rank} // ${a.domain}</div>
+            <div style="font-size:11px;color:#888;">সাইট #${a.rank} // ${a.domain} (${a.source || "Direct"})</div>
             <h2 style="margin:4px 0 6px;font-size:18px;">${a.title || "Untitled Page"}</h2>
             <a href="${a.url}" target="_blank" rel="noopener noreferrer" style="color:#aaa;font-size:12px;">${a.url} ↗</a>
             <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;">
-                <span style="border:1px solid #333;padding:4px 8px;">WORDS: <strong>${a.word_count}</strong></span>
+                <span style="border:1px solid #333;padding:4px 8px;">শব্দ সংখ্যা: <strong>${a.word_count}</strong></span>
                 <span style="border:1px solid #333;padding:4px 8px;">H2s: <strong>${a.h2.length}</strong></span>
                 <span style="border:1px solid #333;padding:4px 8px;">H3s: <strong>${a.h3.length}</strong></span>
-                <span style="border:1px solid #333;padding:4px 8px;">INTERNAL: <strong>${a.internal_links}</strong></span>
-                <span style="border:1px solid #333;padding:4px 8px;">EXTERNAL: <strong>${a.external_links}</strong></span>
+                <span style="border:1px solid #333;padding:4px 8px;">ইন্টারনাল লিংক: <strong>${a.internal_links}</strong></span>
+                <span style="border:1px solid #333;padding:4px 8px;">এক্সটারনাল লিংক: <strong>${a.external_links}</strong></span>
             </div>
         </div>
         ${a.meta_description ? `<div style="border-left:2px solid #fff;padding-left:10px;margin-bottom:16px;color:#bbb;font-size:12px;"><strong>Meta:</strong> ${a.meta_description}</div>` : ""}
@@ -683,8 +683,8 @@ function renderReaderTab() {
                 <ul style="margin:0;padding-left:16px;font-size:12px;color:#ccc;">${a.h3.map((h) => `<li>${h}</li>`).join("") || "<li>None</li>"}</ul>
             </div>
         </div>
-        <div style="font-size:11px;color:#888;margin-bottom:6px;">EXTRACTED FULL SITE CONTENT</div>
-        <div style="white-space:pre-wrap;border:1px solid #222;padding:16px;background:#030303;max-height:540px;overflow-y:auto;font-size:13px;line-height:1.7;color:#e5e5e5;"></div>
+        <div style="font-size:11px;color:#888;margin-bottom:6px;">সম্পূর্ণ আর্টিকেল কনটেন্ট (ফুল টেক্সট)</div>
+        <div style="white-space:pre-wrap;border:1px solid #222;padding:16px;background:#030303;max-height:72vh;overflow-y:auto;font-size:13px;line-height:1.7;color:#e5e5e5;"></div>
     `;
     view.lastElementChild.textContent = a.full_content || "No readable body content extracted.";
 }
@@ -844,7 +844,7 @@ function bindGlobalEvents() {
     if (wfBtn && wfGrid) {
         wfBtn.onclick = () => {
             const hidden = wfGrid.classList.toggle("panel-hidden");
-            wfBtn.textContent = hidden ? "SHOW TOOLS & INSTRUCTIONS" : "HIDE TOOLS & INSTRUCTIONS";
+            wfBtn.textContent = hidden ? "টুলস ও নির্দেশনা দেখান" : "টুলস ও নির্দেশনা লুকান";
         };
     }
 
@@ -853,7 +853,7 @@ function bindGlobalEvents() {
     if (sqBtn && serpGrid) {
         sqBtn.onclick = () => {
             const hidden = serpGrid.classList.toggle("panel-hidden");
-            sqBtn.textContent = hidden ? "SHOW URL QUEUE" : "HIDE URL QUEUE";
+            sqBtn.textContent = hidden ? "URL কিউ দেখান" : "URL কিউ লুকান";
         };
     }
 
@@ -875,4 +875,5 @@ function bindGlobalEvents() {
 }
 
 boot();
+
 

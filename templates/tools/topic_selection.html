@@ -1,50 +1,50 @@
 {% extends "base.html" %}
-{% block title %}ABSEO // Content Topic Selection{% endblock %}
+{% block title %}ABSEO // কনটেন্ট টপিক সিলেকশন{% endblock %}
 
 {% block content %}
 <div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
     <div>
-        <div style="font-size:11px;color:#8a8a8a;letter-spacing:0.1em;">TOOL 01 // 10-STEP RESEARCH, DUAL SERP & CONTENT ENGINE</div>
-        <h1 style="margin:2px 0 0;font-size:18px;">CONTENT TOPIC SELECTION</h1>
+        <div style="font-size:11px;color:#8a8a8a;">টুল ০১ // ১০-ধাপের রিসার্চ, ডুয়াল SERP ও কনটেন্ট ইঞ্জিন</div>
+        <h1 style="margin:2px 0 0;font-size:18px;">কনটেন্ট টপিক সিলেকশন</h1>
     </div>
 
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <div id="projectSelectWrap" style="width:260px;"></div>
-        <button id="newProjectBtn" class="sharp-btn">+ NEW TOPIC</button>
-        <button id="openReportBtn" class="sharp-btn sharp-btn-primary">FINAL REPORT</button>
+        <button id="newProjectBtn" class="sharp-btn">+ নতুন টপিক</button>
+        <button id="openReportBtn" class="sharp-btn sharp-btn-primary">চূড়ান্ত রিপোর্ট</button>
     </div>
 </div>
 
-<!-- Mode Switcher -->
+<!-- মোড সুইচার -->
 <div class="mode-tabs" style="justify-content:space-between;align-items:center;">
     <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button class="mode-tab active" data-mode="workflow">01 // 10-STEP WORKFLOW</button>
-        <button class="mode-tab" data-mode="serp">02 // SERPAPI + GOOGLE SEARCH</button>
-        <button class="mode-tab" data-mode="reader">03 // SITE CONTENT READER <span id="readerCountBadge">[0]</span></button>
+        <button class="mode-tab active" data-mode="workflow">০১ // ১০-ধাপের ওয়ার্কফ্লো</button>
+        <button class="mode-tab" data-mode="serp">০২ // SERPAPI + গুগল সার্চ</button>
+        <button class="mode-tab" data-mode="reader">০৩ // ফুল কনটেন্ট রিডার <span id="readerCountBadge">[0]</span></button>
     </div>
     <div style="display:flex;gap:6px;">
-        <button id="toggleWorkflowPanelBtn" class="sharp-btn" style="padding:7px 12px;font-size:11px;">HIDE TOOLS & INSTRUCTIONS</button>
-        <button id="toggleSerpQueueBtn" class="sharp-btn" style="display:none;padding:7px 12px;font-size:11px;">SHOW URL QUEUE</button>
+        <button id="toggleWorkflowPanelBtn" class="sharp-btn" style="padding:7px 12px;font-size:11px;">টুলস ও নির্দেশনা লুকান</button>
+        <button id="toggleSerpQueueBtn" class="sharp-btn" style="display:none;padding:7px 12px;font-size:11px;">URL কিউ দেখান</button>
     </div>
 </div>
 
-<!-- VIEW 1: 10-STEP WORKFLOW -->
+<!-- ভিউ ১: ১০-ধাপের ওয়ার্কফ্লো -->
 <div id="view-workflow">
     <div class="sketch-box" style="padding:12px 16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
         <div>
-            <div style="font-size:11px;color:#8a8a8a;">TOTAL SCORE</div>
+            <div style="font-size:11px;color:#8a8a8a;">মোট স্কোর</div>
             <div id="overallScoreVal" style="font-size:20px;font-weight:700;">0 / 100</div>
         </div>
         <div>
-            <div style="font-size:11px;color:#8a8a8a;">RATING</div>
-            <div id="overallRatingVal" style="font-size:16px;font-weight:700;">Very Poor</div>
+            <div style="font-size:11px;color:#8a8a8a;">মূল্যায়ন (রেটিং)</div>
+            <div id="overallRatingVal" style="font-size:16px;font-weight:700;">অত্যন্ত দুর্বল</div>
         </div>
         <div>
-            <div style="font-size:11px;color:#8a8a8a;">DECISION</div>
-            <div id="overallDecisionVal" style="font-size:16px;font-weight:700;">Reject</div>
+            <div style="font-size:11px;color:#8a8a8a;">চূড়ান্ত সিদ্ধান্ত</div>
+            <div id="overallDecisionVal" style="font-size:16px;font-weight:700;">বাতিল</div>
         </div>
         <div>
-            <div style="font-size:11px;color:#8a8a8a;">CURRENT STEP SCORE</div>
+            <div style="font-size:11px;color:#8a8a8a;">বর্তমান ধাপের স্কোর</div>
             <div id="currentStepScoreVal" style="font-size:16px;font-weight:700;">0 / 10</div>
         </div>
     </div>
@@ -55,21 +55,21 @@
         <div class="sketch-box" style="padding:18px;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #2b2b2b;padding-bottom:12px;margin-bottom:16px;">
                 <div>
-                    <div id="stepCodeLabel" style="font-size:11px;color:#8a8a8a;">STEP 01</div>
+                    <div id="stepCodeLabel" style="font-size:11px;color:#8a8a8a;">ধাপ ০১</div>
                     <h2 id="stepFormTitle" style="margin:2px 0 4px;font-size:16px;">Niche Research Form</h2>
                     <div id="stepPurpose" style="font-size:12px;color:#b5b5b5;"></div>
                 </div>
                 <div style="display:flex;gap:8px;flex-shrink:0;">
-                    <button id="autoScoreBtn" class="sharp-btn">⚡ ENGINE SCORE</button>
-                    <button id="saveStepBtn" class="sharp-btn sharp-btn-primary">SAVE STEP</button>
+                    <button id="autoScoreBtn" class="sharp-btn">⚡ অটো স্কোর</button>
+                    <button id="saveStepBtn" class="sharp-btn sharp-btn-primary">ধাপ সেভ করুন</button>
                 </div>
             </div>
 
             <div id="dynamicFormContainer" class="form-grid"></div>
 
             <div style="margin-top:22px;border-top:1px solid #2b2b2b;padding-top:16px;">
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                    <strong style="letter-spacing:0.06em;">STEP SCORING (MAX 10)</strong>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:6px;">
+                    <strong>ধাপের স্কোরিং (সর্বোচ্চ ১০)</strong>
                     <span id="engineDiagnostic" style="font-size:11px;color:#8a8a8a;">০ = প্রমাণ নেই | ১ = আংশিক | ২ = সম্পূর্ণ ও প্রমাণসমর্থিত</span>
                 </div>
                 <div id="scoringContainer" style="display:grid;gap:8px;"></div>
@@ -77,80 +77,79 @@
         </div>
 
         <aside class="pinned-panel sketch-box" style="padding:16px;">
-            <div style="border-bottom:1px solid #2b2b2b;padding-bottom:8px;margin-bottom:12px;font-weight:700;letter-spacing:0.08em;">
-                PINNED // FREE RESEARCH TOOLS
+            <div style="border-bottom:1px solid #2b2b2b;padding-bottom:8px;margin-bottom:12px;font-weight:700;">
+                পিন করা // ফ্রি রিসার্চ টুলস
             </div>
             <div id="pinnedToolsList" style="margin-bottom:18px;"></div>
 
-            <div style="border-bottom:1px solid #2b2b2b;padding-bottom:8px;margin-bottom:12px;font-weight:700;letter-spacing:0.08em;">
-                করণীয় // STEP INSTRUCTIONS
+            <div style="border-bottom:1px solid #2b2b2b;padding-bottom:8px;margin-bottom:12px;font-weight:700;">
+                করণীয় // ধাপের নির্দেশনা
             </div>
             <ol id="pinnedInstructionsList" style="padding-left:18px;margin:0;color:#ccc;font-size:12px;display:grid;gap:8px;"></ol>
         </aside>
     </div>
 </div>
 
-<!-- VIEW 2: DUAL SEARCH ENGINE (FULL WIDTH BY DEFAULT — PANEL HIDDEN FOR CLEAN SEARCH) -->
+<!-- ভিউ ২: ডুয়াল সার্চ ইঞ্জিন -->
 <div id="view-serp" style="display:none;">
     <div id="serpGrid" class="workspace-grid panel-hidden">
         <div class="sketch-box" style="padding:18px;">
             <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #2b2b2b;padding-bottom:12px;margin-bottom:14px;">
                 <div>
-                    <div style="font-size:11px;color:#8a8a8a;">SELECT SEARCH ENGINE // CLICK ANY RESULT TO OPEN INSIDE ABSEO</div>
-                    <h2 style="margin:2px 0 0;font-size:16px;">DUAL SERP WORKSPACE</h2>
+                    <div style="font-size:11px;color:#8a8a8a;">সার্চ ইঞ্জিন নির্বাচন করুন // যেকোনো রেজাল্টে ক্লিক করলে ABSEO-এর ভেতরেই কনটেন্ট খুলবে</div>
+                    <h2 style="margin:2px 0 0;font-size:16px;">ডুয়াল SERP সার্চ ওয়ার্কস্পেস</h2>
                 </div>
                 <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                     <div class="option-cards" id="searchEngineSelector">
-                        <div class="option-card selected" data-engine="serpapi">SERPAPI / LIVE WEB</div>
-                        <div class="option-card" data-engine="google_pse">GOOGLE SEARCH (2-COL)</div>
+                        <div class="option-card selected" data-engine="serpapi">SERPAPI (গুগল)</div>
+                        <div class="option-card" data-engine="google_pse">গুগল সার্চ (২-কলাম)</div>
                     </div>
-                    <button id="quickCaptureFetchBtn" class="sharp-btn sharp-btn-primary" style="padding:7px 12px;font-size:11px;">⚡ FETCH ALL TOP 10</button>
+                    <button id="quickCaptureFetchBtn" class="sharp-btn sharp-btn-primary" style="padding:7px 12px;font-size:11px;">⚡ টপ ১০ ফুল কনটেন্ট আনুন</button>
                 </div>
             </div>
 
-            <!-- ENGINE A: SERPAPI -->
+            <!-- ইঞ্জিন ক: SerpApi -->
             <div id="serpApiPanel">
                 <div style="display:grid;grid-template-columns:1fr 180px 170px auto;gap:8px;margin-bottom:12px;">
-                    <input id="serpQueryInput" class="sharp-input" placeholder="Enter keyword for SerpApi Google Search..." />
+                    <input id="serpQueryInput" class="sharp-input" placeholder="গুগল সার্চের জন্য কিওয়ার্ড লিখুন..." />
                     <div id="serpCountryWrap"></div>
-                    <input id="serpExcludeInput" class="sharp-input" placeholder="Exclude: reddit.com, quora.com" />
-                    <button id="serpSearchBtn" class="sharp-btn sharp-btn-primary">SEARCH</button>
+                    <input id="serpExcludeInput" class="sharp-input" placeholder="বাদ দিন: reddit.com, quora.com" />
+                    <button id="serpSearchBtn" class="sharp-btn sharp-btn-primary">সার্চ করুন</button>
                 </div>
                 <div id="serpEngineStatus" style="border:1px dashed #444;padding:9px 12px;margin-bottom:12px;font-size:12px;color:#bbb;"></div>
                 <div id="serpApiResultsWrap"></div>
             </div>
 
-            <!-- ENGINE B: GOOGLE PSE (2-COLUMN LAYOUT) -->
+            <!-- ইঞ্জিন খ: Google PSE ২-কলাম -->
             <div id="googlePsePanel" style="display:none;">
                 <div id="pseNotice" style="display:none;border:1px dashed #666;padding:12px;margin-bottom:12px;font-size:12px;color:#ccc;"></div>
                 <div class="pse-two-col">
                     <div class="pse-col-box">
-                        <div style="font-size:11px;color:#888;margin-bottom:8px;letter-spacing:0.08em;">GOOGLE SEARCH BAR (COL 1)</div>
+                        <div style="font-size:11px;color:#888;margin-bottom:8px;">গুগল সার্চ বার (কলাম ১)</div>
                         <div class="gcse-searchbox"></div>
                         <div style="margin-top:12px;font-size:11px;color:#888;border-top:1px solid #222;padding-top:10px;">
-                            যেকোনো রেজাল্ট লিংকে ক্লিক করলেই গুগলের Unusual Traffic এড়িয়ে সরাসরি <strong>ABSEO-এর ভেতরেই</strong> সাইটটি ওপেন হবে।
+                            যেকোনো রেজাল্ট লিংকে ক্লিক করলেই গুগলের Unusual Traffic ছাড়াই সরাসরি <strong>ABSEO-এর ভেতরেই</strong> সম্পূর্ণ কনটেন্ট ওপেন হবে।
                         </div>
                     </div>
                     <div class="pse-col-box" id="googlePseResultsCol">
-                        <div style="font-size:11px;color:#888;margin-bottom:8px;letter-spacing:0.08em;">GOOGLE RESULTS (COL 2 — CLICK LINK TO OPEN INSIDE)</div>
+                        <div style="font-size:11px;color:#888;margin-bottom:8px;">গুগল রেজাল্ট (কলাম ২ — ইনলাইন)</div>
                         <div class="gcse-searchresults"></div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Toggleable Right Panel: URL Queue -->
         <aside class="pinned-panel sketch-box" style="padding:16px;">
-            <div style="border-bottom:1px solid #2b2b2b;padding-bottom:8px;margin-bottom:12px;font-weight:700;letter-spacing:0.08em;">
-                TOP 10 URL QUEUE & READER
+            <div style="border-bottom:1px solid #2b2b2b;padding-bottom:8px;margin-bottom:12px;font-weight:700;">
+                টপ ১০ URL কিউ ও রিডার
             </div>
             <div style="display:flex;gap:6px;margin-bottom:10px;">
-                <button id="captureLinksBtn" class="sharp-btn" style="flex:1;">↓ CAPTURE LINKS</button>
-                <button id="clearUrlsBtn" class="sharp-btn">CLEAR</button>
+                <button id="captureLinksBtn" class="sharp-btn" style="flex:1;">↓ লিংক ক্যাপচার</button>
+                <button id="clearUrlsBtn" class="sharp-btn">মুছুন</button>
             </div>
             <textarea id="top10UrlsBox" class="sharp-textarea" rows="8" placeholder="https://competitor1.com/article&#10;https://competitor2.com/article"></textarea>
             <button id="fetchTop10Btn" class="sharp-btn sharp-btn-primary" style="width:100%;margin-top:10px;">
-                ⚡ FETCH TOP 10 FULL CONTENT
+                ⚡ টপ ১০ ফুল কনটেন্ট আনুন
             </button>
             <div id="fetchStatusMsg" style="font-size:11px;color:#8a8a8a;margin-top:8px;"></div>
             <div id="quickCapturedList" style="margin-top:12px;display:grid;gap:6px;"></div>
@@ -158,65 +157,65 @@
     </div>
 </div>
 
-<!-- VIEW 3: IN-SITE FULL CONTENT READER + LIVE FRAME -->
+<!-- ভিউ ৩: ফুল কনটেন্ট রিডার -->
 <div id="view-reader" style="display:none;">
     <div class="sketch-box" style="padding:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <div>
-            <div style="font-size:11px;color:#8a8a8a;">IN-SITE VIEWER (NO UNUSUAL TRAFFIC REDIRECT)</div>
-            <h2 style="margin:2px 0 0;font-size:16px;">FETCHED SITE CONTENT & LIVE FRAME</h2>
+            <div style="font-size:11px;color:#8a8a8a;">ওয়েবসাইটের ভেতরেই সম্পূর্ণ কনটেন্ট রিডার (উইকিপিডিয়া, JS সাইটসহ)</div>
+            <h2 style="margin:2px 0 0;font-size:16px;">ফেচ করা কম্পিটিটর কনটেন্ট ও স্ট্রাকচার</h2>
         </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <div class="option-cards" id="readerViewMode">
-                <div class="option-card selected" data-rmode="clean">CLEAN READER</div>
-                <div class="option-card" data-rmode="iframe">LIVE SITE FRAME</div>
+                <div class="option-card selected" data-rmode="clean">ক্লিন রিডার</div>
+                <div class="option-card" data-rmode="iframe">লাইভ ফ্রেম</div>
             </div>
-            <button id="sendToStep6Btn" class="sharp-btn sharp-btn-primary">↗ AUTO-FILL STEP 06</button>
+            <button id="sendToStep6Btn" class="sharp-btn sharp-btn-primary">↗ ধাপ ০৬-এ অটো-ফিল</button>
         </div>
     </div>
 
-    <div id="readerTabsBar" class="step-tabs" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr));"></div>
+    <div id="readerTabsBar" class="step-tabs" style="grid-template-columns:repeat(auto-fill,minmax(145px,1fr));"></div>
     <div id="readerArticleView" class="sketch-box" style="padding:20px;min-height:360px;">
-        <div style="color:#777;">কোনো সাইট লোড করা হয়নি। <strong>02 // SERPAPI + GOOGLE SEARCH</strong> থেকে যেকোনো লিংকে ক্লিক করো।</div>
+        <div style="color:#777;">এখনো কোনো সাইট লোড করা হয়নি। <strong>০২ // SERPAPI + গুগল সার্চ</strong> থেকে যেকোনো রেজাল্টে ক্লিক করুন অথবা টপ ১০ ফেচ করুন।</div>
     </div>
 </div>
 
-<!-- New Project Modal -->
+<!-- নতুন প্রজেক্ট মডাল -->
 <div id="newProjectModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:480px;">
-        <h3 style="margin-top:0;border-bottom:1px solid #2b2b2b;padding-bottom:10px;">NEW TOPIC RESEARCH PROJECT</h3>
+        <h3 style="margin-top:0;border-bottom:1px solid #2b2b2b;padding-bottom:10px;">নতুন টপিক রিসার্চ প্রজেক্ট</h3>
         <div style="display:grid;gap:12px;margin-bottom:16px;">
             <div>
-                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">TOPIC / PROJECT TITLE *</label>
-                <input id="npTitle" class="sharp-input" placeholder="e.g., Watercolor Wash Techniques Guide" />
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">টপিক / প্রজেক্টের শিরোনাম *</label>
+                <input id="npTitle" class="sharp-input" placeholder="যেমন: বীজগণিত পরিচয় ও সূত্রাবলী" />
             </div>
             <div>
-                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">WEBSITE NAME *</label>
-                <input id="npWebsite" class="sharp-input" placeholder="e.g., Academy Bangladesh" />
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">ওয়েবসাইটের নাম *</label>
+                <input id="npWebsite" class="sharp-input" placeholder="যেমন: বাংলাদেশ একাডেমি" />
             </div>
             <div>
-                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">WEBSITE URL *</label>
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">ওয়েবসাইট URL *</label>
                 <input id="npWebsiteUrl" type="url" class="sharp-input" placeholder="https://www.academybangladesh.com/" />
             </div>
             <div>
-                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">MAIN NICHE</label>
-                <input id="npNiche" class="sharp-input" placeholder="e.g., Education / Fine Arts" />
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">মূল Niche</label>
+                <input id="npNiche" class="sharp-input" placeholder="যেমন: শিক্ষা / গণিত" />
             </div>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
-            <button id="cancelNewProjBtn" class="sharp-btn">CANCEL</button>
-            <button id="confirmNewProjBtn" class="sharp-btn sharp-btn-primary">CREATE</button>
+            <button id="cancelNewProjBtn" class="sharp-btn">বাতিল</button>
+            <button id="confirmNewProjBtn" class="sharp-btn sharp-btn-primary">তৈরি করুন</button>
         </div>
     </div>
 </div>
 
-<!-- Final Report Modal -->
+<!-- চূড়ান্ত রিপোর্ট মডাল -->
 <div id="reportModal" class="modal-backdrop">
     <div class="modal-box">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2b2b2b;padding-bottom:12px;margin-bottom:16px;">
-            <h3 style="margin:0;">FINAL TOPIC SELECTION REPORT</h3>
+            <h3 style="margin:0;">চূড়ান্ত টপিক সিলেকশন রিপোর্ট</h3>
             <div style="display:flex;gap:8px;">
-                <button id="downloadReportMdBtn" class="sharp-btn">EXPORT .MD</button>
-                <button id="closeReportBtn" class="sharp-btn">CLOSE</button>
+                <button id="downloadReportMdBtn" class="sharp-btn">ডাউনলোড (.MD)</button>
+                <button id="closeReportBtn" class="sharp-btn">বন্ধ করুন</button>
             </div>
         </div>
         <div id="reportContent"></div>

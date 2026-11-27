@@ -1,9 +1,9 @@
 TOOLS_REGISTRY = [
     {
         "slug": "topic-selection",
-        "name": "Content Topic Selection",
-        "short_code": "01",
-        "description": "10-Step Research, Scoring Engine & Final Topic Report",
+        "name": "কনটেন্ট টপিক সিলেকশন",
+        "short_code": "০১",
+        "description": "১০-ধাপের রিসার্চ, স্কোরিং ইঞ্জিন ও চূড়ান্ত টপিক রিপোর্ট",
         "path": "/tools/topic-selection",
         "status": "ACTIVE",
     },

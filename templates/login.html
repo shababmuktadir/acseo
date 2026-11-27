@@ -1,38 +1,39 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ABSEO // Restricted Access</title>
+    <title>ABSEO // অ্যাডমিন লগইন</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/static/css/brutal.css" />
 </head>
 <body style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
-    <div class="sketch-box" style="width:100%;max-width:400px;padding:28px;">
+    <div class="sketch-box" style="width:100%;max-width:420px;padding:28px;">
         <div style="display:flex;align-items:center;gap:14px;border-bottom:1px solid #2b2b2b;padding-bottom:16px;margin-bottom:20px;">
-            <img src="/static/logo-abseo.svg" alt="ABSEO Logo" style="width:48px;height:64px;display:block;flex-shrink:0;" />
+            <img src="/static/logo-abseo.svg" alt="ABSEO লোগো" style="width:48px;height:64px;display:block;flex-shrink:0;" />
             <div>
-                <div style="font-size:11px;color:#8a8a8a;letter-spacing:0.12em;">PRIVATE SEO WORKSPACE</div>
-                <h1 style="margin:4px 0 0;font-size:20px;letter-spacing:0.08em;">ABSEO // LOGIN</h1>
+                <div style="font-size:11px;color:#8a8a8a;letter-spacing:0.06em;">প্রাইভেট এসইও ওয়ার্কস্পেস</div>
+                <h1 style="margin:4px 0 0;font-size:20px;">ABSEO // অ্যাডমিন লগইন</h1>
             </div>
         </div>
 
         <form id="loginForm" autocomplete="off">
             <div style="margin-bottom:14px;">
-                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:6px;text-transform:uppercase;">Authorized Email</label>
-                <input id="emailInput" type="email" class="sharp-input" placeholder="Enter authorized email" required />
-                <div id="emailGateStatus" style="font-size:11px;margin-top:5px;color:#666;">LOCKED — Email verification required</div>
+                <label style="display:block;font-size:12px;color:#aaa;margin-bottom:6px;">অনুমোদিত ইমেইল</label>
+                <input id="emailInput" type="email" class="sharp-input" placeholder="আপনার অনুমোদিত ইমেইল লিখুন" required />
+                <div id="emailGateStatus" style="font-size:11px;margin-top:5px;color:#666;">লক করা আছে — ইমেইল যাচাই প্রয়োজন</div>
             </div>
 
             <div style="margin-bottom:18px;">
-                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:6px;text-transform:uppercase;">Password</label>
-                <input id="passwordInput" type="password" class="sharp-input" placeholder="Enter password" required />
+                <label style="display:block;font-size:12px;color:#aaa;margin-bottom:6px;">পাসওয়ার্ড</label>
+                <input id="passwordInput" type="password" class="sharp-input" placeholder="পাসওয়ার্ড লিখুন" required />
             </div>
 
             <div id="errorBox" style="display:none;border:1px solid #ff4d4d;color:#ff4d4d;padding:8px 10px;margin-bottom:14px;font-size:12px;"></div>
 
             <button id="submitBtn" type="submit" class="sharp-btn sharp-btn-primary" style="width:100%;" disabled>
-                SIGN IN
+                লগইন করুন
             </button>
         </form>
     </div>
@@ -56,7 +57,7 @@
             clearTimeout(timer);
             const val = emailInput.value.trim();
             if (!val) {
-                gateStatus.textContent = "LOCKED — Email verification required";
+                gateStatus.textContent = "লক করা আছে — ইমেইল যাচাই প্রয়োজন";
                 gateStatus.style.color = "#666";
                 return;
             }
@@ -71,10 +72,10 @@
                     emailAllowed = Boolean(data.allowed);
                     submitBtn.disabled = !emailAllowed;
                     if (emailAllowed) {
-                        gateStatus.textContent = "VERIFIED — Submit unlocked";
+                        gateStatus.textContent = "যাচাইকৃত — লগইন বাটন আনলক হয়েছে";
                         gateStatus.style.color = "#ffffff";
                     } else {
-                        gateStatus.textContent = "DENIED — Unauthorized email";
+                        gateStatus.textContent = "অনুমতি নেই — অননুমোদিত ইমেইল";
                         gateStatus.style.color = "#ff4d4d";
                     }
                 } catch {
@@ -88,17 +89,17 @@
             if (!emailAllowed) return;
             errorBox.style.display = "none";
             submitBtn.disabled = true;
-            submitBtn.textContent = "AUTHENTICATING...";
+            submitBtn.textContent = "যাচাই হচ্ছে...";
 
             try {
                 const auth = await initFirebaseAuth();
                 await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
                 window.location.href = "/tools/topic-selection";
-            } catch (err) {
-                errorBox.textContent = "Authentication failed. Check credentials.";
+            } catch {
+                errorBox.textContent = "লগইন ব্যর্থ হয়েছে। ইমেইল ও পাসওয়ার্ড পুনরায় যাচাই করুন।";
                 errorBox.style.display = "block";
                 submitBtn.disabled = !emailAllowed;
-                submitBtn.textContent = "SIGN IN";
+                submitBtn.textContent = "লগইন করুন";
             }
         });
     </script>

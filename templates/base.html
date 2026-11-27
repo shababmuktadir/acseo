@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{% block title %}ABSEO Suite{% endblock %}</title>
+    <title>{% block title %}ABSEO স্যুট{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/static/css/brutal.css" />
 </head>
 <body>
@@ -12,13 +13,13 @@
         <aside id="sidebar" class="sidebar">
             <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid #2b2b2b;gap:8px;">
                 <a href="/tools/topic-selection" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;">
-                    <img src="/static/logo-abseo.svg" alt="ABSEO Logo" style="width:30px;height:40px;display:block;flex-shrink:0;" />
+                    <img src="/static/logo-abseo.svg" alt="ABSEO লোগো" style="width:30px;height:40px;display:block;flex-shrink:0;" />
                     <div class="sb-hide">
-                        <div style="font-weight:800;letter-spacing:0.14em;font-size:14px;line-height:1.1;">ABSEO</div>
-                        <div style="font-size:10px;color:#777;letter-spacing:0.08em;">SEO ENGINE</div>
+                        <div style="font-weight:800;letter-spacing:0.12em;font-size:14px;line-height:1.1;">ABSEO</div>
+                        <div style="font-size:10px;color:#888;">এসইও ইঞ্জিন</div>
                     </div>
                 </a>
-                <button id="toggleSidebarBtn" class="sharp-btn" style="padding:4px 8px;" title="Expand / Collapse">≡</button>
+                <button id="toggleSidebarBtn" class="sharp-btn" style="padding:4px 8px;" title="সাইডবার ছোট/বড় করুন">≡</button>
             </div>
 
             <nav style="flex:1;overflow-y:auto;">
@@ -31,9 +32,9 @@
             </nav>
 
             <div style="padding:12px;border-top:1px solid #2b2b2b;">
-                <div id="adminBadge" class="sb-hide" style="font-size:11px;color:#777;margin-bottom:8px;word-break:break-all;">AUTHENTICATED</div>
+                <div id="adminBadge" class="sb-hide" style="font-size:11px;color:#888;margin-bottom:8px;">অ্যাডমিন: যাচাইকৃত</div>
                 <button id="logoutBtn" class="sharp-btn" style="width:100%;padding:7px;">
-                    <span class="sb-hide">LOGOUT</span>
+                    <span class="sb-hide">লগআউট</span>
                 </button>
             </div>
         </aside>
@@ -57,7 +58,7 @@
         });
 
         const session = await requireAdminSession();
-        document.getElementById("adminBadge").textContent = "ADMIN: VERIFIED";
+        document.getElementById("adminBadge").textContent = "অ্যাডমিন: যাচাইকৃত";
 
         document.getElementById("logoutBtn").addEventListener("click", async () => {
             await signOut(session.auth);
