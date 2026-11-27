@@ -4,7 +4,7 @@
 {% block content %}
 <div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
     <div>
-        <div style="font-size:11px;color:#8a8a8a;letter-spacing:0.1em;">TOOL 01 // 10-STEP RESEARCH & SCORING ENGINE</div>
+        <div style="font-size:11px;color:#8a8a8a;letter-spacing:0.1em;">TOOL 01 // 10-STEP RESEARCH, GOOGLE PSE & CONTENT ENGINE</div>
         <h1 style="margin:2px 0 0;font-size:18px;">CONTENT TOPIC SELECTION</h1>
     </div>
 
@@ -15,67 +15,143 @@
     </div>
 </div>
 
-<div class="sketch-box" style="padding:12px 16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
-    <div>
-        <div style="font-size:11px;color:#8a8a8a;">TOTAL SCORE</div>
-        <div id="overallScoreVal" style="font-size:20px;font-weight:700;">0 / 100</div>
+<!-- Mode Switcher: 10-Step Workflow | Google PSE Search | Top 10 Full Content Reader -->
+<div class="mode-tabs">
+    <button class="mode-tab active" data-mode="workflow">01 // 10-STEP WORKFLOW</button>
+    <button class="mode-tab" data-mode="serp">02 // GOOGLE PSE SEARCH & FILTER</button>
+    <button class="mode-tab" data-mode="reader">03 // TOP 10 CONTENT READER <span id="readerCountBadge">[0]</span></button>
+</div>
+
+<!-- VIEW 1: 10-STEP WORKFLOW -->
+<div id="view-workflow">
+    <div class="sketch-box" style="padding:12px 16px;margin-bottom:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+        <div>
+            <div style="font-size:11px;color:#8a8a8a;">TOTAL SCORE</div>
+            <div id="overallScoreVal" style="font-size:20px;font-weight:700;">0 / 100</div>
+        </div>
+        <div>
+            <div style="font-size:11px;color:#8a8a8a;">RATING</div>
+            <div id="overallRatingVal" style="font-size:16px;font-weight:700;">Very Poor</div>
+        </div>
+        <div>
+            <div style="font-size:11px;color:#8a8a8a;">DECISION</div>
+            <div id="overallDecisionVal" style="font-size:16px;font-weight:700;">Reject</div>
+        </div>
+        <div>
+            <div style="font-size:11px;color:#8a8a8a;">CURRENT STEP SCORE</div>
+            <div id="currentStepScoreVal" style="font-size:16px;font-weight:700;">0 / 10</div>
+        </div>
     </div>
-    <div>
-        <div style="font-size:11px;color:#8a8a8a;">RATING</div>
-        <div id="overallRatingVal" style="font-size:16px;font-weight:700;">Very Poor</div>
-    </div>
-    <div>
-        <div style="font-size:11px;color:#8a8a8a;">DECISION</div>
-        <div id="overallDecisionVal" style="font-size:16px;font-weight:700;">Reject</div>
-    </div>
-    <div>
-        <div style="font-size:11px;color:#8a8a8a;">CURRENT STEP SCORE</div>
-        <div id="currentStepScoreVal" style="font-size:16px;font-weight:700;">0 / 10</div>
+
+    <div id="stepTabs" class="step-tabs"></div>
+
+    <div class="workspace-grid">
+        <div class="sketch-box" style="padding:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #2b2b2b;padding-bottom:12px;margin-bottom:16px;">
+                <div>
+                    <div id="stepCodeLabel" style="font-size:11px;color:#8a8a8a;">STEP 01</div>
+                    <h2 id="stepFormTitle" style="margin:2px 0 4px;font-size:16px;">Niche Research Form</h2>
+                    <div id="stepPurpose" style="font-size:12px;color:#b5b5b5;"></div>
+                </div>
+                <div style="display:flex;gap:8px;flex-shrink:0;">
+                    <button id="autoScoreBtn" class="sharp-btn">⚡ ENGINE SCORE</button>
+                    <button id="saveStepBtn" class="sharp-btn sharp-btn-primary">SAVE STEP</button>
+                </div>
+            </div>
+
+            <div id="dynamicFormContainer" class="form-grid"></div>
+
+            <div style="margin-top:22px;border-top:1px solid #2b2b2b;padding-top:16px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                    <strong style="letter-spacing:0.06em;">STEP SCORING (MAX 10)</strong>
+                    <span id="engineDiagnostic" style="font-size:11px;color:#8a8a8a;">০ = প্রমাণ নেই | ১ = আংশিক | ২ = সম্পূর্ণ ও প্রমাণসমর্থিত</span>
+                </div>
+                <div id="scoringContainer" style="display:grid;gap:8px;"></div>
+            </div>
+        </div>
+
+        <aside class="pinned-panel sketch-box" style="padding:16px;">
+            <div style="border-bottom:1px solid #2b2b2b;padding-bottom:8px;margin-bottom:12px;font-weight:700;letter-spacing:0.08em;">
+                PINNED // FREE RESEARCH TOOLS
+            </div>
+            <div id="pinnedToolsList" style="margin-bottom:18px;"></div>
+
+            <div style="border-bottom:1px solid #2b2b2b;padding-bottom:8px;margin-bottom:12px;font-weight:700;letter-spacing:0.08em;">
+                করণীয় // STEP INSTRUCTIONS
+            </div>
+            <ol id="pinnedInstructionsList" style="padding-left:18px;margin:0;color:#ccc;font-size:12px;display:grid;gap:8px;"></ol>
+        </aside>
     </div>
 </div>
 
-<div id="stepTabs" class="step-tabs"></div>
+<!-- VIEW 2: GOOGLE PROGRAMMABLE SEARCH ENGINE & TOP 10 FILTER -->
+<div id="view-serp" style="display:none;">
+    <div class="workspace-grid">
+        <div class="sketch-box" style="padding:18px;">
+            <div style="border-bottom:1px solid #2b2b2b;padding-bottom:10px;margin-bottom:14px;">
+                <div style="font-size:11px;color:#8a8a8a;">EMBEDDED GOOGLE PROGRAMMABLE SEARCH ENGINE (FREE STANDARD ELEMENT + JSON API)</div>
+                <h2 style="margin:2px 0 0;font-size:16px;">LIVE SERP SEARCH INSIDE ABSEO</h2>
+            </div>
 
-<div class="workspace-grid">
-    <div class="sketch-box" style="padding:18px;">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #2b2b2b;padding-bottom:12px;margin-bottom:16px;">
-            <div>
-                <div id="stepCodeLabel" style="font-size:11px;color:#8a8a8a;">STEP 01</div>
-                <h2 id="stepFormTitle" style="margin:2px 0 4px;font-size:16px;">Niche Research Form</h2>
-                <div id="stepPurpose" style="font-size:12px;color:#b5b5b5;"></div>
+            <!-- API Search Bar (works when GOOGLE_CSE_API_KEY is set, or drives PSE element) -->
+            <div style="display:grid;grid-template-columns:1fr 190px 180px auto;gap:8px;margin-bottom:14px;">
+                <input id="serpQueryInput" class="sharp-input" placeholder="Enter keyword to search Google SERP..." />
+                <div id="serpCountryWrap"></div>
+                <input id="serpExcludeInput" class="sharp-input" placeholder="Exclude: reddit.com, quora.com" />
+                <button id="serpSearchBtn" class="sharp-btn sharp-btn-primary">SEARCH</button>
             </div>
-            <div style="display:flex;gap:8px;flex-shrink:0;">
-                <button id="autoScoreBtn" class="sharp-btn">⚡ ENGINE SCORE</button>
-                <button id="saveStepBtn" class="sharp-btn sharp-btn-primary">SAVE STEP</button>
+
+            <div id="pseNotice" style="display:none;border:1px dashed #666;padding:12px;margin-bottom:14px;font-size:12px;color:#ccc;"></div>
+
+            <!-- Embedded Google Programmable Search Element -->
+            <div id="googlePseContainer" style="border:1px solid #2b2b2b;padding:10px;background:#000;min-height:120px;margin-bottom:14px;">
+                <div class="gcse-search"></div>
             </div>
+
+            <!-- Structured API Results (if JSON API used) -->
+            <div id="serpApiResultsWrap"></div>
         </div>
 
-        <div id="dynamicFormContainer" class="form-grid"></div>
-
-        <div style="margin-top:22px;border-top:1px solid #2b2b2b;padding-top:16px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-                <strong style="letter-spacing:0.06em;">STEP SCORING (MAX 10)</strong>
-                <span id="engineDiagnostic" style="font-size:11px;color:#8a8a8a;">০ = প্রমাণ নেই | ১ = আংশিক | ২ = সম্পূর্ণ ও প্রমাণসমর্থিত</span>
+        <!-- Right Panel: Filter & Send Top 10 URLs to Full Content Fetcher -->
+        <aside class="pinned-panel sketch-box" style="padding:16px;">
+            <div style="border-bottom:1px solid #2b2b2b;padding-bottom:8px;margin-bottom:12px;font-weight:700;letter-spacing:0.08em;">
+                TOP 10 URL QUEUE & FILTER
             </div>
-            <div id="scoringContainer" style="display:grid;gap:8px;"></div>
-        </div>
+            <p style="font-size:11px;color:#999;margin-top:0;">
+                Google সার্চ রেজাল্ট থেকে <strong>CAPTURE RESULTS</strong> ক্লিক করে অথবা ম্যানুয়ালি ১০টি URL বসিয়ে এক ক্লিকে পুরো আর্টিকেল ফেচ করো।
+            </p>
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+                <button id="capturePseUrlsBtn" class="sharp-btn" style="flex:1;">↓ CAPTURE PSE LINKS</button>
+                <button id="clearUrlsBtn" class="sharp-btn">CLEAR</button>
+            </div>
+            <textarea id="top10UrlsBox" class="sharp-textarea" rows="10" placeholder="https://competitor1.com/article&#10;https://competitor2.com/article"></textarea>
+            <button id="fetchTop10Btn" class="sharp-btn sharp-btn-primary" style="width:100%;margin-top:10px;">
+                ⚡ FETCH TOP 10 FULL CONTENT
+            </button>
+            <div id="fetchStatusMsg" style="font-size:11px;color:#8a8a8a;margin-top:8px;"></div>
+        </aside>
     </div>
-
-    <aside class="pinned-panel sketch-box" style="padding:16px;">
-        <div style="border-bottom:1px solid #2b2b2b;padding-bottom:8px;margin-bottom:12px;font-weight:700;letter-spacing:0.08em;">
-            PINNED // FREE RESEARCH TOOLS
-        </div>
-        <div id="pinnedToolsList" style="margin-bottom:18px;"></div>
-
-        <div style="border-bottom:1px solid #2b2b2b;padding-bottom:8px;margin-bottom:12px;font-weight:700;letter-spacing:0.08em;">
-            করণীয় // STEP INSTRUCTIONS
-        </div>
-        <ol id="pinnedInstructionsList" style="padding-left:18px;margin:0;color:#ccc;font-size:12px;display:grid;gap:8px;"></ol>
-    </aside>
 </div>
 
+<!-- VIEW 3: TOP 10 FULL CONTENT READER TAB -->
+<div id="view-reader" style="display:none;">
+    <div class="sketch-box" style="padding:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+            <div style="font-size:11px;color:#8a8a8a;">COMPETITOR FULL CONTENT EXTRACTOR</div>
+            <h2 style="margin:2px 0 0;font-size:16px;">TOP 10 RANKED WEBSITES — FULL CONTENT & STRUCTURE</h2>
+        </div>
+        <button id="sendToStep6Btn" class="sharp-btn sharp-btn-primary">↗ AUTO-FILL STEP 06 SERP DATA</button>
+    </div>
+
+    <div id="readerTabsBar" class="step-tabs" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));"></div>
+    <div id="readerArticleView" class="sketch-box" style="padding:20px;min-height:300px;">
+        <div style="color:#777;">কোনো আর্টিকেল ফেচ করা হয়নি। <strong>02 // GOOGLE PSE SEARCH</strong> ট্যাব থেকে Top 10 URL ফেচ করো।</div>
+    </div>
+</div>
+
+<!-- New Project Modal (with Website Name + Website URL) -->
 <div id="newProjectModal" class="modal-backdrop">
-    <div class="modal-box" style="max-width:460px;">
+    <div class="modal-box" style="max-width:480px;">
         <h3 style="margin-top:0;border-bottom:1px solid #2b2b2b;padding-bottom:10px;">NEW TOPIC RESEARCH PROJECT</h3>
         <div style="display:grid;gap:12px;margin-bottom:16px;">
             <div>
@@ -83,8 +159,12 @@
                 <input id="npTitle" class="sharp-input" placeholder="e.g., Watercolor Wash Techniques Guide" />
             </div>
             <div>
-                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">WEBSITE NAME</label>
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">WEBSITE NAME *</label>
                 <input id="npWebsite" class="sharp-input" placeholder="e.g., Academy Bangladesh" />
+            </div>
+            <div>
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">WEBSITE URL *</label>
+                <input id="npWebsiteUrl" type="url" class="sharp-input" placeholder="https://www.academybangladesh.com/" />
             </div>
             <div>
                 <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">MAIN NICHE</label>
@@ -98,6 +178,7 @@
     </div>
 </div>
 
+<!-- Final Report Modal -->
 <div id="reportModal" class="modal-backdrop">
     <div class="modal-box">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2b2b2b;padding-bottom:12px;margin-bottom:16px;">
@@ -115,5 +196,3 @@
 {% block scripts %}
 <script type="module" src="/static/js/topic_selection.js"></script>
 {% endblock %}
-
-

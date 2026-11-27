@@ -1,11 +1,18 @@
+import asyncio
 import json
+import re
 import uuid
 from datetime import datetime, timezone
-from typing import Dict, Any
+from typing import Dict, Any, List
+from urllib.parse import urlparse
+
+import httpx
+from bs4 import BeautifulSoup
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.auth import verify_admin
+from app.config import settings
 from app.db import db_query
 from app.tools.topic_selection.schema import STEPS_SCHEMA, STEPS_BY_NUM
 from app.tools.topic_selection.engine import (
@@ -19,6 +26,7 @@ router = APIRouter(prefix="/api/topic-selection", tags=["Topic Selection"])
 class ProjectCreate(BaseModel):
     title: str
     website_name: str = ""
+    website_url: str = ""
     main_niche: str = ""
 
 class StepSavePayload(BaseModel):
@@ -26,12 +34,24 @@ class StepSavePayload(BaseModel):
     scores: Dict[str, int] | None = None
     auto_score: bool = False
 
+class SerpSearchPayload(BaseModel):
+    query: str
+    country_code: str = ""
+    exclude_domains: List[str] = []
+
+class FetchContentPayload(BaseModel):
+    urls: List[str]
+
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 @router.get("/schema")
 async def get_schema(_: dict = Depends(verify_admin)):
-    return {"steps": STEPS_SCHEMA}
+    return {
+        "steps": STEPS_SCHEMA,
+        "pse_cx": settings.GOOGLE_CSE_CX,
+        "has_json_api": bool(settings.GOOGLE_CSE_CX and settings.GOOGLE_CSE_API_KEY),
+    }
 
 @router.get("/projects")
 async def list_projects(_: dict = Depends(verify_admin)):
@@ -44,9 +64,17 @@ async def create_project(payload: ProjectCreate, _: dict = Depends(verify_admin)
     now = _now_iso()
     await db_query(
         """INSERT INTO topic_projects
-           (id, title, website_name, main_niche, status, total_score, rating, decision, created_at, updated_at)
-           VALUES (?, ?, ?, ?, 'Draft', 0, 'Very Poor', 'Reject', ?, ?)""",
-        [pid, payload.title.strip(), payload.website_name.strip(), payload.main_niche.strip(), now, now],
+           (id, title, website_name, website_url, main_niche, status, total_score, rating, decision, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, 'Draft', 0, 'Very Poor', 'Reject', ?, ?)""",
+        [
+            pid,
+            payload.title.strip(),
+            payload.website_name.strip(),
+            payload.website_url.strip(),
+            payload.main_niche.strip(),
+            now,
+            now,
+        ],
     )
     return {"id": pid, "title": payload.title.strip()}
 
@@ -89,7 +117,6 @@ async def save_step(project_id: str, step_num: int, payload: StepSavePayload, _:
     }
     step_score = sum(scores.values())
     now = _now_iso()
-
     notes = f"Completeness: {eval_result['completeness_pct']}% | Missing fields: {eval_result['missing_count']}"
 
     await db_query(
@@ -103,6 +130,19 @@ async def save_step(project_id: str, step_num: int, payload: StepSavePayload, _:
                updated_at=excluded.updated_at""",
         [project_id, step_num, json.dumps(payload.form_data, ensure_ascii=False), json.dumps(scores), step_score, notes, now],
     )
+
+    # Sync website_name / website_url / main_niche back to project if updated
+    w_name = str(payload.form_data.get("website_name", "")).strip()
+    w_url = str(payload.form_data.get("website_url", "")).strip()
+    m_niche = str(payload.form_data.get("main_niche", "")).strip()
+    if w_name or w_url or m_niche:
+        proj_rows = await db_query("SELECT website_name, website_url, main_niche FROM topic_projects WHERE id = ?", [project_id])
+        if proj_rows:
+            cur = proj_rows[0]
+            await db_query(
+                "UPDATE topic_projects SET website_name = ?, website_url = ?, main_niche = ? WHERE id = ?",
+                [w_name or cur.get("website_name", ""), w_url or cur.get("website_url", ""), m_niche or cur.get("main_niche", ""), project_id],
+            )
 
     all_steps = await db_query("SELECT step_num, step_score FROM topic_step_data WHERE project_id = ?", [project_id])
     total_score = sum(float(r["step_score"] or 0) for r in all_steps)
@@ -126,3 +166,114 @@ async def save_step(project_id: str, step_num: int, payload: StepSavePayload, _:
         "status": status,
         "evaluation": eval_result,
     }
+
+@router.post("/serp-json-search")
+async def serp_json_search(payload: SerpSearchPayload, _: dict = Depends(verify_admin)):
+    if not (settings.GOOGLE_CSE_CX and settings.GOOGLE_CSE_API_KEY):
+        raise HTTPException(
+            status_code=400,
+            detail="Custom Search JSON API key not configured. Use the embedded Google Search Element or set GOOGLE_CSE_API_KEY in .env.",
+        )
+
+    params = {
+        "key": settings.GOOGLE_CSE_API_KEY,
+        "cx": settings.GOOGLE_CSE_CX,
+        "q": payload.query.strip(),
+        "num": 10,
+    }
+    if payload.country_code:
+        params["gl"] = payload.country_code.lower()
+
+    async with httpx.AsyncClient(timeout=15.0) as client:
+        resp = await client.get("https://www.googleapis.com/customsearch/v1", params=params)
+    if resp.status_code != 200:
+        raise HTTPException(status_code=resp.status_code, detail=resp.text[:300])
+
+    items = resp.json().get("items", [])
+    excludes = [d.strip().lower() for d in payload.exclude_domains if d.strip()]
+    results = []
+    for idx, it in enumerate(items, start=1):
+        link = it.get("link", "")
+        domain = urlparse(link).netloc.lower()
+        if any(ex in domain for ex in excludes):
+            continue
+        results.append({
+            "rank": idx,
+            "title": it.get("title", ""),
+            "link": link,
+            "domain": domain,
+            "snippet": it.get("snippet", ""),
+        })
+    return {"results": results[:10]}
+
+async def _fetch_single_url(client: httpx.AsyncClient, url: str, rank: int) -> Dict[str, Any]:
+    domain = urlparse(url).netloc
+    try:
+        resp = await client.get(url, follow_redirects=True)
+        if resp.status_code >= 400:
+            return {"rank": rank, "url": url, "domain": domain, "ok": False, "error": f"HTTP {resp.status_code}"}
+
+        soup = BeautifulSoup(resp.text, "html.parser")
+        title = soup.title.get_text(" ", strip=True) if soup.title else ""
+        meta_el = soup.find("meta", attrs={"name": re.compile("^description$", re.I)})
+        meta_desc = meta_el.get("content", "").strip() if meta_el else ""
+
+        h1s = [h.get_text(" ", strip=True) for h in soup.find_all("h1") if h.get_text(strip=True)][:5]
+        h2s = [h.get_text(" ", strip=True) for h in soup.find_all("h2") if h.get_text(strip=True)][:25]
+        h3s = [h.get_text(" ", strip=True) for h in soup.find_all("h3") if h.get_text(strip=True)][:30]
+
+        all_links = soup.find_all("a", href=True)
+        internal_links = sum(1 for a in all_links if domain in a["href"] or a["href"].startswith("/"))
+        external_links = max(0, len(all_links) - internal_links)
+
+        for tag in soup(["script", "style", "noscript", "svg", "nav", "footer", "header", "aside", "form"]):
+            tag.decompose()
+
+        main_node = soup.find("article") or soup.find("main") or soup.body or soup
+        paragraphs = [p.get_text(" ", strip=True) for p in main_node.find_all(["p", "li", "h1", "h2", "h3", "blockquote"])]
+        clean_lines = [ln for ln in paragraphs if len(ln) > 15]
+        full_text = "\n\n".join(clean_lines)
+        word_count = len(re.findall(r"\S+", full_text))
+
+        return {
+            "rank": rank,
+            "url": url,
+            "domain": domain,
+            "ok": True,
+            "title": title,
+            "meta_description": meta_desc,
+            "h1": h1s,
+            "h2": h2s,
+            "h3": h3s,
+            "word_count": word_count,
+            "internal_links": internal_links,
+            "external_links": external_links,
+            "full_content": full_text[:25000],
+        }
+    except Exception as e:
+        return {"rank": rank, "url": url, "domain": domain, "ok": False, "error": str(e)[:180]}
+
+@router.post("/fetch-top-content")
+async def fetch_top_content(payload: FetchContentPayload, _: dict = Depends(verify_admin)):
+    clean_urls = []
+    seen = set()
+    for u in payload.urls:
+        u = u.strip()
+        if u.startswith(("http://", "https://")) and u not in seen:
+            seen.add(u)
+            clean_urls.append(u)
+        if len(clean_urls) >= 10:
+            break
+
+    if not clean_urls:
+        raise HTTPException(status_code=400, detail="Provide at least one valid http/https URL.")
+
+    headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+        "Accept-Language": "en-US,en;q=0.9,bn;q=0.8",
+    }
+    async with httpx.AsyncClient(timeout=15.0, headers=headers) as client:
+        tasks = [_fetch_single_url(client, u, i + 1) for i, u in enumerate(clean_urls)]
+        articles = await asyncio.gather(*tasks)
+
+    return {"count": len(articles), "articles": articles}

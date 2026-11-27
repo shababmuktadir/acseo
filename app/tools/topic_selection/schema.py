@@ -46,7 +46,7 @@ STEPS_SCHEMA: List[Dict[str, Any]] = [
             f("website_url", "Website URL", "url", hint="Website URL"),
             f("main_niche", "Main Niche", "text", hint="মূল Niche"),
             f("sub_niche", "Sub-niche", "text", hint="Sub-niche-এর নাম"),
-            f("target_country", "Target Country", "text", hint="টার্গেট দেশ"),
+            f("target_country", "Target Country", "country", hint="টার্গেট দেশ"),
             f("target_language", "Target Language", "select", ["English", "Bengali", "English + Bengali", "French", "Italian", "Other"], "ভাষা"),
             f("target_audience", "Target Audience", "text", hint="সম্ভাব্য পাঠক"),
             f("google_trends_keyword", "Google Trends Keyword", "text", hint="Trends-এ পরীক্ষা করা Keyword"),
@@ -101,7 +101,7 @@ STEPS_SCHEMA: List[Dict[str, Any]] = [
             f("website_url", "Website URL", "url"),
             f("main_niche", "Main Niche", "text"),
             f("sub_niche", "Sub-niche", "text"),
-            f("target_country", "Target Country", "text"),
+            f("target_country", "Target Country", "country"),
             f("target_region", "Target Region", "text"),
             f("target_language", "Target Language", "select", ["English", "Bengali", "English + Bengali", "French", "Italian", "Other"]),
             f("age_group", "Age Group", "select", ["Under 18", "18-24", "25-34", "35-44", "45-54", "55+", "Mixed"]),
@@ -277,7 +277,7 @@ STEPS_SCHEMA: List[Dict[str, Any]] = [
             f("topic_title", "Topic Title", "text"),
             f("primary_keyword", "Primary Keyword", "text"),
             f("secondary_keywords", "Secondary Keywords", "textarea"),
-            f("target_country", "Target Country", "text"),
+            f("target_country", "Target Country", "country"),
             f("search_location", "Search Location", "text"),
             f("search_language", "Search Language", "select", ["English", "Bengali", "French", "Italian", "Other"]),
             f("google_search_url", "Google Search URL", "url"),
@@ -335,7 +335,7 @@ STEPS_SCHEMA: List[Dict[str, Any]] = [
             f("topic_id", "Topic ID", "text"),
             f("research_date", "Research Date", "date"),
             f("primary_keyword", "Primary Keyword", "text"),
-            f("search_country", "Search Country", "text"),
+            f("search_country", "Search Country", "country"),
             f("search_language", "Search Language", "select", ["English", "Bengali", "French", "Italian", "Other"]),
             f("search_device", "Search Device", "cards", ["Desktop", "Mobile", "Both"]),
             f("serp_url", "SERP URL", "url"),
@@ -529,7 +529,7 @@ STEPS_SCHEMA: List[Dict[str, Any]] = [
             f("topic_title", "Topic Title", "text"),
             f("primary_keyword", "Primary Keyword", "text"),
             f("secondary_keywords", "Secondary Keywords", "textarea"),
-            f("target_country", "Target Country", "text"),
+            f("target_country", "Target Country", "country"),
             f("search_volume", "Search Volume (Monthly)", "number"),
             f("search_volume_source", "Search Volume Source", "select", ["Google Keyword Planner", "Ahrefs", "Semrush", "Ubersuggest", "Estimated"]),
             f("keyword_competition", "Keyword Competition", "cards", ["Low", "Medium", "High"]),
@@ -599,7 +599,7 @@ STEPS_SCHEMA: List[Dict[str, Any]] = [
             f("final_topic_title", "Final Topic Title", "text"),
             f("main_category", "Main Category", "text"),
             f("sub_category", "Sub-category", "text"),
-            f("target_country", "Target Country", "text"),
+            f("target_country", "Target Country", "country"),
             f("target_language", "Target Language", "select", ["English", "Bengali", "English + Bengali", "French", "Italian", "Other"]),
             f("target_audience", "Target Audience", "text"),
             f("primary_keyword", "Primary Keyword", "text"),
@@ -639,3 +639,5 @@ STEPS_SCHEMA: List[Dict[str, Any]] = [
 ]
 
 STEPS_BY_NUM = {s["step"]: s for s in STEPS_SCHEMA}
+
+
