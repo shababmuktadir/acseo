@@ -309,3 +309,117 @@ html, body {
     .pinned-panel { position: static; max-height: none; }
     .form-grid { grid-template-columns: 1fr; }
 }
+/* Hide Scrollbar Indicators Globally (Scrolling still works) */
+*, *::before, *::after {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+*::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* Custom Sharp Border-Box Dropdown */
+.custom-dd {
+    position: relative;
+    width: 100%;
+    user-select: none;
+}
+
+.custom-dd-trigger {
+    width: 100%;
+    background: #000000;
+    color: #ffffff;
+    border: 1px solid var(--border);
+    padding: 9px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    text-align: left;
+    transition: border-color 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+}
+
+.custom-dd-trigger:hover {
+    border-color: #ffffff;
+    background: #0d0d0d;
+    box-shadow: 2px 2px 0px #ffffff;
+}
+
+.custom-dd.open .custom-dd-trigger {
+    border-color: #ffffff;
+    background: #0f0f0f;
+    box-shadow: 3px 3px 0px #ffffff;
+}
+
+.custom-dd-trigger .dd-placeholder {
+    color: #777777;
+}
+
+.custom-dd-arrow {
+    font-size: 10px;
+    color: #aaaaaa;
+    transition: transform 0.12s ease;
+}
+
+.custom-dd.open .custom-dd-arrow {
+    transform: rotate(180deg);
+    color: #ffffff;
+}
+
+.custom-dd-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: #000000;
+    border: 1px solid #ffffff;
+    box-shadow: 4px 4px 0px #222222;
+    max-height: 230px;
+    overflow-y: auto;
+    z-index: 80;
+    display: none;
+}
+
+.custom-dd.open .custom-dd-menu {
+    display: block;
+}
+
+.custom-dd-item {
+    padding: 9px 11px;
+    color: #cccccc;
+    background: #000000;
+    border-bottom: 1px solid #1a1a1a;
+    border-left: 2px solid transparent;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.08s ease;
+}
+
+.custom-dd-item:last-child {
+    border-bottom: none;
+}
+
+.custom-dd-item:hover {
+    background: #141414;
+    color: #ffffff;
+    border-left: 3px solid #ffffff;
+    padding-left: 14px;
+}
+
+.custom-dd-item.selected {
+    background: #ffffff;
+    color: #000000;
+    font-weight: 700;
+    border-left-color: #ffffff;
+}
+
+.custom-dd-item.selected:hover {
+    background: #e8e8e8;
+    color: #000000;
+    padding-left: 11px;
+}

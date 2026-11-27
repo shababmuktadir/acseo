@@ -7,6 +7,82 @@ let CURRENT_STEP = 1;
 let PROJECT_DATA = { project: null, steps: {}, report: null };
 let CURRENT_SCORES = { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0 };
 
+function closeAllDropdowns(except = null) {
+    document.querySelectorAll(".custom-dd.open").forEach((dd) => {
+        if (dd !== except) dd.classList.remove("open");
+    });
+}
+
+document.addEventListener("click", (e) => {
+    if (!e.target.closest(".custom-dd")) closeAllDropdowns();
+});
+
+function createCustomDropdown({ options, value = "", placeholder = "— Select Option —", fieldName = null, onChange = null }) {
+    const wrap = document.createElement("div");
+    wrap.className = "custom-dd";
+
+    const hidden = document.createElement("input");
+    hidden.type = "hidden";
+    if (fieldName) hidden.dataset.field = fieldName;
+    hidden.value = value;
+    wrap.appendChild(hidden);
+
+    const normalized = options.map((o) => (typeof o === "string" ? { value: o, label: o } : o));
+    const currentObj = normalized.find((o) => o.value === value);
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "custom-dd-trigger";
+
+    const labelSpan = document.createElement("span");
+    labelSpan.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+    if (currentObj) {
+        labelSpan.textContent = currentObj.label;
+    } else {
+        labelSpan.className = "dd-placeholder";
+        labelSpan.textContent = placeholder;
+    }
+
+    const arrow = document.createElement("span");
+    arrow.className = "custom-dd-arrow";
+    arrow.textContent = "▼";
+
+    trigger.appendChild(labelSpan);
+    trigger.appendChild(arrow);
+    wrap.appendChild(trigger);
+
+    const menu = document.createElement("div");
+    menu.className = "custom-dd-menu";
+
+    normalized.forEach((opt) => {
+        const item = document.createElement("div");
+        item.className = `custom-dd-item ${opt.value === value ? "selected" : ""}`;
+        item.textContent = opt.label;
+        item.onclick = (e) => {
+            e.stopPropagation();
+            hidden.value = opt.value;
+            labelSpan.className = "";
+            labelSpan.textContent = opt.label;
+            menu.querySelectorAll(".custom-dd-item").forEach((el) => el.classList.remove("selected"));
+            item.classList.add("selected");
+            wrap.classList.remove("open");
+            if (onChange) onChange(opt.value);
+        };
+        menu.appendChild(item);
+    });
+
+    wrap.appendChild(menu);
+
+    trigger.onclick = (e) => {
+        e.stopPropagation();
+        const isOpen = wrap.classList.contains("open");
+        closeAllDropdowns(wrap);
+        wrap.classList.toggle("open", !isOpen);
+    };
+
+    return wrap;
+}
+
 async function boot() {
     await requireAdminSession();
     const sRes = await apiFetch("/api/topic-selection/schema");
@@ -22,28 +98,30 @@ async function loadProjects() {
     const data = await res.json();
     PROJECTS = data.projects || [];
 
-    const sel = document.getElementById("projectSelect");
-    sel.innerHTML = "";
+    const host = document.getElementById("projectSelectWrap");
+    host.innerHTML = "";
+
     if (PROJECTS.length === 0) {
-        const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = "— No Topic Project Yet —";
-        sel.appendChild(opt);
+        host.appendChild(createCustomDropdown({ options: [], placeholder: "— No Topic Project Yet —" }));
         document.getElementById("newProjectModal").classList.add("open");
         return;
     }
 
-    PROJECTS.forEach((p) => {
-        const opt = document.createElement("option");
-        opt.value = p.id;
-        opt.textContent = `[${p.total_score}/100] ${p.title}`;
-        sel.appendChild(opt);
-    });
-
     if (!CURRENT_PROJECT_ID || !PROJECTS.some((p) => p.id === CURRENT_PROJECT_ID)) {
         CURRENT_PROJECT_ID = PROJECTS[0].id;
     }
-    sel.value = CURRENT_PROJECT_ID;
+
+    const dd = createCustomDropdown({
+        options: PROJECTS.map((p) => ({ value: p.id, label: `[${p.total_score}/100] ${p.title}` })),
+        value: CURRENT_PROJECT_ID,
+        placeholder: "— Select Topic Project —",
+        onChange: async (val) => {
+            CURRENT_PROJECT_ID = val;
+            if (CURRENT_PROJECT_ID) await loadProjectDetail(CURRENT_PROJECT_ID);
+        },
+    });
+    host.appendChild(dd);
+
     await loadProjectDetail(CURRENT_PROJECT_ID);
 }
 
@@ -151,12 +229,14 @@ function renderStep(stepNum) {
             });
             box.appendChild(cards);
         } else if (fld.type === "select") {
-            const sel = document.createElement("select");
-            sel.className = "sharp-select";
-            sel.dataset.field = fld.name;
-            sel.innerHTML = `<option value="">— Select Option —</option>` +
-                fld.options.map((o) => `<option value="${o}" ${val === o ? "selected" : ""}>${o}</option>`).join("");
-            box.appendChild(sel);
+            box.appendChild(
+                createCustomDropdown({
+                    options: fld.options,
+                    value: val,
+                    placeholder: "— Select Option —",
+                    fieldName: fld.name,
+                })
+            );
         } else if (fld.type === "textarea") {
             const ta = document.createElement("textarea");
             ta.className = "sharp-textarea";
@@ -310,11 +390,6 @@ function exportReportMarkdown() {
 }
 
 function bindGlobalEvents() {
-    document.getElementById("projectSelect").onchange = async (e) => {
-        CURRENT_PROJECT_ID = e.target.value;
-        if (CURRENT_PROJECT_ID) await loadProjectDetail(CURRENT_PROJECT_ID);
-    };
-
     document.getElementById("saveStepBtn").onclick = () => saveCurrentStep(false);
     document.getElementById("autoScoreBtn").onclick = () => saveCurrentStep(true);
 
