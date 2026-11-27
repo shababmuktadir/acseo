@@ -3,14 +3,21 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{% block title %}ACSEO Suite{% endblock %}</title>
+    <title>{% block title %}ABSEO Suite{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
     <link rel="stylesheet" href="/static/css/brutal.css" />
 </head>
 <body>
     <div class="app-shell">
         <aside id="sidebar" class="sidebar">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px;border-bottom:1px solid #2b2b2b;">
-                <span class="sb-hide" style="font-weight:700;letter-spacing:0.12em;">ACSEO // ENGINE</span>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid #2b2b2b;gap:8px;">
+                <a href="/tools/topic-selection" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;">
+                    <img src="/static/logo-abseo.svg" alt="ABSEO Logo" style="width:30px;height:40px;display:block;flex-shrink:0;" />
+                    <div class="sb-hide">
+                        <div style="font-weight:800;letter-spacing:0.14em;font-size:14px;line-height:1.1;">ABSEO</div>
+                        <div style="font-size:10px;color:#777;letter-spacing:0.08em;">SEO ENGINE</div>
+                    </div>
+                </a>
                 <button id="toggleSidebarBtn" class="sharp-btn" style="padding:4px 8px;" title="Expand / Collapse">≡</button>
             </div>
 

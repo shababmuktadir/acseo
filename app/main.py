@@ -1,5 +1,5 @@
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel
@@ -8,7 +8,7 @@ from app.config import settings
 from app.tools.registry import TOOLS_REGISTRY
 from app.tools.topic_selection.router import router as topic_selection_router
 
-app = FastAPI(title="ACSEO — Modular SEO Suite", docs_url=None, redoc_url=None)
+app = FastAPI(title="ABSEO — Modular SEO Suite", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
@@ -16,6 +16,10 @@ app.include_router(topic_selection_router)
 
 class EmailGateCheck(BaseModel):
     email: str
+
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    return FileResponse("static/favicon.svg", media_type="image/svg+xml")
 
 @app.get("/api/health")
 async def health():
@@ -52,4 +56,3 @@ async def topic_selection_page(request: Request):
             "active_slug": "topic-selection",
         },
     )
-
