@@ -596,3 +596,23 @@ input.gsc-input {
 .gsc-modal-background-image {
     background-color: #000000 !important;
 }
+/* Google PSE 2-Column Layout */
+.pse-two-col {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+}
+
+.pse-col-box {
+    border: 1px solid #2b2b2b;
+    background: #000000;
+    padding: 12px;
+    min-height: 140px;
+}
+
+@media (max-width: 960px) {
+    .pse-two-col {
+        grid-template-columns: 1fr;
+    }
+}

@@ -4,7 +4,7 @@
 {% block content %}
 <div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
     <div>
-        <div style="font-size:11px;color:#8a8a8a;letter-spacing:0.1em;">TOOL 01 // 10-STEP RESEARCH, GOOGLE PSE & CONTENT ENGINE</div>
+        <div style="font-size:11px;color:#8a8a8a;letter-spacing:0.1em;">TOOL 01 // 10-STEP RESEARCH, DUAL SERP & CONTENT ENGINE</div>
         <h1 style="margin:2px 0 0;font-size:18px;">CONTENT TOPIC SELECTION</h1>
     </div>
 
@@ -15,11 +15,11 @@
     </div>
 </div>
 
-<!-- Mode Switcher: 10-Step Workflow | Google PSE Search | Top 10 Full Content Reader -->
+<!-- Mode Switcher -->
 <div class="mode-tabs">
     <button class="mode-tab active" data-mode="workflow">01 // 10-STEP WORKFLOW</button>
-    <button class="mode-tab" data-mode="serp">02 // LIVE SERP SEARCH & FILTER</button>
-    <button class="mode-tab" data-mode="reader">03 // TOP 10 CONTENT READER <span id="readerCountBadge">[0]</span></button>
+    <button class="mode-tab" data-mode="serp">02 // SERPAPI + GOOGLE SEARCH</button>
+    <button class="mode-tab" data-mode="reader">03 // SITE CONTENT READER <span id="readerCountBadge">[0]</span></button>
 </div>
 
 <!-- VIEW 1: 10-STEP WORKFLOW -->
@@ -84,70 +84,88 @@
     </div>
 </div>
 
-<!-- VIEW 2: GOOGLE PROGRAMMABLE SEARCH ENGINE & TOP 10 FILTER -->
+<!-- VIEW 2: DUAL SEARCH ENGINE (SERPAPI + GOOGLE PSE 2-COLUMN) -->
 <div id="view-serp" style="display:none;">
     <div class="workspace-grid">
         <div class="sketch-box" style="padding:18px;">
-            <div style="border-bottom:1px solid #2b2b2b;padding-bottom:10px;margin-bottom:14px;">
-                <div style="font-size:11px;color:#8a8a8a;">ABSEO NATIVE SERP ENGINE (FREE WEB SEARCH + OPTIONAL SERPER GOOGLE API)</div>
-                <h2 style="margin:2px 0 0;font-size:16px;">LIVE SERP SEARCH INSIDE ABSEO</h2>
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #2b2b2b;padding-bottom:12px;margin-bottom:14px;">
+                <div>
+                    <div style="font-size:11px;color:#8a8a8a;">SELECT SEARCH ENGINE</div>
+                    <h2 style="margin:2px 0 0;font-size:16px;">DUAL SERP WORKSPACE</h2>
+                </div>
+                <div class="option-cards" id="searchEngineSelector">
+                    <div class="option-card selected" data-engine="serpapi">SERPAPI / LIVE WEB</div>
+                    <div class="option-card" data-engine="google_pse">GOOGLE SEARCH (2-COL)</div>
+                </div>
             </div>
 
-            <!-- API Search Bar (works when GOOGLE_CSE_API_KEY is set, or drives PSE element) -->
-            <div style="display:grid;grid-template-columns:1fr 190px 180px auto;gap:8px;margin-bottom:14px;">
-                <input id="serpQueryInput" class="sharp-input" placeholder="Enter keyword to search Google SERP..." />
-                <div id="serpCountryWrap"></div>
-                <input id="serpExcludeInput" class="sharp-input" placeholder="Exclude: reddit.com, quora.com" />
-                <button id="serpSearchBtn" class="sharp-btn sharp-btn-primary">SEARCH</button>
+            <!-- ENGINE A: SERPAPI / FREE LIVE WEB -->
+            <div id="serpApiPanel">
+                <div style="display:grid;grid-template-columns:1fr 180px 170px auto;gap:8px;margin-bottom:12px;">
+                    <input id="serpQueryInput" class="sharp-input" placeholder="Enter keyword for SerpApi / Web Search..." />
+                    <div id="serpCountryWrap"></div>
+                    <input id="serpExcludeInput" class="sharp-input" placeholder="Exclude: reddit.com, quora.com" />
+                    <button id="serpSearchBtn" class="sharp-btn sharp-btn-primary">SEARCH</button>
+                </div>
+                <div id="serpEngineStatus" style="border:1px dashed #444;padding:9px 12px;margin-bottom:12px;font-size:12px;color:#bbb;"></div>
+                <div id="serpApiResultsWrap"></div>
             </div>
 
-            <div id="pseNotice" style="display:none;border:1px dashed #666;padding:12px;margin-bottom:14px;font-size:12px;color:#ccc;"></div>
-
-            <!-- Embedded Google Programmable Search Element -->
-            
-
-            <!-- Structured API Results (if JSON API used) -->
-            <div id="serpApiResultsWrap"></div>
+            <!-- ENGINE B: GOOGLE PSE (2-COLUMN LAYOUT: OWN GOOGLE SEARCH BAR + INLINE RESULTS) -->
+            <div id="googlePsePanel" style="display:none;">
+                <div id="pseNotice" style="display:none;border:1px dashed #666;padding:12px;margin-bottom:12px;font-size:12px;color:#ccc;"></div>
+                <div class="pse-two-col">
+                    <div class="pse-col-box">
+                        <div style="font-size:11px;color:#888;margin-bottom:8px;letter-spacing:0.08em;">GOOGLE SEARCH BAR (COL 1)</div>
+                        <div class="gcse-searchbox"></div>
+                        <div style="margin-top:12px;font-size:11px;color:#777;">
+                            সার্চ করার পর ডানপাশের <strong>↓ CAPTURE LINKS</strong> ক্লিক করলে সব রেজাল্টের কনটেন্ট ওয়েবসাইটের ভেতরেই পড়তে পারবে।
+                        </div>
+                    </div>
+                    <div class="pse-col-box" id="googlePseResultsCol">
+                        <div style="font-size:11px;color:#888;margin-bottom:8px;letter-spacing:0.08em;">GOOGLE RESULTS (COL 2 — INLINE)</div>
+                        <div class="gcse-searchresults"></div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- Right Panel: Filter & Send Top 10 URLs to Full Content Fetcher -->
+        <!-- Right Panel: Queue & 1-Click Full Content Fetcher -->
         <aside class="pinned-panel sketch-box" style="padding:16px;">
             <div style="border-bottom:1px solid #2b2b2b;padding-bottom:8px;margin-bottom:12px;font-weight:700;letter-spacing:0.08em;">
-                TOP 10 URL QUEUE & FILTER
+                TOP 10 URL QUEUE & READER
             </div>
-            <p style="font-size:11px;color:#999;margin-top:0;">
-                Google সার্চ রেজাল্ট থেকে <strong>CAPTURE RESULTS</strong> ক্লিক করে অথবা ম্যানুয়ালি ১০টি URL বসিয়ে এক ক্লিকে পুরো আর্টিকেল ফেচ করো।
-            </p>
             <div style="display:flex;gap:6px;margin-bottom:10px;">
-                <button id="capturePseUrlsBtn" class="sharp-btn" style="flex:1;">↓ SYNC RESULTS</button>
+                <button id="captureLinksBtn" class="sharp-btn" style="flex:1;">↓ CAPTURE LINKS</button>
                 <button id="clearUrlsBtn" class="sharp-btn">CLEAR</button>
             </div>
-            <textarea id="top10UrlsBox" class="sharp-textarea" rows="10" placeholder="https://competitor1.com/article&#10;https://competitor2.com/article"></textarea>
+            <textarea id="top10UrlsBox" class="sharp-textarea" rows="8" placeholder="https://competitor1.com/article&#10;https://competitor2.com/article"></textarea>
             <button id="fetchTop10Btn" class="sharp-btn sharp-btn-primary" style="width:100%;margin-top:10px;">
                 ⚡ FETCH TOP 10 FULL CONTENT
             </button>
             <div id="fetchStatusMsg" style="font-size:11px;color:#8a8a8a;margin-top:8px;"></div>
+            <div id="quickCapturedList" style="margin-top:12px;display:grid;gap:6px;"></div>
         </aside>
     </div>
 </div>
 
-<!-- VIEW 3: TOP 10 FULL CONTENT READER TAB -->
+<!-- VIEW 3: TOP 10 / SINGLE SITE FULL CONTENT READER TAB -->
 <div id="view-reader" style="display:none;">
     <div class="sketch-box" style="padding:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <div>
-            <div style="font-size:11px;color:#8a8a8a;">COMPETITOR FULL CONTENT EXTRACTOR</div>
-            <h2 style="margin:2px 0 0;font-size:16px;">TOP 10 RANKED WEBSITES — FULL CONTENT & STRUCTURE</h2>
+            <div style="font-size:11px;color:#8a8a8a;">IN-SITE FULL CONTENT READER (NO EXTERNAL TAB NEEDED)</div>
+            <h2 style="margin:2px 0 0;font-size:16px;">FETCHED COMPETITOR CONTENT & STRUCTURE</h2>
         </div>
         <button id="sendToStep6Btn" class="sharp-btn sharp-btn-primary">↗ AUTO-FILL STEP 06 SERP DATA</button>
     </div>
 
-    <div id="readerTabsBar" class="step-tabs" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));"></div>
-    <div id="readerArticleView" class="sketch-box" style="padding:20px;min-height:300px;">
-        <div style="color:#777;">কোনো আর্টিকেল ফেচ করা হয়নি। <strong>02 // GOOGLE PSE SEARCH</strong> ট্যাব থেকে Top 10 URL ফেচ করো।</div>
+    <div id="readerTabsBar" class="step-tabs" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr));"></div>
+    <div id="readerArticleView" class="sketch-box" style="padding:20px;min-height:320px;">
+        <div style="color:#777;">কোনো সাইট লোড করা হয়নি। <strong>02 // SERPAPI + GOOGLE SEARCH</strong> থেকে যেকোনো রেজাল্টের <strong>READ INSIDE ABSEO</strong> অথবা <strong>FETCH TOP 10</strong> ক্লিক করো।</div>
     </div>
 </div>
 
-<!-- New Project Modal (with Website Name + Website URL) -->
+<!-- New Project Modal -->
 <div id="newProjectModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:480px;">
         <h3 style="margin-top:0;border-bottom:1px solid #2b2b2b;padding-bottom:10px;">NEW TOPIC RESEARCH PROJECT</h3>
@@ -194,4 +212,3 @@
 {% block scripts %}
 <script type="module" src="/static/js/topic_selection.js"></script>
 {% endblock %}
-

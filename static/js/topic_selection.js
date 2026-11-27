@@ -1,49 +1,32 @@
 import { requireAdminSession, apiFetch } from "/static/js/auth.js";
 
 const COUNTRIES = [
-    { code: "BD", name: "Bangladesh" },
-    { code: "US", name: "United States" },
-    { code: "GB", name: "United Kingdom" },
-    { code: "FR", name: "France" },
-    { code: "IT", name: "Italy" },
-    { code: "CA", name: "Canada" },
-    { code: "AU", name: "Australia" },
-    { code: "DE", name: "Germany" },
-    { code: "IN", name: "India" },
-    { code: "ES", name: "Spain" },
-    { code: "NL", name: "Netherlands" },
-    { code: "SE", name: "Sweden" },
-    { code: "CH", name: "Switzerland" },
-    { code: "JP", name: "Japan" },
-    { code: "KR", name: "South Korea" },
-    { code: "SG", name: "Singapore" },
-    { code: "AE", name: "United Arab Emirates" },
-    { code: "SA", name: "Saudi Arabia" },
-    { code: "MY", name: "Malaysia" },
-    { code: "PK", name: "Pakistan" },
-    { code: "ID", name: "Indonesia" },
-    { code: "PH", name: "Philippines" },
-    { code: "BR", name: "Brazil" },
-    { code: "MX", name: "Mexico" },
-    { code: "NZ", name: "New Zealand" },
-    { code: "IE", name: "Ireland" },
-    { code: "PL", name: "Poland" },
-    { code: "PT", name: "Portugal" },
-    { code: "BE", name: "Belgium" },
-    { code: "AT", name: "Austria" },
-    { code: "NO", name: "Norway" },
-    { code: "DK", name: "Denmark" },
-    { code: "FI", name: "Finland" },
-    { code: "TR", name: "Turkey" },
-    { code: "ZA", name: "South Africa" },
-    { code: "EG", name: "Egypt" },
-    { code: "NG", name: "Nigeria" },
-    { code: "GLOBAL", name: "Global / Worldwide" },
+    { code: "BD", name: "Bangladesh" }, { code: "US", name: "United States" },
+    { code: "GB", name: "United Kingdom" }, { code: "FR", name: "France" },
+    { code: "IT", name: "Italy" }, { code: "CA", name: "Canada" },
+    { code: "AU", name: "Australia" }, { code: "DE", name: "Germany" },
+    { code: "IN", name: "India" }, { code: "ES", name: "Spain" },
+    { code: "NL", name: "Netherlands" }, { code: "SE", name: "Sweden" },
+    { code: "CH", name: "Switzerland" }, { code: "JP", name: "Japan" },
+    { code: "KR", name: "South Korea" }, { code: "SG", name: "Singapore" },
+    { code: "AE", name: "United Arab Emirates" }, { code: "SA", name: "Saudi Arabia" },
+    { code: "MY", name: "Malaysia" }, { code: "PK", name: "Pakistan" },
+    { code: "ID", name: "Indonesia" }, { code: "PH", name: "Philippines" },
+    { code: "BR", name: "Brazil" }, { code: "MX", name: "Mexico" },
+    { code: "NZ", name: "New Zealand" }, { code: "IE", name: "Ireland" },
+    { code: "PL", name: "Poland" }, { code: "PT", name: "Portugal" },
+    { code: "BE", name: "Belgium" }, { code: "AT", name: "Austria" },
+    { code: "NO", name: "Norway" }, { code: "DK", name: "Denmark" },
+    { code: "FI", name: "Finland" }, { code: "TR", name: "Turkey" },
+    { code: "ZA", name: "South Africa" }, { code: "EG", name: "Egypt" },
+    { code: "NG", name: "Nigeria" }, { code: "GLOBAL", name: "Global / Worldwide" },
 ];
 
 let SCHEMA = [];
 let PSE_CX = "";
-let HAS_JSON_API = false;
+let HAS_SERPAPI = false;
+let HAS_SERPER = false;
+let ACTIVE_SEARCH_ENGINE = "serpapi";
 let PROJECTS = [];
 let CURRENT_PROJECT_ID = null;
 let CURRENT_STEP = 1;
@@ -52,6 +35,7 @@ let CURRENT_SCORES = { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0 };
 let FETCHED_ARTICLES = [];
 let ACTIVE_ARTICLE_IDX = 0;
 let SERP_COUNTRY_CODE = "";
+let LAST_SERP_URLS = [];
 
 function todayISO() {
     return new Date().toISOString().slice(0, 10);
@@ -113,7 +97,7 @@ function createCustomDropdown({ options, value = "", placeholder = "— Select O
         searchInput = document.createElement("input");
         searchInput.type = "text";
         searchInput.className = "custom-dd-search";
-        searchInput.placeholder = "Search country...";
+        searchInput.placeholder = "Search...";
         searchInput.onclick = (e) => e.stopPropagation();
         sw.appendChild(searchInput);
         menu.appendChild(sw);
@@ -152,9 +136,7 @@ function createCustomDropdown({ options, value = "", placeholder = "— Select O
     }
 
     renderItems();
-    if (searchInput) {
-        searchInput.addEventListener("input", () => renderItems(searchInput.value));
-    }
+    if (searchInput) searchInput.addEventListener("input", () => renderItems(searchInput.value));
 
     wrap.appendChild(menu);
 
@@ -173,12 +155,35 @@ function createCustomDropdown({ options, value = "", placeholder = "— Select O
     return wrap;
 }
 
-function initGooglePSE() {
+function initSearchEngines() {
+    const statusBox = document.getElementById("serpEngineStatus");
+    if (HAS_SERPAPI) {
+        statusBox.innerHTML = `<strong>ACTIVE:</strong> Official <strong>SerpApi (Google)</strong> connected — Top 10 + PAA + Related Searches.`;
+    } else if (HAS_SERPER) {
+        statusBox.innerHTML = `<strong>ACTIVE:</strong> Serper Google SERP connected.`;
+    } else {
+        statusBox.innerHTML = `<strong>ACTIVE:</strong> Free Live Web Search. <em>Tip:</em> Add <code>SERPAPI_API_KEY</code> in <code>.env</code> for official SerpApi Google SERP &amp; PAA.`;
+    }
+
     const notice = document.getElementById("pseNotice");
-    notice.style.display = "block";
-    notice.innerHTML = HAS_JSON_API
-        ? `<strong>ENGINE ACTIVE:</strong> Real Google SERP (Serper.dev) + People Also Ask enabled.`
-        : `<strong>ENGINE ACTIVE:</strong> Instant Free Web Search (No API Key needed). <em>Optional:</em> Add a free <code>SERPER_API_KEY</code> from <a href="https://serper.dev" target="_blank" style="color:#fff;">serper.dev</a> (2,500 free Google searches) in <code>.env</code> for Google PAA &amp; Related Searches.`;
+    if (!PSE_CX) {
+        notice.style.display = "block";
+        notice.innerHTML = `<code>GOOGLE_CSE_CX</code> not set in <code>.env</code>.`;
+        return;
+    }
+    const script = document.createElement("script");
+    script.async = true;
+    script.src = `https://cse.google.com/cse.js?cx=${encodeURIComponent(PSE_CX)}`;
+    document.head.appendChild(script);
+}
+
+function switchSearchEngine(engine) {
+    ACTIVE_SEARCH_ENGINE = engine;
+    document.querySelectorAll("#searchEngineSelector .option-card").forEach((c) => {
+        c.classList.toggle("selected", c.dataset.engine === engine);
+    });
+    document.getElementById("serpApiPanel").style.display = engine === "serpapi" ? "block" : "none";
+    document.getElementById("googlePsePanel").style.display = engine === "google_pse" ? "block" : "none";
 }
 
 function switchMode(mode) {
@@ -194,13 +199,12 @@ async function boot() {
     const sJson = await sRes.json();
     SCHEMA = sJson.steps;
     PSE_CX = sJson.pse_cx || "";
-    HAS_JSON_API = sJson.serp_engine === "serper_google";
+    HAS_SERPAPI = Boolean(sJson.has_serpapi);
+    HAS_SERPER = Boolean(sJson.has_serper);
 
-    initGooglePSE();
+    initSearchEngines();
 
-    // Country dropdown in SERP Search bar
-    const scWrap = document.getElementById("serpCountryWrap");
-    scWrap.appendChild(
+    document.getElementById("serpCountryWrap").appendChild(
         createCustomDropdown({
             options: COUNTRIES.map((c) => ({ value: c.code, label: `${c.name} (${c.code})` })),
             value: "",
@@ -290,17 +294,14 @@ function applyAutoDefaults(stepNum, formData) {
     const sCode = String(stepNum).padStart(2, "0");
     const today = todayISO();
 
-    // Auto Unique IDs per step
     if (!formData.research_id) formData.research_id = `${pid}-S${sCode}`;
     if (!formData.problem_id) formData.problem_id = `${pid}-PROB`;
     if (!formData.topic_id) formData.topic_id = `${pid}-TOP`;
     if (!formData.final_research_id) formData.final_research_id = `${pid}-FINAL`;
 
-    // Auto Date
     if (!formData.research_date) formData.research_date = today;
     if (stepNum === 10 && !formData.approval_date) formData.approval_date = today;
 
-    // Auto Website Name, URL & Main Niche from Project Config across all steps
     if (!formData.website_name && proj.website_name) formData.website_name = proj.website_name;
     if (!formData.website_url && proj.website_url) formData.website_url = proj.website_url;
     if (!formData.main_niche && proj.main_niche) formData.main_niche = proj.main_niche;
@@ -308,7 +309,6 @@ function applyAutoDefaults(stepNum, formData) {
     if (!formData.topic_title && proj.title) formData.topic_title = proj.title;
     if (!formData.final_topic_title && proj.title) formData.final_topic_title = proj.title;
 
-    // Auto carry-over Target Country & Primary Keyword from earlier steps
     const s1 = (PROJECT_DATA.steps["1"] || PROJECT_DATA.steps[1] || {}).form_data || {};
     const s4 = (PROJECT_DATA.steps["4"] || PROJECT_DATA.steps[4] || {}).form_data || {};
     const s5 = (PROJECT_DATA.steps["5"] || PROJECT_DATA.steps[5] || {}).form_data || {};
@@ -345,7 +345,6 @@ function renderStep(stepNum) {
     document.getElementById("pinnedToolsList").innerHTML = schema.tools
         .map((t) => `<a href="${t.url}" target="_blank" rel="noopener noreferrer" class="tool-link"><span>${t.name}</span><span>↗</span></a>`)
         .join("");
-
     document.getElementById("pinnedInstructionsList").innerHTML = schema.instructions.map((ins) => `<li>${ins}</li>`).join("");
 
     const formWrap = document.getElementById("dynamicFormContainer");
@@ -394,14 +393,7 @@ function renderStep(stepNum) {
                 })
             );
         } else if (fld.type === "select") {
-            box.appendChild(
-                createCustomDropdown({
-                    options: fld.options,
-                    value: val,
-                    placeholder: "— Select Option —",
-                    fieldName: fld.name,
-                })
-            );
+            box.appendChild(createCustomDropdown({ options: fld.options, value: val, placeholder: "— Select Option —", fieldName: fld.name }));
         } else if (fld.type === "textarea") {
             const ta = document.createElement("textarea");
             ta.className = "sharp-textarea";
@@ -474,11 +466,7 @@ async function saveCurrentStep(autoScore = false) {
     try {
         const res = await apiFetch(`/api/topic-selection/projects/${CURRENT_PROJECT_ID}/steps/${CURRENT_STEP}`, {
             method: "POST",
-            body: JSON.stringify({
-                form_data: collectFormData(),
-                scores: CURRENT_SCORES,
-                auto_score: autoScore,
-            }),
+            body: JSON.stringify({ form_data: collectFormData(), scores: CURRENT_SCORES, auto_score: autoScore }),
         });
         const out = await res.json();
         document.getElementById("engineDiagnostic").textContent =
@@ -490,8 +478,44 @@ async function saveCurrentStep(autoScore = false) {
     }
 }
 
-/* --- GOOGLE PSE SEARCH + TOP 10 CONTENT READER --- */
-let LAST_SERP_URLS = [];
+/* --- DUAL SEARCH + IN-SITE CONTENT READER --- */
+async function readUrlsInsideSite(urls) {
+    if (!urls.length) return;
+    const status = document.getElementById("fetchStatusMsg");
+    status.textContent = `Loading full content for ${urls.length} site(s)...`;
+
+    const res = await apiFetch("/api/topic-selection/fetch-top-content", {
+        method: "POST",
+        body: JSON.stringify({ urls }),
+    });
+    const data = await res.json();
+    FETCHED_ARTICLES = data.articles || [];
+    ACTIVE_ARTICLE_IDX = 0;
+    document.getElementById("readerCountBadge").textContent = `[${FETCHED_ARTICLES.length}]`;
+    status.textContent = "";
+    renderReaderTab();
+    switchMode("reader");
+}
+
+function renderQuickCapturedList(urls) {
+    const host = document.getElementById("quickCapturedList");
+    host.innerHTML = "";
+    urls.forEach((u, i) => {
+        let domain = u;
+        try { domain = new URL(u).hostname; } catch {}
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid #222;padding:6px 8px;background:#050505;font-size:11px;";
+        row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#${i + 1} ${domain}</span>`;
+        const b = document.createElement("button");
+        b.className = "sharp-btn";
+        b.style.padding = "3px 8px";
+        b.style.fontSize = "10px";
+        b.textContent = "READ";
+        b.onclick = () => readUrlsInsideSite([u]);
+        row.appendChild(b);
+        host.appendChild(row);
+    });
+}
 
 async function runSerpSearch() {
     const q = document.getElementById("serpQueryInput").value.trim();
@@ -518,42 +542,60 @@ async function runSerpSearch() {
         const results = data.results || [];
         LAST_SERP_URLS = results.map((r) => r.link);
         document.getElementById("top10UrlsBox").value = LAST_SERP_URLS.join("\n");
-        document.getElementById("fetchStatusMsg").textContent = `Loaded ${results.length} URLs from ${data.engine}. Click FETCH TOP 10 FULL CONTENT.`;
+        renderQuickCapturedList(LAST_SERP_URLS);
+        document.getElementById("fetchStatusMsg").textContent = `Loaded ${results.length} results from ${data.engine}.`;
 
-        if (!results.length) {
-            wrap.innerHTML = `<div style="border:1px solid #333;padding:12px;color:#aaa;">No organic results found. Try another keyword or clear filters.</div>`;
-            return;
+        wrap.innerHTML = "";
+
+        if (data.paa && data.paa.length) {
+            const paaBox = document.createElement("div");
+            paaBox.style.cssText = "border:1px solid #333;padding:12px;margin-bottom:12px;background:#080808;";
+            paaBox.innerHTML = `<div style="font-size:11px;color:#888;margin-bottom:6px;">PEOPLE ALSO ASK</div><ul style="margin:0;padding-left:18px;font-size:12px;color:#ddd;">${data.paa.map((p) => `<li>${p}</li>`).join("")}</ul>`;
+            wrap.appendChild(paaBox);
         }
 
-        const paaHtml = (data.paa && data.paa.length)
-            ? `<div style="border:1px solid #333;padding:12px;margin-bottom:12px;background:#080808;">
-                <div style="font-size:11px;color:#888;margin-bottom:6px;">PEOPLE ALSO ASK</div>
-                <ul style="margin:0;padding-left:18px;font-size:12px;color:#ddd;">${data.paa.map((p) => `<li>${p}</li>`).join("")}</ul>
-               </div>`
-            : "";
-
-        wrap.innerHTML = paaHtml + results
-            .map(
-                (r) => `<div style="border:1px solid #2b2b2b;padding:12px;margin-bottom:8px;background:#050505;">
-                    <div style="display:flex;justify-content:space-between;font-size:11px;color:#888;margin-bottom:3px;">
-                        <span>RANK #${r.rank} // ${r.domain}</span>
-                        <a href="${r.link}" target="_blank" rel="noopener noreferrer" style="color:#aaa;text-decoration:none;">OPEN ↗</a>
+        results.forEach((r) => {
+            const card = document.createElement("div");
+            card.style.cssText = "border:1px solid #2b2b2b;padding:12px;margin-bottom:8px;background:#050505;";
+            card.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#888;margin-bottom:5px;">
+                    <span>RANK #${r.rank} // ${r.domain}</span>
+                    <div style="display:flex;gap:6px;">
+                        <button class="sharp-btn read-single-btn" style="padding:3px 9px;font-size:10px;">READ INSIDE ABSEO</button>
+                        <a href="${r.link}" target="_blank" rel="noopener noreferrer" class="sharp-btn" style="padding:3px 8px;font-size:10px;text-decoration:none;">OPEN ↗</a>
                     </div>
-                    <a href="${r.link}" target="_blank" rel="noopener noreferrer" style="color:#fff;font-weight:700;font-size:14px;text-decoration:none;display:block;margin-bottom:4px;">${r.title}</a>
-                    <div style="font-size:12px;color:#bbb;">${r.snippet}</div>
-                </div>`
-            )
-            .join("");
+                </div>
+                <div style="color:#fff;font-weight:700;font-size:14px;margin-bottom:4px;">${r.title}</div>
+                <div style="font-size:12px;color:#bbb;">${r.snippet}</div>
+            `;
+            card.querySelector(".read-single-btn").onclick = () => readUrlsInsideSite([r.link]);
+            wrap.appendChild(card);
+        });
     } finally {
         btn.disabled = false;
         btn.textContent = "SEARCH";
     }
 }
 
-function capturePseLinks() {
-    if (LAST_SERP_URLS.length) {
+function captureLinksFromActiveEngine() {
+    if (ACTIVE_SEARCH_ENGINE === "google_pse") {
+        const anchors = document.querySelectorAll("#googlePseResultsCol a.gs-title[href]");
+        const urls = [];
+        anchors.forEach((a) => {
+            const href = a.getAttribute("data-ctorig") || a.href;
+            if (href && href.startsWith("http") && !href.includes("google.com/url") && !urls.includes(href)) {
+                urls.push(href);
+            }
+        });
+        const top10 = urls.slice(0, 10);
+        document.getElementById("top10UrlsBox").value = top10.join("\n");
+        renderQuickCapturedList(top10);
+        document.getElementById("fetchStatusMsg").textContent = top10.length
+            ? `Captured ${top10.length} links from Google 2-Col Search.`
+            : "No Google PSE results found yet. Search in Google bar first.";
+    } else if (LAST_SERP_URLS.length) {
         document.getElementById("top10UrlsBox").value = LAST_SERP_URLS.join("\n");
-        document.getElementById("fetchStatusMsg").textContent = `Synced ${LAST_SERP_URLS.length} ranked URLs.`;
+        renderQuickCapturedList(LAST_SERP_URLS);
     }
 }
 
@@ -563,26 +605,13 @@ async function fetchTop10Content() {
     if (!urls.length) return;
 
     const btn = document.getElementById("fetchTop10Btn");
-    const status = document.getElementById("fetchStatusMsg");
     btn.disabled = true;
     btn.textContent = "FETCHING TOP 10...";
-    status.textContent = `Extracting full content from ${urls.length} websites...`;
-
     try {
-        const res = await apiFetch("/api/topic-selection/fetch-top-content", {
-            method: "POST",
-            body: JSON.stringify({ urls }),
-        });
-        const data = await res.json();
-        FETCHED_ARTICLES = data.articles || [];
-        ACTIVE_ARTICLE_IDX = 0;
-        document.getElementById("readerCountBadge").textContent = `[${FETCHED_ARTICLES.length}]`;
-        renderReaderTab();
-        switchMode("reader");
+        await readUrlsInsideSite(urls);
     } finally {
         btn.disabled = false;
         btn.textContent = "⚡ FETCH TOP 10 FULL CONTENT";
-        status.textContent = "";
     }
 }
 
@@ -590,13 +619,12 @@ function renderReaderTab() {
     const tabsBar = document.getElementById("readerTabsBar");
     const view = document.getElementById("readerArticleView");
     tabsBar.innerHTML = "";
-
     if (!FETCHED_ARTICLES.length) return;
 
     FETCHED_ARTICLES.forEach((art, idx) => {
         const btn = document.createElement("button");
         btn.className = `step-tab ${idx === ACTIVE_ARTICLE_IDX ? "active" : ""}`;
-        btn.innerHTML = `<div style="font-size:10px;opacity:0.75;">RANK #${art.rank} ${art.ok ? `(${art.word_count}w)` : "[ERR]"}</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${art.domain}</div>`;
+        btn.innerHTML = `<div style="font-size:10px;opacity:0.75;">SITE #${art.rank} ${art.ok ? `(${art.word_count}w)` : "[ERR]"}</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${art.domain}</div>`;
         btn.onclick = () => {
             ACTIVE_ARTICLE_IDX = idx;
             renderReaderTab();
@@ -612,15 +640,15 @@ function renderReaderTab() {
 
     view.innerHTML = `
         <div style="border-bottom:1px solid #2b2b2b;padding-bottom:12px;margin-bottom:16px;">
-            <div style="font-size:11px;color:#888;">RANK #${a.rank} // ${a.domain}</div>
+            <div style="font-size:11px;color:#888;">SITE #${a.rank} // ${a.domain}</div>
             <h2 style="margin:4px 0 6px;font-size:18px;">${a.title || "Untitled Page"}</h2>
             <a href="${a.url}" target="_blank" style="color:#aaa;font-size:12px;">${a.url} ↗</a>
             <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;">
                 <span style="border:1px solid #333;padding:4px 8px;">WORDS: <strong>${a.word_count}</strong></span>
                 <span style="border:1px solid #333;padding:4px 8px;">H2s: <strong>${a.h2.length}</strong></span>
                 <span style="border:1px solid #333;padding:4px 8px;">H3s: <strong>${a.h3.length}</strong></span>
-                <span style="border:1px solid #333;padding:4px 8px;">INTERNAL LINKS: <strong>${a.internal_links}</strong></span>
-                <span style="border:1px solid #333;padding:4px 8px;">EXTERNAL LINKS: <strong>${a.external_links}</strong></span>
+                <span style="border:1px solid #333;padding:4px 8px;">INTERNAL: <strong>${a.internal_links}</strong></span>
+                <span style="border:1px solid #333;padding:4px 8px;">EXTERNAL: <strong>${a.external_links}</strong></span>
             </div>
         </div>
         ${a.meta_description ? `<div style="border-left:2px solid #fff;padding-left:10px;margin-bottom:16px;color:#bbb;font-size:12px;"><strong>Meta:</strong> ${a.meta_description}</div>` : ""}
@@ -634,8 +662,8 @@ function renderReaderTab() {
                 <ul style="margin:0;padding-left:16px;font-size:12px;color:#ccc;">${a.h3.map((h) => `<li>${h}</li>`).join("") || "<li>None</li>"}</ul>
             </div>
         </div>
-        <div style="font-size:11px;color:#888;margin-bottom:6px;">EXTRACTED FULL CONTENT</div>
-        <div style="white-space:pre-wrap;border:1px solid #222;padding:16px;background:#030303;max-height:520px;overflow-y:auto;font-size:13px;line-height:1.7;color:#e5e5e5;"></div>
+        <div style="font-size:11px;color:#888;margin-bottom:6px;">EXTRACTED FULL SITE CONTENT</div>
+        <div style="white-space:pre-wrap;border:1px solid #222;padding:16px;background:#030303;max-height:540px;overflow-y:auto;font-size:13px;line-height:1.7;color:#e5e5e5;"></div>
     `;
     view.lastElementChild.textContent = a.full_content || "No readable body content extracted.";
 }
@@ -719,6 +747,10 @@ function bindGlobalEvents() {
         btn.onclick = () => switchMode(btn.dataset.mode);
     });
 
+    document.querySelectorAll("#searchEngineSelector .option-card").forEach((card) => {
+        card.onclick = () => switchSearchEngine(card.dataset.engine);
+    });
+
     document.getElementById("saveStepBtn").onclick = () => saveCurrentStep(false);
     document.getElementById("autoScoreBtn").onclick = () => saveCurrentStep(true);
 
@@ -750,8 +782,11 @@ function bindGlobalEvents() {
     document.getElementById("serpQueryInput").addEventListener("keydown", (e) => {
         if (e.key === "Enter") runSerpSearch();
     });
-    document.getElementById("capturePseUrlsBtn").onclick = capturePseLinks;
-    document.getElementById("clearUrlsBtn").onclick = () => (document.getElementById("top10UrlsBox").value = "");
+    document.getElementById("captureLinksBtn").onclick = captureLinksFromActiveEngine;
+    document.getElementById("clearUrlsBtn").onclick = () => {
+        document.getElementById("top10UrlsBox").value = "";
+        document.getElementById("quickCapturedList").innerHTML = "";
+    };
     document.getElementById("fetchTop10Btn").onclick = fetchTop10Content;
     document.getElementById("sendToStep6Btn").onclick = autoFillStep6FromReader;
 
@@ -761,4 +796,3 @@ function bindGlobalEvents() {
 }
 
 boot();
-
