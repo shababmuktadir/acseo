@@ -34,6 +34,7 @@ let PROJECT_DATA = { project: null, steps: {}, report: null };
 let CURRENT_SCORES = { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0 };
 let FETCHED_ARTICLES = [];
 let ACTIVE_ARTICLE_IDX = 0;
+let READER_MODE = 'clean';
 let SERP_COUNTRY_CODE = "";
 let LAST_SERP_URLS = [];
 
@@ -191,6 +192,11 @@ function switchMode(mode) {
     document.getElementById("view-workflow").style.display = mode === "workflow" ? "block" : "none";
     document.getElementById("view-serp").style.display = mode === "serp" ? "block" : "none";
     document.getElementById("view-reader").style.display = mode === "reader" ? "block" : "none";
+
+    const wfBtn = document.getElementById("toggleWorkflowPanelBtn");
+    const sqBtn = document.getElementById("toggleSerpQueueBtn");
+    if (wfBtn) wfBtn.style.display = mode === "workflow" ? "inline-block" : "none";
+    if (sqBtn) sqBtn.style.display = mode === "serp" ? "inline-block" : "none";
 }
 
 async function boot() {
@@ -632,9 +638,24 @@ function renderReaderTab() {
         tabsBar.appendChild(btn);
     });
 
-    const a = FETCHED_ARTICLES[ACTIVE_ARTICLE_IDX];
+        const a = FETCHED_ARTICLES[ACTIVE_ARTICLE_IDX];
+    if (READER_MODE === "iframe") {
+        view.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2b2b2b;padding-bottom:10px;margin-bottom:12px;">
+                <div>
+                    <div style="font-size:11px;color:#888;">LIVE SITE FRAME // ${a.domain}</div>
+                    <div style="font-size:12px;color:#ccc;">${a.url}</div>
+                </div>
+                <a href="${a.url}" target="_blank" rel="noopener noreferrer" class="sharp-btn" style="text-decoration:none;">OPEN DIRECT ↗</a>
+            </div>
+            <div style="font-size:11px;color:#888;margin-bottom:8px;">কিছু বড় সাইট (যেমন YouTube/Reddit) iframe ব্লক করে—তখন উপরের <strong>CLEAN READER</strong> বাটনে ক্লিক করে পুরো কনটেন্ট পড়ো।</div>
+            <iframe src="${a.url}" style="width:100%;height:70vh;border:1px solid #333;background:#fff;" referrerpolicy="no-referrer"></iframe>
+        `;
+        return;
+    }
+
     if (!a.ok) {
-        view.innerHTML = `<div style="color:#ff5555;">Failed to fetch <strong>${a.url}</strong>: ${a.error}</div>`;
+        view.innerHTML = `<div style="color:#ff5555;">Failed to fetch <strong>${a.url}</strong>: ${a.error}<br/><br/><a href="${a.url}" target="_blank" rel="noopener noreferrer" class="sharp-btn" style="text-decoration:none;">OPEN DIRECT ↗</a></div>`;
         return;
     }
 
@@ -642,7 +663,7 @@ function renderReaderTab() {
         <div style="border-bottom:1px solid #2b2b2b;padding-bottom:12px;margin-bottom:16px;">
             <div style="font-size:11px;color:#888;">SITE #${a.rank} // ${a.domain}</div>
             <h2 style="margin:4px 0 6px;font-size:18px;">${a.title || "Untitled Page"}</h2>
-            <a href="${a.url}" target="_blank" style="color:#aaa;font-size:12px;">${a.url} ↗</a>
+            <a href="${a.url}" target="_blank" rel="noopener noreferrer" style="color:#aaa;font-size:12px;">${a.url} ↗</a>
             <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:12px;">
                 <span style="border:1px solid #333;padding:4px 8px;">WORDS: <strong>${a.word_count}</strong></span>
                 <span style="border:1px solid #333;padding:4px 8px;">H2s: <strong>${a.h2.length}</strong></span>
@@ -793,6 +814,65 @@ function bindGlobalEvents() {
     document.getElementById("openReportBtn").onclick = renderReportModal;
     document.getElementById("closeReportBtn").onclick = () => document.getElementById("reportModal").classList.remove("open");
     document.getElementById("downloadReportMdBtn").onclick = exportReportMarkdown;
+    // Intercept Google PSE clicks BEFORE Google /url redirector (fixes "unusual traffic" & opens inside ABSEO)
+    const pseCol = document.getElementById("googlePseResultsCol");
+    if (pseCol) {
+        pseCol.addEventListener("click", (e) => {
+            const a = e.target.closest("a");
+            if (!a) return;
+            if (a.classList.contains("gsc-cursor-page") || a.closest(".gsc-cursor-box") || a.closest(".gsc-tabsArea") || a.closest(".gsc-orderby-container")) return;
+
+            let realUrl = a.getAttribute("data-ctorig") || a.href || "";
+            try {
+                const parsed = new URL(realUrl);
+                if (parsed.hostname.includes("google.") && parsed.pathname === "/url") {
+                    realUrl = parsed.searchParams.get("q") || parsed.searchParams.get("url") || realUrl;
+                }
+            } catch {}
+
+            if (realUrl && realUrl.startsWith("http") && !realUrl.includes("google.com/url")) {
+                e.preventDefault();
+                e.stopPropagation();
+                readUrlsInsideSite([realUrl]);
+            }
+        }, true);
+    }
+
+    // Panel Toggle Buttons (Hide/Show Instructions & Tools / URL Queue)
+    const wfBtn = document.getElementById("toggleWorkflowPanelBtn");
+    const wfGrid = document.getElementById("workflowGrid");
+    if (wfBtn && wfGrid) {
+        wfBtn.onclick = () => {
+            const hidden = wfGrid.classList.toggle("panel-hidden");
+            wfBtn.textContent = hidden ? "SHOW TOOLS & INSTRUCTIONS" : "HIDE TOOLS & INSTRUCTIONS";
+        };
+    }
+
+    const sqBtn = document.getElementById("toggleSerpQueueBtn");
+    const serpGrid = document.getElementById("serpGrid");
+    if (sqBtn && serpGrid) {
+        sqBtn.onclick = () => {
+            const hidden = serpGrid.classList.toggle("panel-hidden");
+            sqBtn.textContent = hidden ? "SHOW URL QUEUE" : "HIDE URL QUEUE";
+        };
+    }
+
+    const quickFetchBtn = document.getElementById("quickCaptureFetchBtn");
+    if (quickFetchBtn) {
+        quickFetchBtn.onclick = async () => {
+            captureLinksFromActiveEngine();
+            await fetchTop10Content();
+        };
+    }
+
+    document.querySelectorAll("#readerViewMode .option-card").forEach((c) => {
+        c.onclick = () => {
+            READER_MODE = c.dataset.rmode;
+            document.querySelectorAll("#readerViewMode .option-card").forEach((el) => el.classList.toggle("selected", el === c));
+            renderReaderTab();
+        };
+    });
 }
 
 boot();
+

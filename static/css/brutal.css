@@ -616,3 +616,163 @@ input.gsc-input {
         grid-template-columns: 1fr;
     }
 }
+/* Fix Google PSE Web / Image Tab Buttons (Crisp Horizontal Sharp Tabs) */
+.gsc-tabsArea,
+.gsc-tabsAreaInvisible {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    height: auto !important;
+    padding: 0 0 10px 0 !important;
+    margin: 0 0 12px 0 !important;
+    border: none !important;
+    border-bottom: 1px solid #2b2b2b !important;
+}
+
+.gsc-tabHeader {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: auto !important;
+    min-height: 30px !important;
+    line-height: 1.2 !important;
+    padding: 6px 16px !important;
+    margin: 0 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+}
+
+.gsc-tabHeader.gsc-tabhActive {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #ffffff !important;
+}
+
+.gsc-tabHeader.gsc-tabhInactive {
+    background: #000000 !important;
+    color: #9a9a9a !important;
+    border: 1px solid #333333 !important;
+}
+
+.gsc-tabHeader.gsc-tabhInactive:hover {
+    border-color: #ffffff !important;
+    color: #ffffff !important;
+}
+
+.gsc-above-wrapper-area-container {
+    width: 100% !important;
+}
+
+.gsc-orderby-container {
+    text-align: right !important;
+}
+
+.gsc-selected-option-container {
+    background: #000000 !important;
+    border: 1px solid #333333 !important;
+    color: #ffffff !important;
+    padding: 4px 10px !important;
+    min-width: 110px !important;
+}
+
+/* Full-width layout when right panel (Instructions/Tools or URL Queue) is hidden */
+.workspace-grid.panel-hidden {
+    grid-template-columns: 1fr !important;
+}
+
+.workspace-grid.panel-hidden > .pinned-panel {
+    display: none !important;
+}
+
+/* Wider 2-Column Google PSE when full-width */
+.pse-two-col {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+/* Fix Google PSE Web / Image Tab Buttons (Crisp Horizontal Sharp Tabs) */
+.gsc-tabsArea,
+.gsc-tabsAreaInvisible {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    height: auto !important;
+    padding: 0 0 10px 0 !important;
+    margin: 0 0 12px 0 !important;
+    border: none !important;
+    border-bottom: 1px solid #2b2b2b !important;
+}
+
+.gsc-tabHeader {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    height: auto !important;
+    min-height: 30px !important;
+    line-height: 1.2 !important;
+    padding: 6px 16px !important;
+    margin: 0 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+}
+
+.gsc-tabHeader.gsc-tabhActive {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #ffffff !important;
+}
+
+.gsc-tabHeader.gsc-tabhInactive {
+    background: #000000 !important;
+    color: #9a9a9a !important;
+    border: 1px solid #333333 !important;
+}
+
+.gsc-tabHeader.gsc-tabhInactive:hover {
+    border-color: #ffffff !important;
+    color: #ffffff !important;
+}
+
+.gsc-above-wrapper-area-container {
+    width: 100% !important;
+}
+
+.gsc-orderby-container {
+    text-align: right !important;
+}
+
+.gsc-selected-option-container {
+    background: #000000 !important;
+    border: 1px solid #333333 !important;
+    color: #ffffff !important;
+    padding: 4px 10px !important;
+    min-width: 110px !important;
+}
+
+/* Full-width layout when right panel (Instructions/Tools or URL Queue) is hidden */
+.workspace-grid.panel-hidden {
+    grid-template-columns: 1fr !important;
+}
+
+.workspace-grid.panel-hidden > .pinned-panel {
+    display: none !important;
+}
+
+/* Wider 2-Column Google PSE when full-width */
+.pse-two-col {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
