@@ -37,13 +37,48 @@
                 <div id="uploadTrendPeriodWrap" style="width:190px;"></div>
             </div>
         </div>
-        <div class="segment-upload-grid">
-            <div class="dropzone-card" data-input="segTimelineInput"><input id="segTimelineInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" /><div style="font-weight:700;font-size:12.5px;">01. Interest Over Time (multiTimeline.csv)</div><div class="dropzone-file-pill" id="pill-segTimelineInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div></div>
-            <div class="dropzone-card" data-input="segRegionInput"><input id="segRegionInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" /><div style="font-weight:700;font-size:12.5px;">02. Interest by Region (geoMap.csv)</div><div class="dropzone-file-pill" id="pill-segRegionInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div></div>
-            <div class="dropzone-card" data-input="segTopicsInput"><input id="segTopicsInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" /><div style="font-weight:700;font-size:12.5px;">03. Related Topics (relatedEntities.csv)</div><div class="dropzone-file-pill" id="pill-segTopicsInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div></div>
-            <div class="dropzone-card" data-input="segQueriesInput"><input id="segQueriesInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" /><div style="font-weight:700;font-size:12.5px;">04. Related Queries / SEO Sheet</div><div class="dropzone-file-pill" id="pill-segQueriesInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div></div>
-            <div class="dropzone-card" data-input="segTimeSeriesInput"><input id="segTimeSeriesInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" /><div style="font-weight:700;font-size:12.5px;">05. Trends Time Series (time_series_*.csv)</div><div style="font-size:10.5px;color:#9ca3af;margin-top:2px;">Auto: Avg, Current, Previous, Growth % & StdDev</div><div class="dropzone-file-pill" id="pill-segTimeSeriesInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div></div>
-            <div class="dropzone-card" data-input="segByRegionInput"><input id="segByRegionInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" /><div style="font-weight:700;font-size:12.5px;">06. Trends By Region (by_region_*.csv)</div><div style="font-size:10.5px;color:#9ca3af;margin-top:2px;">Auto: Regional Interest, Peak & Top Regions</div><div class="dropzone-file-pill" id="pill-segByRegionInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div></div>
+                <div class="segment-upload-grid">
+            <div class="dropzone-card" data-input="segTimeSeriesInput">
+                <input id="segTimeSeriesInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
+                <div style="font-weight:700;font-size:12.5px;color:#f3f4f6;">01. time_series_Worldwide</div>
+                <div style="font-size:10.5px;color:#9ca3af;margin-top:2px;">সময়ের সাথে ট্রেন্ড (Avg, Cur/Prev, Growth %, StdDev)</div>
+                <div class="dropzone-file-pill" id="pill-segTimeSeriesInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div>
+            </div>
+
+            <div class="dropzone-card" data-input="segByRegionInput">
+                <input id="segByRegionInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
+                <div style="font-weight:700;font-size:12.5px;color:#f3f4f6;">02. by_region_Worldwide</div>
+                <div style="font-size:10.5px;color:#9ca3af;margin-top:2px;">দেশ ও অঞ্চল অনুযায়ী আগ্রহ (Regional Interest)</div>
+                <div class="dropzone-file-pill" id="pill-segByRegionInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div>
+            </div>
+
+            <div class="dropzone-card" data-input="segRisingTopicsInput">
+                <input id="segRisingTopicsInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
+                <div style="font-weight:700;font-size:12.5px;color:#f3f4f6;">03. searched_with_rising-searches_topics_Worldwide</div>
+                <div style="font-size:10.5px;color:#9ca3af;margin-top:2px;">Rising Topics (বর্ধনশীল টপিক ও Sub-Niche)</div>
+                <div class="dropzone-file-pill" id="pill-segRisingTopicsInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div>
+            </div>
+
+            <div class="dropzone-card" data-input="segRisingQueriesInput">
+                <input id="segRisingQueriesInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
+                <div style="font-weight:700;font-size:12.5px;color:#f3f4f6;">04. searched_with_rising-searches_queries_Worldwide</div>
+                <div style="font-size:10.5px;color:#9ca3af;margin-top:2px;">Rising Queries (বর্ধনশীল ও Breakout কিওয়ার্ড)</div>
+                <div class="dropzone-file-pill" id="pill-segRisingQueriesInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div>
+            </div>
+
+            <div class="dropzone-card" data-input="segTopTopicsInput">
+                <input id="segTopTopicsInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
+                <div style="font-weight:700;font-size:12.5px;color:#f3f4f6;">05. searched_with_top-searches_topics_Worldwide</div>
+                <div style="font-size:10.5px;color:#9ca3af;margin-top:2px;">Top Topics (শীর্ষ টপিক ও Parent Topic)</div>
+                <div class="dropzone-file-pill" id="pill-segTopTopicsInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div>
+            </div>
+
+            <div class="dropzone-card" data-input="segTopQueriesInput">
+                <input id="segTopQueriesInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
+                <div style="font-weight:700;font-size:12.5px;color:#f3f4f6;">06. searched_with_top-searches_queries_Worldwide</div>
+                <div style="font-size:10.5px;color:#9ca3af;margin-top:2px;">Top Queries (শীর্ষ সার্চ কিওয়ার্ড)</div>
+                <div class="dropzone-file-pill" id="pill-segTopQueriesInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div>
+            </div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
             <span id="krUploadStatus" style="font-size:12px;color:#a78bfa;"></span>
@@ -289,7 +324,8 @@
 
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script type="module" src="/static/js/keyword_research.js?v=18"></script>
+<script type="module" src="/static/js/keyword_research.js?v=19"></script>
 {% endblock %}
+
 
 

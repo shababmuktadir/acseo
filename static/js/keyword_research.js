@@ -468,18 +468,30 @@ function bindEvents() {
         await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}`, { method: "DELETE" }); CURRENT_PID = null; await loadProjects();
     };
 
-    $("krUploadBtn").onclick = async () => {
+        $("krUploadBtn").onclick = async () => {
         if (!CURRENT_PID) return;
-        const fd = new FormData(); fd.append("trend_period", $("uploadTrendPeriod")?.value || "Past 12 Months");
+        const fd = new FormData();
+        fd.append("trend_period", $("uploadTrendPeriod")?.value || "Past 12 Months");
+        const segPairs = [
+            ["trends_time_series_files", "segTimeSeriesInput"],
+            ["trends_by_region_files", "segByRegionInput"],
+            ["rising_topics_files", "segRisingTopicsInput"],
+            ["rising_queries_files", "segRisingQueriesInput"],
+            ["top_topics_files", "segTopTopicsInput"],
+            ["top_queries_files", "segTopQueriesInput"],
+        ];
         let cnt = 0;
-        [["interest_over_time_files", "segTimelineInput"], ["interest_by_region_files", "segRegionInput"], ["related_topics_files", "segTopicsInput"], ["related_queries_files", "segQueriesInput"], ["trends_time_series_files", "segTimeSeriesInput"], ["trends_by_region_files", "segByRegionInput"]].forEach(([k, id]) => {
-            for (const f of $(id).files) { fd.append(k, f); cnt++; }
+        segPairs.forEach(([k, id]) => {
+            const el = $(id);
+            if (!el || !el.files) return;
+            for (const f of el.files) { fd.append(k, f); cnt++; }
         });
         if (!cnt) return alert("অন্তত ১টি ফাইল সিলেক্ট করুন।");
+        $("krUploadStatus").textContent = `${cnt}টি ফাইল অ্যানালাইসিস হচ্ছে...`;
         const token = await (await initFirebaseAuth()).currentUser.getIdToken();
         const out = await (await fetch(`/api/keyword-research/projects/${CURRENT_PID}/upload`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: fd })).json();
         $("krUploadStatus").textContent = `Done! Extracted: ${out.total_extracted} | Added: ${out.added} | Merged: ${out.merged_duplicates}`;
-        ["segTimelineInput", "segRegionInput", "segTopicsInput", "segQueriesInput", "segTimeSeriesInput", "segByRegionInput"].forEach((id) => ($(id).value = ""));
+        segPairs.forEach(([, id]) => { const el = $(id); if (el) el.value = ""; });
         document.querySelectorAll(".dropzone-card").forEach((c) => c._reset?.());
         await loadProjectDetail(CURRENT_PID);
     };
@@ -567,5 +579,6 @@ function bindEvents() {
     await loadProjects();
     window.refreshIcons?.();
 })();
+
 
 

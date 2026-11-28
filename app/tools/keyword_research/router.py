@@ -235,7 +235,7 @@ async def save_niche_form(project_id: str, payload: NicheFormSave, user: dict = 
 async def upload_keyword_files(
     project_id: str, trend_period: str = Form(default="Past 12 Months"),
     interest_over_time_files: List[UploadFile] = File(default=[]), interest_by_region_files: List[UploadFile] = File(default=[]),
-    related_topics_files: List[UploadFile] = File(default=[]), related_queries_files: List[UploadFile] = File(default=[]), trends_time_series_files: List[UploadFile] = File(default=[]), trends_by_region_files: List[UploadFile] = File(default=[]), files: List[UploadFile] = File(default=[]), user: dict = Depends(verify_user),
+    related_topics_files: List[UploadFile] = File(default=[]), related_queries_files: List[UploadFile] = File(default=[]), trends_time_series_files: List[UploadFile] = File(default=[]), trends_by_region_files: List[UploadFile] = File(default=[]), rising_topics_files: List[UploadFile] = File(default=[]), rising_queries_files: List[UploadFile] = File(default=[]), top_topics_files: List[UploadFile] = File(default=[]), top_queries_files: List[UploadFile] = File(default=[]), files: List[UploadFile] = File(default=[]), user: dict = Depends(verify_user),
 ):
     await ensure_tenant_schema()
     uid = user["uid"]
@@ -245,7 +245,7 @@ async def upload_keyword_files(
     nf["trend_period"] = trend_period
     total, added, merged = 0, 0, 0
     agg = {k: set() for k in ("sub_niches", "topics", "countries", "regions", "languages", "audiences")}
-    for seg, flist in [("interest_over_time", interest_over_time_files), ("interest_by_region", interest_by_region_files), ("related_topics", related_topics_files), ("related_queries", related_queries_files), ("trends_time_series", trends_time_series_files), ("trends_by_region", trends_by_region_files), ("related_queries", files)]:
+    for seg, flist in [("interest_over_time", interest_over_time_files), ("interest_by_region", interest_by_region_files), ("related_topics", related_topics_files), ("related_queries", related_queries_files), ("trends_time_series", trends_time_series_files), ("trends_by_region", trends_by_region_files), ("rising_topics", rising_topics_files), ("rising_queries", rising_queries_files), ("top_topics", top_topics_files), ("top_queries", top_queries_files), ("related_queries", files)]:
         for f in flist:
             if not f or not f.filename: continue
             content = await f.read()
@@ -552,4 +552,5 @@ async def live_serp_search(payload: LiveSerpPayload, _: dict = Depends(verify_us
         results.append({"rank": len(results) + 1, "title": item.get("title", ""), "link": link, "domain": dom, "snippet": item.get("snippet", "")})
         if len(results) >= 10: break
     return {"results": results, "paa": [p.get("question", "") for p in data.get("related_questions", []) if p.get("question")]}
+
 

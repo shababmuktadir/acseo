@@ -27,7 +27,7 @@ SEGMENT_LABELS = {
     "related_topics": "Related Topics",
     "related_queries": "Related Queries",
     "trends_time_series": "Trends Time Series",
-    "trends_by_region": "Trends By Region",
+    "trends_by_region": "Trends By Region", "rising_topics": "Rising Topics", "rising_queries": "Rising Queries", "top_topics": "Top Topics", "top_queries": "Top Queries",
 }
 
 def _parse_number(val: Any) -> float | None:
@@ -205,7 +205,7 @@ def parse_uploaded_file(filename: str, content: bytes, segment: str = "related_q
             continue
 
         # ৩) Related Topics ও ৪) Related Queries / General SEO CSV
-        current_section = "Top"
+        current_section = "Rising" if "rising" in segment else "Top"
         col_map: Dict[str, int] = {}
         header_row_values: List[str] = []
 
@@ -219,7 +219,7 @@ def parse_uploaded_file(filename: str, content: bytes, segment: str = "related_q
                 if "rising" in joined_low:
                     current_section = "Rising"; continue
                 if "top" in joined_low:
-                    current_section = "Top"; continue
+                    current_section = "Rising" if "rising" in segment else "Top"; continue
                 if "geography:" in joined_low:
                     g = non_empty[0].split(":", 1)[-1].strip()
                     if g: meta["detected_countries"].add(g)
@@ -263,7 +263,7 @@ def parse_uploaded_file(filename: str, content: bytes, segment: str = "related_q
             aud = cells[col_map["audience"]] if "audience" in col_map and col_map["audience"] < len(cells) else ""
             slink = cells[col_map["source_link"]] if "source_link" in col_map and col_map["source_link"] < len(cells) else ""
 
-            if segment == "related_topics":
+            if segment in ("related_topics", "rising_topics", "top_topics"):
                 meta["detected_topics"].add(kw)
                 if not sub_n: meta["detected_sub_niches"].add(kw)
             if sub_n: meta["detected_sub_niches"].add(sub_n)
@@ -291,8 +291,8 @@ def parse_uploaded_file(filename: str, content: bytes, segment: str = "related_q
                 "trend_category": trend_cat,
                 "target_country": ctry,
                 "target_language": lang,
-                "sub_niche": sub_n or (kw if segment == "related_topics" else ""),
-                "parent_topic": ptopic or (kw if segment == "related_topics" else ""),
+                "sub_niche": sub_n or (kw if segment in ("related_topics", "rising_topics", "top_topics") else ""),
+                "parent_topic": ptopic or (kw if segment in ("related_topics", "rising_topics", "top_topics") else ""),
                 "target_audience": aud,
                 "source_link": slink,
                 "source_file": f"[{seg_label}] {filename} ({sheet_name})",
@@ -325,3 +325,4 @@ def parse_manual_text(raw_text: str, separator_mode: str = "auto") -> List[str]:
             seen.add(k.lower())
             out.append(k)
     return out
+
