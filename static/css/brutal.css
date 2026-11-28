@@ -776,3 +776,148 @@ input.gsc-input {
     gap: 16px;
     align-items: start;
 }
+/* Formatted Full Article Reader Typography */
+.formatted-article {
+    border: 1px solid #2b2b2b;
+    padding: 20px 24px;
+    background: #030303;
+    max-height: 74vh;
+    overflow-y: auto;
+    color: #eaeaea;
+    font-family: "Noto Sans Bengali", "JetBrains Mono", sans-serif;
+    font-size: 14px;
+    line-height: 1.85;
+}
+
+.formatted-article h1 {
+    font-size: 22px;
+    color: #ffffff;
+    border-bottom: 1px solid #333;
+    padding-bottom: 8px;
+    margin: 18px 0 12px;
+}
+
+.formatted-article h2 {
+    font-size: 18px;
+    color: #ffffff;
+    border-left: 3px solid #ffffff;
+    padding-left: 10px;
+    margin: 22px 0 10px;
+}
+
+.formatted-article h3, .formatted-article h4 {
+    font-size: 15px;
+    color: #e0e0e0;
+    margin: 16px 0 8px;
+}
+
+.formatted-article p {
+    margin: 0 0 12px;
+}
+
+.formatted-article ul, .formatted-article ol {
+    margin: 0 0 14px;
+    padding-left: 22px;
+}
+
+.formatted-article li {
+    margin-bottom: 6px;
+}
+
+.formatted-article blockquote {
+    border-left: 2px solid #888;
+    margin: 12px 0;
+    padding: 8px 14px;
+    background: #0b0b0b;
+    color: #cccccc;
+}
+
+.formatted-article pre {
+    background: #0d0d0d;
+    border: 1px solid #2b2b2b;
+    padding: 12px;
+    overflow-x: auto;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+}
+
+.formatted-article table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 13px;
+}
+
+.formatted-article th, .formatted-article td {
+    border: 1px solid #333;
+    padding: 8px 10px;
+    text-align: left;
+}
+
+.formatted-article th {
+    background: #141414;
+    color: #ffffff;
+    font-weight: 700;
+}
+/* 3-Dot Action Menu */
+.dot-menu-wrap {
+    position: relative;
+    display: inline-block;
+}
+
+.dot-menu-btn {
+    padding: 8px 12px;
+    font-size: 16px;
+    line-height: 1;
+    font-weight: 700;
+}
+
+.dot-menu-panel {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    min-width: 230px;
+    background: #000000;
+    border: 1px solid #ffffff;
+    z-index: 200;
+}
+
+.dot-menu-wrap.open .dot-menu-panel {
+    display: block;
+}
+
+.dot-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    background: #000000;
+    color: #e5e5e5;
+    border: none;
+    border-bottom: 1px solid #222222;
+    padding: 10px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    font-family: inherit;
+}
+
+.dot-menu-item:last-child {
+    border-bottom: none;
+}
+
+.dot-menu-item:hover {
+    background: #ffffff;
+    color: #000000;
+}
+
+.dot-menu-item.danger {
+    color: #ff5555;
+}
+
+.dot-menu-item.danger:hover {
+    background: #ff4d4d;
+    color: #000000;
+}

@@ -1,0 +1,203 @@
+{% extends "base.html" %}
+{% block title %}ABSEO // সেটিংস ও ডাটাবেস{% endblock %}
+
+{% block content %}
+<div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+    <div>
+        <div style="font-size:11px;color:#8a8a8a;">সিস্টেম কনফিগারেশন ও ডাটাবেস ম্যানেজমেন্ট</div>
+        <h1 style="margin:2px 0 0;font-size:18px;">সেটিংস ও ওয়েবসাইট কনফিগ</h1>
+    </div>
+    <a href="/tools/topic-selection" class="sharp-btn" style="text-decoration:none;">← টপিক সিলেকশনে ফিরুন</a>
+</div>
+
+<!-- ডাটাবেস স্ট্যাটাস -->
+<div class="sketch-box" style="padding:14px 16px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">
+    <div>
+        <div style="font-size:11px;color:#8a8a8a;">মোট টপিক প্রজেক্ট</div>
+        <div id="statProjects" style="font-size:22px;font-weight:700;">—</div>
+    </div>
+    <div>
+        <div style="font-size:11px;color:#8a8a8a;">মোট সেভ করা ধাপ</div>
+        <div id="statSteps" style="font-size:22px;font-weight:700;">—</div>
+    </div>
+    <div>
+        <div style="font-size:11px;color:#8a8a8a;">সেভ করা ওয়েবসাইট কনফিগ</div>
+        <div id="statWebsites" style="font-size:22px;font-weight:700;">—</div>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+    <!-- বাম কলাম: ওয়েবসাইট কনফিগ যোগ ও লিস্ট -->
+    <div class="sketch-box" style="padding:18px;">
+        <div style="border-bottom:1px solid #2b2b2b;padding-bottom:10px;margin-bottom:14px;">
+            <div style="font-size:11px;color:#888;">WEBSITE CONFIGS</div>
+            <h2 style="margin:2px 0 0;font-size:16px;">ওয়েবসাইট কনফিগ যোগ করুন</h2>
+        </div>
+
+        <div style="display:grid;gap:10px;margin-bottom:16px;">
+            <div>
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">ওয়েবসাইটের নাম *</label>
+                <input id="wcName" class="sharp-input" placeholder="যেমন: বাংলাদেশ একাডেমি" />
+            </div>
+            <div>
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">ওয়েবসাইট URL *</label>
+                <input id="wcUrl" type="url" class="sharp-input" placeholder="https://www.academybangladesh.com/" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                    <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">মূল Niche</label>
+                    <input id="wcNiche" class="sharp-input" placeholder="যেমন: শিক্ষা / ফাইন আর্টস" />
+                </div>
+                <div>
+                    <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">টার্গেট দেশ</label>
+                    <input id="wcCountry" class="sharp-input" placeholder="যেমন: Bangladesh / US" />
+                </div>
+            </div>
+            <button id="addWebsiteBtn" class="sharp-btn sharp-btn-primary">+ ওয়েবসাইট সেভ করুন</button>
+            <div id="wcMsg" style="font-size:12px;color:#aaa;"></div>
+        </div>
+
+        <div style="border-top:1px solid #2b2b2b;padding-top:14px;">
+            <div style="font-size:11px;color:#888;margin-bottom:10px;">সেভ করা ওয়েবসাইট তালিকা</div>
+            <div id="websitesList" style="display:grid;gap:8px;"></div>
+        </div>
+    </div>
+
+    <!-- ডান কলাম: ফুল ডাটাবেস ক্লিন (Danger Zone) -->
+    <div class="sketch-box" style="padding:18px;border-color:#ff4d4d;">
+        <div style="border-bottom:1px solid #442222;padding-bottom:10px;margin-bottom:14px;">
+            <div style="font-size:11px;color:#ff5555;">DANGER ZONE // DATABASE MAINTENANCE</div>
+            <h2 style="margin:2px 0 0;font-size:16px;color:#ff5555;">সম্পূর্ণ ডাটাবেস ক্লিন করুন</h2>
+        </div>
+
+        <p style="font-size:12px;color:#ccc;line-height:1.6;margin-top:0;">
+            এই অ্যাকশনটি আপনার ডাটাবেস (Cloudflare D1 / SQLite) থেকে <strong>সব টপিক প্রজেক্ট ও ১০-ধাপের সমস্ত ডেটা স্থায়ীভাবে মুছে ফেলবে</strong>। মুছে ফেলার পর আর ফিরিয়ে আনা যাবে না।
+        </p>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#ddd;margin-bottom:14px;cursor:pointer;">
+            <input id="cleanWebsitesChk" type="checkbox" />
+            <span>সেভ করা ওয়েবসাইট কনফিগগুলোও মুছে ফেলুন</span>
+        </label>
+
+        <div style="margin-bottom:12px;">
+            <label style="display:block;font-size:11px;color:#ff8888;margin-bottom:5px;">নিশ্চিত করতে নিচের বক্সে <strong>CLEAN</strong> লিখুন:</label>
+            <input id="cleanConfirmInput" class="sharp-input" placeholder="CLEAN লিখুন" />
+        </div>
+
+        <button id="cleanDbBtn" class="sharp-btn" style="width:100%;border-color:#ff4d4d;color:#ff5555;">
+            🗑 সম্পূর্ণ ডাটাবেস ক্লিন করুন
+        </button>
+        <div id="cleanDbMsg" style="font-size:12px;margin-top:10px;color:#aaa;"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module">
+    import { requireAdminSession, apiFetch } from "/static/js/auth.js";
+
+    async function loadAll() {
+        const [stRes, wbRes] = await Promise.all([
+            apiFetch("/api/settings/stats"),
+            apiFetch("/api/settings/websites"),
+        ]);
+        const st = await stRes.json();
+        const wb = await wbRes.json();
+
+        document.getElementById("statProjects").textContent = st.projects;
+        document.getElementById("statSteps").textContent = st.steps;
+        document.getElementById("statWebsites").textContent = st.websites;
+
+        const listEl = document.getElementById("websitesList");
+        const items = wb.websites || [];
+        if (!items.length) {
+            listEl.innerHTML = `<div style="font-size:12px;color:#666;border:1px dashed #333;padding:12px;">এখনো কোনো ওয়েবসাইট কনফিগ সেভ করা হয়নি।</div>`;
+            return;
+        }
+        listEl.innerHTML = "";
+        items.forEach((w) => {
+            const row = document.createElement("div");
+            row.style.cssText = "border:1px solid #2b2b2b;padding:10px 12px;background:#050505;display:flex;justify-content:space-between;align-items:center;gap:10px;";
+            row.innerHTML = `
+                <div style="min-width:0;">
+                    <div style="font-weight:700;font-size:13px;color:#fff;">${w.website_name}</div>
+                    <div style="font-size:11px;color:#888;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${w.website_url}</div>
+                    <div style="font-size:11px;color:#aaa;margin-top:2px;">Niche: ${w.main_niche || "—"} | দেশ: ${w.target_country || "—"}</div>
+                </div>
+                <button class="sharp-btn del-web-btn" style="padding:5px 10px;font-size:11px;border-color:#ff4d4d;color:#ff5555;">মুছুন</button>
+            `;
+            row.querySelector(".del-web-btn").onclick = async () => {
+                if (!confirm(`"${w.website_name}" ওয়েবসাইট কনফিগটি মুছে ফেলবেন?`)) return;
+                await apiFetch(`/api/settings/websites/${w.id}`, { method: "DELETE" });
+                await loadAll();
+            };
+            listEl.appendChild(row);
+        });
+    }
+
+    document.getElementById("addWebsiteBtn").onclick = async () => {
+        const msg = document.getElementById("wcMsg");
+        const website_name = document.getElementById("wcName").value.trim();
+        const website_url = document.getElementById("wcUrl").value.trim();
+        const main_niche = document.getElementById("wcNiche").value.trim();
+        const target_country = document.getElementById("wcCountry").value.trim();
+        if (!website_name || !website_url) {
+            msg.style.color = "#ff5555";
+            msg.textContent = "ওয়েবসাইটের নাম ও URL পূরণ করুন।";
+            return;
+        }
+        const res = await apiFetch("/api/settings/websites", {
+            method: "POST",
+            body: JSON.stringify({ website_name, website_url, main_niche, target_country }),
+        });
+        if (res.ok) {
+            document.getElementById("wcName").value = "";
+            document.getElementById("wcUrl").value = "";
+            document.getElementById("wcNiche").value = "";
+            document.getElementById("wcCountry").value = "";
+            msg.style.color = "#ffffff";
+            msg.textContent = "✓ ওয়েবসাইট কনফিগ সেভ হয়েছে!";
+            await loadAll();
+        }
+    };
+
+    document.getElementById("cleanDbBtn").onclick = async () => {
+        const confirmVal = document.getElementById("cleanConfirmInput").value.trim();
+        const msg = document.getElementById("cleanDbMsg");
+        if (confirmVal.toUpperCase() !== "CLEAN") {
+            msg.style.color = "#ff5555";
+            msg.textContent = "ডাটাবেস ক্লিন করতে বক্সে সঠিকভাবে CLEAN লিখুন।";
+            return;
+        }
+        if (!confirm("আপনি কি নিশ্চিত যে পুরো ডাটাবেস স্থায়ীভাবে মুছে ফেলতে চান?")) return;
+
+        const include_websites = document.getElementById("cleanWebsitesChk").checked;
+        const btn = document.getElementById("cleanDbBtn");
+        btn.disabled = true;
+        btn.textContent = "ডাটাবেস ক্লিন হচ্ছে...";
+
+        try {
+            const res = await apiFetch("/api/settings/clean-database", {
+                method: "POST",
+                body: JSON.stringify({ confirm: confirmVal, include_websites }),
+            });
+            if (res.ok) {
+                document.getElementById("cleanConfirmInput").value = "";
+                msg.style.color = "#ffffff";
+                msg.textContent = "✓ সম্পূর্ণ ডাটাবেস সফলভাবে ক্লিন করা হয়েছে।";
+                await loadAll();
+            } else {
+                const err = await res.json();
+                msg.style.color = "#ff5555";
+                msg.textContent = err.detail || "ডাটাবেস ক্লিন ব্যর্থ হয়েছে।";
+            }
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "🗑 সম্পূর্ণ ডাটাবেস ক্লিন করুন";
+        }
+    };
+
+    await requireAdminSession();
+    await loadAll();
+</script>
+{% endblock %}

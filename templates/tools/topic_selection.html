@@ -12,6 +12,14 @@
         <div id="projectSelectWrap" style="width:260px;"></div>
         <button id="newProjectBtn" class="sharp-btn">+ নতুন টপিক</button>
         <button id="openReportBtn" class="sharp-btn sharp-btn-primary">চূড়ান্ত রিপোর্ট</button>
+        <div id="projectDotMenu" class="dot-menu-wrap">
+            <button id="dotMenuBtn" type="button" class="sharp-btn dot-menu-btn" title="আরও অপশন">⋮</button>
+            <div class="dot-menu-panel">
+                <button id="menuAddWebsiteBtn" type="button" class="dot-menu-item">🌐 ওয়েবসাইট কনফিগ যোগ করুন</button>
+                <a href="/settings" class="dot-menu-item">⚙ সেটিংস ও ডাটাবেস</a>
+                <button id="menuDeleteProjectBtn" type="button" class="dot-menu-item danger">🗑 বর্তমান প্রজেক্ট ডিলিট করুন</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -135,7 +143,11 @@
         <h3 style="margin-top:0;border-bottom:1px solid #2b2b2b;padding-bottom:10px;">নতুন টপিক রিসার্চ প্রজেক্ট</h3>
         <div style="display:grid;gap:12px;margin-bottom:16px;">
             <div>
-                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">টপিক / প্রজেক্টের শিরোনাম *</label>
+                <div id="savedWebsitePickerWrap" style="margin-bottom:6px;display:none;">
+                <label style="display:block;font-size:11px;color:#888;margin-bottom:4px;">সেভ করা ওয়েবসাইট থেকে অটো-ফিল করুন (অপশনাল)</label>
+                <div id="savedWebsitePicker"></div>
+            </div>
+            <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">টপিক / প্রজেক্টের শিরোনাম *</label>
                 <input id="npTitle" class="sharp-input" placeholder="যেমন: বীজগণিত পরিচয় ও সূত্রাবলী" />
             </div>
             <div>
@@ -171,8 +183,37 @@
         <div id="reportContent"></div>
     </div>
 </div>
+<!-- দ্রুত ওয়েবসাইট কনফিগ মডাল -->
+<div id="quickWebsiteModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:460px;">
+        <h3 style="margin-top:0;border-bottom:1px solid #2b2b2b;padding-bottom:10px;">ওয়েবসাইট কনফিগ যোগ করুন</h3>
+        <div style="display:grid;gap:12px;margin-bottom:16px;">
+            <div>
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">ওয়েবসাইটের নাম *</label>
+                <input id="qwName" class="sharp-input" placeholder="যেমন: বাংলাদেশ একাডেমি" />
+            </div>
+            <div>
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">ওয়েবসাইট URL *</label>
+                <input id="qwUrl" type="url" class="sharp-input" placeholder="https://www.academybangladesh.com/" />
+            </div>
+            <div>
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">মূল Niche</label>
+                <input id="qwNiche" class="sharp-input" placeholder="যেমন: শিক্ষা / ফাইন আর্টস" />
+            </div>
+            <div>
+                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">টার্গেট দেশ</label>
+                <input id="qwCountry" class="sharp-input" placeholder="যেমন: Bangladesh / US" />
+            </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button id="cancelQuickWebBtn" class="sharp-btn">বাতিল</button>
+            <button id="confirmQuickWebBtn" class="sharp-btn sharp-btn-primary">সেভ করুন</button>
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
 <script type="module" src="/static/js/topic_selection.js"></script>
 {% endblock %}
+

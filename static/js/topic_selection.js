@@ -20,6 +20,7 @@ let SCHEMA = [];
 let PSE_CX = "";
 let HAS_SERPAPI = false;
 let PROJECTS = [];
+let SAVED_WEBSITES = [];
 let CURRENT_PROJECT_ID = null;
 let CURRENT_STEP = 1;
 let PROJECT_DATA = { project: null, steps: {}, report: null };
@@ -196,6 +197,39 @@ function switchMode(mode) {
     if (wfBtn) wfBtn.style.display = mode === "workflow" ? "inline-block" : "none";
 }
 
+async function loadSavedWebsites() {
+    try {
+        const res = await apiFetch("/api/settings/websites");
+        const data = await res.json();
+        SAVED_WEBSITES = data.websites || [];
+        const wrap = document.getElementById("savedWebsitePickerWrap");
+        const host = document.getElementById("savedWebsitePicker");
+        if (!wrap || !host) return;
+        if (!SAVED_WEBSITES.length) {
+            wrap.style.display = "none";
+            return;
+        }
+        wrap.style.display = "block";
+        host.innerHTML = "";
+        host.appendChild(
+            createCustomDropdown({
+                options: SAVED_WEBSITES.map((w) => ({ value: w.id, label: `${w.website_name} (${w.main_niche || "N/A"})` })),
+                value: "",
+                placeholder: "— সেভ করা ওয়েবসাইট সিলেক্ট করুন —",
+                searchable: true,
+                onChange: (wid) => {
+                    const found = SAVED_WEBSITES.find((x) => x.id === wid);
+                    if (found) {
+                        document.getElementById("npWebsite").value = found.website_name || "";
+                        document.getElementById("npWebsiteUrl").value = found.website_url || "";
+                        document.getElementById("npNiche").value = found.main_niche || "";
+                    }
+                },
+            })
+        );
+    } catch {}
+}
+
 async function boot() {
     await requireAdminSession();
     const sRes = await apiFetch("/api/topic-selection/schema");
@@ -218,6 +252,7 @@ async function boot() {
         })
     );
 
+    await loadSavedWebsites();
     await loadProjects();
     bindGlobalEvents();
 }
@@ -620,7 +655,8 @@ function bindGlobalEvents() {
         document.getElementById("npWebsiteUrl").value = "";
         document.getElementById("npNiche").value = "";
         document.getElementById("newProjectModal").classList.remove("open");
-        await loadProjects();
+        await loadSavedWebsites();
+    await loadProjects();
     };
 
     document.getElementById("serpSearchBtn").onclick = runSerpSearch;
@@ -656,6 +692,68 @@ function bindGlobalEvents() {
     document.getElementById("openReportBtn").onclick = renderReportModal;
     document.getElementById("closeReportBtn").onclick = () => document.getElementById("reportModal").classList.remove("open");
     document.getElementById("downloadReportMdBtn").onclick = exportReportMarkdown;
+    // 3-Dot Menu Toggle & Actions
+    const dotWrap = document.getElementById("projectDotMenu");
+    const dotBtn = document.getElementById("dotMenuBtn");
+    if (dotWrap && dotBtn) {
+        dotBtn.onclick = (e) => {
+            e.stopPropagation();
+            dotWrap.classList.toggle("open");
+        };
+        document.addEventListener("click", (e) => {
+            if (!e.target.closest("#projectDotMenu")) dotWrap.classList.remove("open");
+        });
+    }
+
+    const delProjBtn = document.getElementById("menuDeleteProjectBtn");
+    if (delProjBtn) {
+        delProjBtn.onclick = async () => {
+            dotWrap.classList.remove("open");
+            if (!CURRENT_PROJECT_ID) {
+                alert("ডিলিট করার মতো কোনো প্রজেক্ট সিলেক্ট করা নেই।");
+                return;
+            }
+            const cur = PROJECTS.find((p) => p.id === CURRENT_PROJECT_ID);
+            const title = cur ? cur.title : CURRENT_PROJECT_ID;
+            if (!confirm(`"${title}" প্রজেক্টটি স্থায়ীভাবে ডিলিট করতে চান?`)) return;
+            await apiFetch(`/api/topic-selection/projects/${CURRENT_PROJECT_ID}`, { method: "DELETE" });
+            CURRENT_PROJECT_ID = null;
+            await loadProjects();
+        };
+    }
+
+    const addWebMenuBtn = document.getElementById("menuAddWebsiteBtn");
+    const qwModal = document.getElementById("quickWebsiteModal");
+    if (addWebMenuBtn && qwModal) {
+        addWebMenuBtn.onclick = () => {
+            dotWrap.classList.remove("open");
+            qwModal.classList.add("open");
+        };
+        document.getElementById("cancelQuickWebBtn").onclick = () => qwModal.classList.remove("open");
+        document.getElementById("confirmQuickWebBtn").onclick = async () => {
+            const website_name = document.getElementById("qwName").value.trim();
+            const website_url = document.getElementById("qwUrl").value.trim();
+            const main_niche = document.getElementById("qwNiche").value.trim();
+            const target_country = document.getElementById("qwCountry").value.trim();
+            if (!website_name || !website_url) {
+                alert("ওয়েবসাইটের নাম ও URL আবশ্যিক।");
+                return;
+            }
+            const res = await apiFetch("/api/settings/websites", {
+                method: "POST",
+                body: JSON.stringify({ website_name, website_url, main_niche, target_country }),
+            });
+            if (res.ok) {
+                document.getElementById("qwName").value = "";
+                document.getElementById("qwUrl").value = "";
+                document.getElementById("qwNiche").value = "";
+                document.getElementById("qwCountry").value = "";
+                qwModal.classList.remove("open");
+                await loadSavedWebsites();
+            }
+        };
+    }
 }
 
 boot();
+

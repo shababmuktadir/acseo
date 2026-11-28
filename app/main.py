@@ -7,12 +7,14 @@ from pydantic import BaseModel
 from app.config import settings
 from app.tools.registry import TOOLS_REGISTRY
 from app.tools.topic_selection.router import router as topic_selection_router
+from app.settings_router import router as settings_router
 
 app = FastAPI(title="ABSEO — Modular SEO Suite", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
 app.include_router(topic_selection_router)
+app.include_router(settings_router)
 
 class EmailGateCheck(BaseModel):
     email: str
@@ -54,5 +56,16 @@ async def topic_selection_page(request: Request):
         context={
             "tools": TOOLS_REGISTRY,
             "active_slug": "topic-selection",
+        },
+    )
+
+@app.get("/settings", response_class=HTMLResponse)
+async def settings_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="settings.html",
+        context={
+            "tools": TOOLS_REGISTRY,
+            "active_slug": "settings",
         },
     )
