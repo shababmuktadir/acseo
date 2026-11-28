@@ -3,7 +3,8 @@ PROJECT_CREATE_SFX.preload = "auto";
 
 function playProjectCreateRoar() {
     try {
-        PROJECT_CREATE_SFX.volume = 0.7;
+        PROJECT_CREATE_SFX.muted = false;
+        PROJECT_CREATE_SFX.volume = 0.9;
         PROJECT_CREATE_SFX.currentTime = 0;
         PROJECT_CREATE_SFX.play().catch(() => {});
     } catch {}
@@ -949,6 +950,7 @@ function bindGlobalEvents() {
 }
 
 boot();
+
 
 
 

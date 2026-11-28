@@ -88,13 +88,16 @@
 
             function playEvilSound() {
                 if (!audio) return;
-                audio.volume = 0.55;
+                audio.muted = false;
+                audio.volume = 0.85;
                 audio.currentTime = 0;
                 const p = audio.play();
                 if (p && typeof p.catch === "function") {
                     p.catch(() => {
                         // ব্রাউজার অটোপ্লে ব্লক করলে প্রথম ক্লিকে আনলক করে বাজাবে
                         const unlock = () => {
+                            audio.muted = false;
+                            audio.volume = 0.85;
                             audio.currentTime = 0;
                             audio.play().catch(() => {});
                             document.removeEventListener("pointerdown", unlock);
@@ -147,3 +150,4 @@
     {% block scripts %}{% endblock %}
 </body>
 </html>
+
