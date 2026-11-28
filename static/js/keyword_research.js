@@ -468,7 +468,7 @@ function bindEvents() {
         await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}`, { method: "DELETE" }); CURRENT_PID = null; await loadProjects();
     };
 
-        $("krUploadBtn").onclick = async () => {
+            $("krUploadBtn").onclick = async () => {
         if (!CURRENT_PID) return;
         const fd = new FormData();
         fd.append("trend_period", $("uploadTrendPeriod")?.value || "Past 12 Months");
@@ -579,6 +579,7 @@ function bindEvents() {
     await loadProjects();
     window.refreshIcons?.();
 })();
+
 
 
 

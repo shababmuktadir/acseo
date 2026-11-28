@@ -27,7 +27,7 @@ SEGMENT_LABELS = {
     "related_topics": "Related Topics",
     "related_queries": "Related Queries",
     "trends_time_series": "Trends Time Series",
-    "trends_by_region": "Trends By Region", "rising_topics": "Rising Topics", "rising_queries": "Rising Queries", "top_topics": "Top Topics", "top_queries": "Top Queries",
+    "trends_by_region": "Trends By Region", "rising_topics": "Rising Topics", "rising_queries": "Rising Queries", "top_topics": "Top Topics", "top_queries": "Top Queries", "rising_topics": "Rising Topics", "rising_queries": "Rising Queries", "top_topics": "Top Topics", "top_queries": "Top Queries",
 }
 
 def _parse_number(val: Any) -> float | None:
@@ -325,4 +325,5 @@ def parse_manual_text(raw_text: str, separator_mode: str = "auto") -> List[str]:
             seen.add(k.lower())
             out.append(k)
     return out
+
 
