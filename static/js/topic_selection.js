@@ -1,3 +1,13 @@
+const PROJECT_CREATE_SFX = new Audio("https://res.cloudinary.com/p7kfrr7l/video/upload/v1795851229/kunal_acharjee-evil-roar-271402.mp3");
+PROJECT_CREATE_SFX.preload = "auto";
+
+function playProjectCreateRoar() {
+    try {
+        PROJECT_CREATE_SFX.volume = 0.7;
+        PROJECT_CREATE_SFX.currentTime = 0;
+        PROJECT_CREATE_SFX.play().catch(() => {});
+    } catch {}
+}
 import { requireAdminSession, apiFetch } from "/static/js/auth.js";
 
 const COUNTRIES = [
@@ -939,6 +949,7 @@ function bindGlobalEvents() {
 }
 
 boot();
+
 
 
 
