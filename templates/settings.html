@@ -1,114 +1,126 @@
 {% extends "base.html" %}
-{% block title %}ABSEO // সেটিংস ও ডাটাবেস{% endblock %}
+{% block title %}ABSEO // Settings & Database{% endblock %}
 
 {% block content %}
-<div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+<div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-left:4px solid #8b5cf6;">
     <div>
-        <div style="font-size:11px;color:#8a8a8a;">ইউজার আইসোলেটেড ভল্ট // <span id="userUidLabel">UID লোড হচ্ছে...</span></div>
-        <h1 style="margin:2px 0 0;font-size:18px;">সেটিংস, প্রজেক্ট ও ডাটাবেস কন্ট্রোল</h1>
+        <div style="font-size:11px;color:#b4bac6;">USER ISOLATED VAULT // <span id="userUidLabel">Loading...</span></div>
+        <h1 style="margin:2px 0 0;font-size:18px;color:#ffffff;" data-en="Settings, Website Config & Database" data-bn="সেটিংস, ওয়েবসাইট কনফিগ ও ডাটাবেস">সেটিংস, ওয়েবসাইট কনফিগ ও ডাটাবেস</h1>
     </div>
-    <a href="/tools/keyword-research" class="sharp-btn" style="text-decoration:none;">← Keyword Research-এ ফিরুন</a>
+    <a href="/tools/keyword-research" class="sharp-btn">
+        <i data-lucide="arrow-left" class="lucide"></i>
+        <span data-en="Back to Keyword Research" data-bn="Keyword Research-এ ফিরুন">Keyword Research-এ ফিরুন</span>
+    </a>
 </div>
 
-<!-- ডাটাবেস স্ট্যাটাস -->
+<!-- Stats -->
 <div class="sketch-box" style="padding:14px 16px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">
     <div>
-        <div style="font-size:11px;color:#8a8a8a;">আপনার মোট প্রজেক্ট</div>
+        <div style="font-size:11px;color:#b4bac6;" data-en="Your Projects" data-bn="আপনার মোট প্রজেক্ট">আপনার মোট প্রজেক্ট</div>
         <div id="statProjects" style="font-size:22px;font-weight:700;">—</div>
     </div>
     <div>
-        <div style="font-size:11px;color:#8a8a8a;">মোট কিওয়ার্ড</div>
+        <div style="font-size:11px;color:#b4bac6;" data-en="Total Keywords" data-bn="মোট কিওয়ার্ড">মোট কিওয়ার্ড</div>
         <div id="statSteps" style="font-size:22px;font-weight:700;">—</div>
     </div>
     <div>
-        <div style="font-size:11px;color:#8a8a8a;">সেভ করা ওয়েবসাইট কনফিগ</div>
+        <div style="font-size:11px;color:#b4bac6;" data-en="Saved Website Configs" data-bn="সেভ করা ওয়েবসাইট কনফিগ">সেভ করা ওয়েবসাইট কনফিগ</div>
         <div id="statWebsites" style="font-size:22px;font-weight:700;">—</div>
     </div>
 </div>
 
-<!-- মাল্টি-সিলেক্ট প্রজেক্ট ডিলিট প্যানেল -->
+<!-- Multi-Select Bulk Project Delete -->
 <div class="sketch-box" style="padding:18px;margin-bottom:16px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #2b2b2b;padding-bottom:12px;margin-bottom:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #272b34;padding-bottom:12px;margin-bottom:14px;">
         <div>
-            <div style="font-size:11px;color:#888;">MULTI-SELECT PROJECT MANAGER</div>
-            <h2 style="margin:2px 0 0;font-size:16px;">ডাটাবেস থেকে একাধিক প্রজেক্ট সিলেক্ট করে ডিলিট করুন</h2>
+            <div style="font-size:11px;color:#b4bac6;">MULTI-SELECT PROJECT MANAGER</div>
+            <h2 style="margin:2px 0 0;font-size:16px;" data-en="Select & Delete Multiple Projects" data-bn="ডাটাবেস থেকে একাধিক প্রজেক্ট সিলেক্ট করে ডিলিট করুন">ডাটাবেস থেকে একাধিক প্রজেক্ট সিলেক্ট করে ডিলিট করুন</h2>
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
             <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
                 <input id="selectAllProjectsChk" type="checkbox" />
-                <span>সব সিলেক্ট করুন</span>
+                <span data-en="Select All" data-bn="সব সিলেক্ট করুন">সব সিলেক্ট করুন</span>
             </label>
-            <button id="bulkDeleteProjectsBtn" class="sharp-btn" style="border-color:#ff4d4d;color:#ff5555;" disabled>
-                🗑 নির্বাচিত ডিলিট করুন (0)
+            <button id="bulkDeleteProjectsBtn" class="sharp-btn sharp-btn-danger" disabled>
+                <i data-lucide="trash-2" class="lucide"></i>
+                <span id="bulkDelText">Delete Selected (0)</span>
             </button>
         </div>
     </div>
-    <div id="projectsBulkList" style="display:grid;gap:8px;max-height:320px;overflow-y:auto;"></div>
-    <div id="bulkDeleteMsg" style="font-size:12px;margin-top:10px;color:#aaa;"></div>
+    <div id="projectsBulkList" style="display:grid;gap:8px;max-height:300px;overflow-y:auto;"></div>
+    <div id="bulkDeleteMsg" style="font-size:12px;margin-top:10px;color:#b4bac6;"></div>
 </div>
 
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
-    <!-- বাম কলাম: ওয়েবসাইট কনফিগ যোগ ও লিস্ট -->
+    <!-- Website Config Form -->
     <div class="sketch-box" style="padding:18px;">
-        <div style="border-bottom:1px solid #2b2b2b;padding-bottom:10px;margin-bottom:14px;">
-            <div style="font-size:11px;color:#888;">WEBSITE CONFIGS</div>
-            <h2 style="margin:2px 0 0;font-size:16px;">ওয়েবসাইট কনফিগ যোগ করুন</h2>
+        <div style="border-bottom:1px solid #272b34;padding-bottom:10px;margin-bottom:14px;">
+            <div style="font-size:11px;color:#c4b5fd;">WEBSITE CONFIGS (AUTO-FORMAT DOMAIN + MULTI-SELECT)</div>
+            <h2 style="margin:2px 0 0;font-size:16px;" data-en="Add Website Config" data-bn="ওয়েবসাইট কনফিগ যোগ করুন">ওয়েবসাইট কনফিগ যোগ করুন</h2>
         </div>
 
-        <div style="display:grid;gap:10px;margin-bottom:16px;">
+        <div style="display:grid;gap:11px;margin-bottom:16px;">
             <div>
-                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">ওয়েবসাইটের নাম *</label>
-                <input id="wcName" class="sharp-input" placeholder="যেমন: বাংলাদেশ একাডেমি" />
+                <label style="display:block;font-size:11.5px;color:#b4bac6;margin-bottom:4px;">Website Name / ওয়েবসাইটের নাম *</label>
+                <input id="wcName" class="sharp-input" placeholder="e.g. Academy Bangladesh" />
             </div>
             <div>
-                <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">ওয়েবসাইট URL *</label>
-                <input id="wcUrl" type="url" class="sharp-input" placeholder="https://www.academybangladesh.com/" />
+                <label style="display:block;font-size:11.5px;color:#b4bac6;margin-bottom:4px;">Domain / Website URL (Auto-formats to https://) *</label>
+                <input id="wcUrl" type="text" class="sharp-input" placeholder="academybangladesh.com" />
+            </div>
+            <div>
+                <label style="display:block;font-size:11.5px;color:#b4bac6;margin-bottom:4px;">Multiple Niches / একাধিক Niche (Dropdown + Add Custom)</label>
+                <div id="wcNicheWrap"></div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <div>
-                    <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">মূল Niche</label>
-                    <input id="wcNiche" class="sharp-input" placeholder="যেমন: শিক্ষা / ফাইন আর্টস" />
-                </div>
-                <div>
-                    <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">টার্গেট দেশ (একাধিক)</label>
+                    <label style="display:block;font-size:11.5px;color:#b4bac6;margin-bottom:4px;">Target Countries (Multi)</label>
                     <div id="wcCountryWrap"></div>
                 </div>
+                <div>
+                    <label style="display:block;font-size:11.5px;color:#b4bac6;margin-bottom:4px;">Target Languages (Multi)</label>
+                    <div id="wcLangWrap"></div>
+                </div>
             </div>
-            <button id="addWebsiteBtn" class="sharp-btn sharp-btn-primary">+ ওয়েবসাইট সেভ করুন</button>
-            <div id="wcMsg" style="font-size:12px;color:#aaa;"></div>
+            <button id="addWebsiteBtn" class="sharp-btn sharp-btn-primary">
+                <i data-lucide="plus" class="lucide"></i>
+                <span data-en="Save Website Config" data-bn="ওয়েবসাইট কনফিগ সেভ করুন">ওয়েবসাইট কনফিগ সেভ করুন</span>
+            </button>
+            <div id="wcMsg" style="font-size:12px;color:#b4bac6;"></div>
         </div>
 
-        <div style="border-top:1px solid #2b2b2b;padding-top:14px;">
-            <div style="font-size:11px;color:#888;margin-bottom:10px;">সেভ করা ওয়েবসাইট তালিকা</div>
+        <div style="border-top:1px solid #272b34;padding-top:14px;">
+            <div style="font-size:11.5px;color:#b4bac6;margin-bottom:10px;">Saved Websites / সেভ করা ওয়েবসাইট তালিকা</div>
             <div id="websitesList" style="display:grid;gap:8px;"></div>
         </div>
     </div>
 
-    <!-- ডান কলাম: ফুল ডাটাবেস ক্লিন (শুধু বর্তমান ইউজারের ডেটা) -->
-    <div class="sketch-box" style="padding:18px;border-color:#ff4d4d;">
+    <!-- Danger Zone -->
+    <div class="sketch-box" style="padding:18px;border-color:#c92a2a;">
         <div style="border-bottom:1px solid #442222;padding-bottom:10px;margin-bottom:14px;">
-            <div style="font-size:11px;color:#ff5555;">DANGER ZONE // USER VAULT WIPE</div>
-            <h2 style="margin:2px 0 0;font-size:16px;color:#ff5555;">আপনার সম্পূর্ণ ডাটাবেস ক্লিন করুন</h2>
+            <div style="font-size:11px;color:#ffb3b8;">DANGER ZONE // USER VAULT WIPE</div>
+            <h2 style="margin:2px 0 0;font-size:16px;color:#ffb3b8;" data-en="Clean Your Database" data-bn="আপনার সম্পূর্ণ ডাটাবেস ক্লিন করুন">আপনার সম্পূর্ণ ডাটাবেস ক্লিন করুন</h2>
         </div>
 
-        <p style="font-size:12px;color:#ccc;line-height:1.6;margin-top:0;">
-            এই অ্যাকশনটি শুধুমাত্র <strong>আপনার অ্যাকাউন্টের (User ID)</strong> সব টপিক প্রজেক্ট ও ১০-ধাপের ডেটা স্থায়ীভাবে মুছে ফেলবে। অন্য কোনো ইউজারের ডেটা এতে প্রভাবিত হবে না।
+        <p style="font-size:12.5px;color:#cbd5e1;line-height:1.6;margin-top:0;">
+            This permanently deletes all projects and keywords under your User ID. Other users are unaffected.
         </p>
 
-        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#ddd;margin-bottom:14px;cursor:pointer;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#e5e7eb;margin-bottom:14px;cursor:pointer;">
             <input id="cleanWebsitesChk" type="checkbox" />
-            <span>সেভ করা ওয়েবসাইট কনফিগগুলোও মুছে ফেলুন</span>
+            <span data-en="Also delete saved website configs" data-bn="সেভ করা ওয়েবসাইট কনফিগগুলোও মুছে ফেলুন">সেভ করা ওয়েবসাইট কনফিগগুলোও মুছে ফেলুন</span>
         </label>
 
         <div style="margin-bottom:12px;">
-            <label style="display:block;font-size:11px;color:#ff8888;margin-bottom:5px;">নিশ্চিত করতে নিচের বক্সে <strong>CLEAN</strong> লিখুন:</label>
-            <input id="cleanConfirmInput" class="sharp-input" placeholder="CLEAN লিখুন" />
+            <label style="display:block;font-size:11.5px;color:#ffb3b8;margin-bottom:5px;">Type <strong>CLEAN</strong> to confirm:</label>
+            <input id="cleanConfirmInput" class="sharp-input" placeholder="CLEAN" />
         </div>
 
-        <button id="cleanDbBtn" class="sharp-btn" style="width:100%;border-color:#ff4d4d;color:#ff5555;">
-            🗑 সম্পূর্ণ ডাটাবেস ক্লিন করুন
+        <button id="cleanDbBtn" class="sharp-btn sharp-btn-danger" style="width:100%;">
+            <i data-lucide="trash-2" class="lucide"></i>
+            <span data-en="Clean Full Database" data-bn="সম্পূর্ণ ডাটাবেস ক্লিন করুন">সম্পূর্ণ ডাটাবেস ক্লিন করুন</span>
         </button>
-        <div id="cleanDbMsg" style="font-size:12px;margin-top:10px;color:#aaa;"></div>
+        <div id="cleanDbMsg" style="font-size:12px;margin-top:10px;color:#b4bac6;"></div>
     </div>
 </div>
 {% endblock %}
@@ -116,130 +128,29 @@
 {% block scripts %}
 <script type="module">
     import { requireAdminSession, apiFetch } from "/static/js/auth.js";
+    import { COUNTRIES, NICHES, LANGUAGES, createCustomDropdown, attachDomainAutoFormat, formatDomainUrl } from "/static/js/ui_dropdown.js?v=1";
 
-    
+    const wcUrlEl = document.getElementById("wcUrl");
+    attachDomainAutoFormat(wcUrlEl);
 
-    /* --- COUNTRIES MULTI-SELECT --- */
-    const COUNTRIES = [
-        { code: "BD", name: "Bangladesh" }, { code: "US", name: "United States" },
-        { code: "GB", name: "United Kingdom" }, { code: "FR", name: "France" },
-        { code: "IT", name: "Italy" }, { code: "CA", name: "Canada" },
-        { code: "AU", name: "Australia" }, { code: "DE", name: "Germany" },
-        { code: "IN", name: "India" }, { code: "ES", name: "Spain" },
-        { code: "NL", name: "Netherlands" }, { code: "SE", name: "Sweden" },
-        { code: "CH", name: "Switzerland" }, { code: "JP", name: "Japan" },
-        { code: "KR", name: "South Korea" }, { code: "SG", name: "Singapore" },
-        { code: "AE", name: "United Arab Emirates" }, { code: "SA", name: "Saudi Arabia" },
-        { code: "MY", name: "Malaysia" }, { code: "PK", name: "Pakistan" },
-        { code: "ID", name: "Indonesia" }, { code: "PH", name: "Philippines" },
-        { code: "BR", name: "Brazil" }, { code: "MX", name: "Mexico" },
-        { code: "GLOBAL", name: "Global / Worldwide" },
-    ];
+    const wcNicheDd = createCustomDropdown({ options: NICHES, multi: true, allowCustom: true, inputId: "wcNiche", placeholder: "Select or add multiple niches..." });
+    document.getElementById("wcNicheWrap").appendChild(wcNicheDd);
 
-    function mountSettingsCountryDropdown() {
-        const host = document.getElementById("wcCountryWrap");
-        const wrap = document.createElement("div");
-        wrap.className = "custom-dd";
-        const selected = new Set();
+    const wcCountryDd = createCustomDropdown({ options: COUNTRIES, multi: true, inputId: "wcCountry", placeholder: "Select 1 or more countries..." });
+    document.getElementById("wcCountryWrap").appendChild(wcCountryDd);
 
-        const hidden = document.createElement("input");
-        hidden.type = "hidden";
-        hidden.id = "wcCountry";
-        wrap.appendChild(hidden);
+    const wcLangDd = createCustomDropdown({ options: LANGUAGES, multi: true, inputId: "wcLang", placeholder: "Select 1 or more languages..." });
+    document.getElementById("wcLangWrap").appendChild(wcLangDd);
 
-        const trigger = document.createElement("button");
-        trigger.type = "button";
-        trigger.className = "custom-dd-trigger";
-        const labelSpan = document.createElement("span");
-        labelSpan.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
-        const arrow = document.createElement("span");
-        arrow.className = "custom-dd-arrow";
-        arrow.textContent = "▼";
-        trigger.appendChild(labelSpan);
-        trigger.appendChild(arrow);
-        wrap.appendChild(trigger);
-
-        const menu = document.createElement("div");
-        menu.className = "custom-dd-menu";
-        const sw = document.createElement("div");
-        sw.className = "custom-dd-search-wrap";
-        const searchInput = document.createElement("input");
-        searchInput.type = "text";
-        searchInput.className = "custom-dd-search";
-        searchInput.placeholder = "দেশ খুঁজুন...";
-        searchInput.onclick = (e) => e.stopPropagation();
-        sw.appendChild(searchInput);
-        menu.appendChild(sw);
-
-        const listBox = document.createElement("div");
-        menu.appendChild(listBox);
-
-        function sync() {
-            const arr = Array.from(selected);
-            hidden.value = arr.join(", ");
-            if (arr.length) {
-                labelSpan.className = "";
-                labelSpan.textContent = arr.join(", ");
-            } else {
-                labelSpan.className = "dd-placeholder";
-                labelSpan.textContent = "— ১ বা একাধিক দেশ —";
-            }
-        }
-
-        function render(q = "") {
-            listBox.innerHTML = "";
-            const term = q.trim().toLowerCase();
-            const items = term ? COUNTRIES.filter((c) => c.name.toLowerCase().includes(term) || c.code.toLowerCase().includes(term)) : COUNTRIES;
-            items.forEach((c) => {
-                const isSel = selected.has(c.name);
-                const el = document.createElement("div");
-                el.className = `custom-dd-item multi-item ${isSel ? "selected" : ""}`;
-                el.innerHTML = `<span class="multi-check-box">${isSel ? "✓" : ""}</span><span>${c.name} (${c.code})</span>`;
-                el.onclick = (e) => {
-                    e.stopPropagation();
-                    if (selected.has(c.name)) selected.delete(c.name);
-                    else selected.add(c.name);
-                    sync();
-                    render(searchInput.value);
-                };
-                listBox.appendChild(el);
-            });
-        }
-
-        sync();
-        render();
-        searchInput.addEventListener("input", () => render(searchInput.value));
-        wrap.appendChild(menu);
-
-        trigger.onclick = (e) => {
-            e.stopPropagation();
-            wrap.classList.toggle("open");
-            if (wrap.classList.contains("open")) {
-                searchInput.value = "";
-                render();
-                setTimeout(() => searchInput.focus(), 20);
-            }
-        };
-        document.addEventListener("click", (e) => {
-            if (!e.target.closest(".custom-dd")) wrap.classList.remove("open");
-        });
-
-        host.innerHTML = "";
-        host.appendChild(wrap);
-        return () => { selected.clear(); sync(); render(); };
-    }
-
-    const resetSettingsCountry = mountSettingsCountryDropdown();
-
-    /* --- MULTI-SELECT PROJECTS DELETE --- */
     const selectedProjectIds = new Set();
     let allProjectsCache = [];
 
     function syncBulkDeleteBtn() {
         const btn = document.getElementById("bulkDeleteProjectsBtn");
+        const txt = document.getElementById("bulkDelText");
         const selectAll = document.getElementById("selectAllProjectsChk");
         btn.disabled = selectedProjectIds.size === 0;
-        btn.textContent = `🗑 নির্বাচিত ডিলিট করুন (${selectedProjectIds.size})`;
+        txt.textContent = `Delete Selected (${selectedProjectIds.size})`;
         selectAll.checked = allProjectsCache.length > 0 && selectedProjectIds.size === allProjectsCache.length;
     }
 
@@ -248,23 +159,22 @@
         selectedProjectIds.clear();
         const host = document.getElementById("projectsBulkList");
         if (!allProjectsCache.length) {
-            host.innerHTML = `<div style="font-size:12px;color:#666;border:1px dashed #333;padding:12px;">আপনার অ্যাকাউন্টে কোনো প্রজেক্ট নেই।</div>`;
+            host.innerHTML = `<div style="font-size:12px;color:#9ca3af;border:1px dashed #4b5262;padding:12px;">No projects found in your account.</div>`;
             syncBulkDeleteBtn();
             return;
         }
         host.innerHTML = "";
         allProjectsCache.forEach((p) => {
             const row = document.createElement("label");
-            row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #2b2b2b;padding:10px 12px;background:#050505;cursor:pointer;";
+            row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #272b34;padding:10px 12px;background:#101217;cursor:pointer;";
             row.innerHTML = `
                 <div style="display:flex;align-items:center;gap:10px;min-width:0;">
                     <input type="checkbox" class="proj-del-chk" data-pid="${p.id}" />
                     <div style="min-width:0;">
                         <div style="font-weight:700;font-size:13px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.title}</div>
-                        <div style="font-size:11px;color:#888;">${p.id} | ${p.website_name || "—"} | Niche: ${p.main_niche || "—"}</div>
+                        <div style="font-size:11px;color:#b4bac6;">${p.id}</div>
                     </div>
                 </div>
-                <span style="border:1px solid #333;padding:3px 8px;font-size:11px;flex-shrink:0;">${p.total_score || 0}/100</span>
             `;
             const chk = row.querySelector(".proj-del-chk");
             chk.onchange = () => {
@@ -289,31 +199,15 @@
 
     document.getElementById("bulkDeleteProjectsBtn").onclick = async () => {
         const ids = Array.from(selectedProjectIds);
-        if (!ids.length) return;
-        if (!confirm(`নির্বাচিত ${ids.length}টি প্রজেক্ট স্থায়ীভাবে ডিলিট করতে চান?`)) return;
-
-        const btn = document.getElementById("bulkDeleteProjectsBtn");
-        const msg = document.getElementById("bulkDeleteMsg");
-        btn.disabled = true;
-        btn.textContent = "ডিলিট হচ্ছে...";
-
-        try {
-            const res = await apiFetch("/api/settings/projects/bulk-delete", {
-                method: "POST",
-                body: JSON.stringify({ project_ids: ids }),
-            });
-            if (res.ok) {
-                const out = await res.json();
-                msg.style.color = "#ffffff";
-                msg.textContent = `✓ ${out.deleted_count}টি প্রজেক্ট সফলভাবে ডিলিট করা হয়েছে।`;
-                await loadAll();
-            } else {
-                const err = await res.json();
-                msg.style.color = "#ff5555";
-                msg.textContent = err.detail || "ডিলিট ব্যর্থ হয়েছে।";
-            }
-        } finally {
-            syncBulkDeleteBtn();
+        if (!ids.length || !confirm(`Delete ${ids.length} selected project(s)?`)) return;
+        const res = await apiFetch("/api/settings/projects/bulk-delete", {
+            method: "POST",
+            body: JSON.stringify({ project_ids: ids }),
+        });
+        if (res.ok) {
+            const out = await res.json();
+            document.getElementById("bulkDeleteMsg").textContent = `Deleted ${out.deleted_count} project(s).`;
+            await loadAll();
         }
     };
 
@@ -337,52 +231,57 @@
         const listEl = document.getElementById("websitesList");
         const items = wb.websites || [];
         if (!items.length) {
-            listEl.innerHTML = `<div style="font-size:12px;color:#666;border:1px dashed #333;padding:12px;">এখনো কোনো ওয়েবসাইট কনফিগ সেভ করা হয়নি।</div>`;
+            listEl.innerHTML = `<div style="font-size:12px;color:#9ca3af;border:1px dashed #4b5262;padding:12px;">No website configs saved yet.</div>`;
             return;
         }
         listEl.innerHTML = "";
         items.forEach((w) => {
             const row = document.createElement("div");
-            row.style.cssText = "border:1px solid #2b2b2b;padding:10px 12px;background:#050505;display:flex;justify-content:space-between;align-items:center;gap:10px;";
+            row.style.cssText = "border:1px solid #272b34;padding:10px 12px;background:#101217;display:flex;justify-content:space-between;align-items:center;gap:10px;";
             row.innerHTML = `
                 <div style="min-width:0;">
                     <div style="font-weight:700;font-size:13px;color:#fff;">${w.website_name}</div>
-                    <div style="font-size:11px;color:#888;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${w.website_url}</div>
-                    <div style="font-size:11px;color:#aaa;margin-top:2px;">Niche: ${w.main_niche || "—"} | দেশ: ${w.target_country || "—"}</div>
+                    <div style="font-size:11px;color:#c4b5fd;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${w.website_url}</div>
+                    <div style="font-size:11px;color:#b4bac6;margin-top:2px;">Niche: ${w.main_niche || "—"} | Country: ${w.target_country || "—"} | Lang: ${w.target_language || "—"}</div>
                 </div>
-                <button class="sharp-btn del-web-btn" style="padding:5px 10px;font-size:11px;border-color:#ff4d4d;color:#ff5555;">মুছুন</button>
+                <button class="sharp-btn sharp-btn-danger del-web-btn" style="padding:5px 9px;font-size:11px;"><i data-lucide="trash-2" class="lucide"></i></button>
             `;
             row.querySelector(".del-web-btn").onclick = async () => {
-                if (!confirm(`"${w.website_name}" ওয়েবসাইট কনফিগটি মুছে ফেলবেন?`)) return;
+                if (!confirm(`Delete "${w.website_name}"?`)) return;
                 await apiFetch(`/api/settings/websites/${w.id}`, { method: "DELETE" });
                 await loadAll();
             };
             listEl.appendChild(row);
         });
+        if (window.refreshIcons) window.refreshIcons();
     }
 
     document.getElementById("addWebsiteBtn").onclick = async () => {
         const msg = document.getElementById("wcMsg");
         const website_name = document.getElementById("wcName").value.trim();
-        const website_url = document.getElementById("wcUrl").value.trim();
+        const website_url = formatDomainUrl(wcUrlEl.value);
+        wcUrlEl.value = website_url;
         const main_niche = document.getElementById("wcNiche").value.trim();
         const target_country = document.getElementById("wcCountry").value.trim();
+        const target_language = document.getElementById("wcLang").value.trim();
+
         if (!website_name || !website_url) {
-            msg.style.color = "#ff5555";
-            msg.textContent = "ওয়েবসাইটের নাম ও URL পূরণ করুন।";
+            msg.style.color = "#ffb3b8";
+            msg.textContent = "Website name and domain are required.";
             return;
         }
         const res = await apiFetch("/api/settings/websites", {
             method: "POST",
-            body: JSON.stringify({ website_name, website_url, main_niche, target_country }),
+            body: JSON.stringify({ website_name, website_url, main_niche, target_country, target_language }),
         });
         if (res.ok) {
             document.getElementById("wcName").value = "";
-            document.getElementById("wcUrl").value = "";
-            document.getElementById("wcNiche").value = "";
-            resetSettingsCountry();
+            wcUrlEl.value = "";
+            wcNicheDd.reset();
+            wcCountryDd.reset();
+            wcLangDd.reset();
             msg.style.color = "#ffffff";
-            msg.textContent = "✓ ওয়েবসাইট কনফিগ সেভ হয়েছে!";
+            msg.textContent = "Website config saved successfully.";
             await loadAll();
         }
     };
@@ -391,42 +290,25 @@
         const confirmVal = document.getElementById("cleanConfirmInput").value.trim();
         const msg = document.getElementById("cleanDbMsg");
         if (confirmVal.toUpperCase() !== "CLEAN") {
-            msg.style.color = "#ff5555";
-            msg.textContent = "ডাটাবেস ক্লিন করতে বক্সে সঠিকভাবে CLEAN লিখুন।";
+            msg.style.color = "#ffb3b8";
+            msg.textContent = "Type CLEAN to confirm.";
             return;
         }
-        if (!confirm("আপনি কি নিশ্চিত যে আপনার অ্যাকাউন্টের পুরো ডাটাবেস মুছে ফেলতে চান?")) return;
-
-        const include_websites = document.getElementById("cleanWebsitesChk").checked;
-        const btn = document.getElementById("cleanDbBtn");
-        btn.disabled = true;
-        btn.textContent = "ডাটাবেস ক্লিন হচ্ছে...";
-
-        try {
-            const res = await apiFetch("/api/settings/clean-database", {
-                method: "POST",
-                body: JSON.stringify({ confirm: confirmVal, include_websites }),
-            });
-            if (res.ok) {
-                document.getElementById("cleanConfirmInput").value = "";
-                msg.style.color = "#ffffff";
-                msg.textContent = "✓ আপনার ডাটাবেস সফলভাবে ক্লিন করা হয়েছে।";
-                await loadAll();
-            } else {
-                const err = await res.json();
-                msg.style.color = "#ff5555";
-                msg.textContent = err.detail || "ডাটাবেস ক্লিন ব্যর্থ হয়েছে।";
-            }
-        } finally {
-            btn.disabled = false;
-            btn.textContent = "🗑 সম্পূর্ণ ডাটাবেস ক্লিন করুন";
+        if (!confirm("Permanently wipe your database?")) return;
+        const res = await apiFetch("/api/settings/clean-database", {
+            method: "POST",
+            body: JSON.stringify({ confirm: confirmVal, include_websites: document.getElementById("cleanWebsitesChk").checked }),
+        });
+        if (res.ok) {
+            document.getElementById("cleanConfirmInput").value = "";
+            msg.style.color = "#ffffff";
+            msg.textContent = "Database cleaned successfully.";
+            await loadAll();
         }
     };
 
     await requireAdminSession();
     await loadAll();
+    if (window.refreshIcons) window.refreshIcons();
 </script>
 {% endblock %}
-
-
-

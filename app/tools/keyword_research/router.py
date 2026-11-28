@@ -29,6 +29,7 @@ class ProjectCreate(BaseModel):
     website_url: str = ""
     main_niche: str = ""
     target_country: str = ""
+    target_language: str = ""
 
 class NicheFormSave(BaseModel):
     niche_form: Dict[str, Any]
@@ -183,7 +184,7 @@ async def create_kw_project(payload: ProjectCreate, user: dict = Depends(verify_
         "parent_topic": payload.title.strip(),
         "target_country": payload.target_country.strip(),
         "target_region": "",
-        "target_language": "Bengali",
+        "target_language": payload.target_language.strip() or "Bengali",
         "secondary_language": "English",
         "target_audience": "",
         "audience_location": payload.target_country.strip(),
@@ -614,3 +615,4 @@ async def live_serp_search(payload: LiveSerpPayload, _: dict = Depends(verify_us
 
     paa = [p.get("question", "") for p in data.get("related_questions", []) if p.get("question")]
     return {"results": results, "paa": paa}
+

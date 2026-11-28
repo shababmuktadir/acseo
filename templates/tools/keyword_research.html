@@ -8,135 +8,145 @@
         <h1 style="margin:2px 0 0;font-size:19px;color:#ffffff;" data-en="Keyword Research" data-bn="কিওয়ার্ড রিসার্চ (Keyword Research)">কিওয়ার্ড রিসার্চ (Keyword Research)</h1>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-        <a href="/tools/serp-search" class="sharp-btn" style="text-decoration:none;" data-en="🔍 SerpApi & Google Search" data-bn="🔍 SerpApi ও গুগল সার্চ">🔍 SerpApi ও গুগল সার্চ</a>
-        <select id="krProjectSelect" class="sharp-input" style="width:230px;"></select>
-        <button id="krNewProjectBtn" class="sharp-btn sharp-btn-primary" data-en="+ New Project" data-bn="+ নতুন প্রজেক্ট">+ নতুন প্রজেক্ট</button>
-        <button id="krDeleteProjectBtn" class="sharp-btn sharp-btn-danger" data-en="🗑 Delete" data-bn="🗑 ডিলিট">🗑 ডিলিট</button>
+        <a href="/tools/serp-search" class="sharp-btn">
+            <i data-lucide="search" class="lucide"></i>
+            <span data-en="SerpApi & Google Search" data-bn="SerpApi ও গুগল সার্চ">SerpApi ও গুগল সার্চ</span>
+        </a>
+        <div id="krProjectSelectWrap" style="width:230px;"></div>
+        <button id="krNewProjectBtn" class="sharp-btn sharp-btn-primary">
+            <i data-lucide="plus" class="lucide"></i>
+            <span data-en="New Project" data-bn="নতুন প্রজেক্ট">নতুন প্রজেক্ট</span>
+        </button>
+        <button id="krDeleteProjectBtn" class="sharp-btn sharp-btn-danger">
+            <i data-lucide="trash-2" class="lucide"></i>
+            <span data-en="Delete" data-bn="ডিলিট">ডিলিট</span>
+        </button>
     </div>
 </div>
 
 <!-- ট্যাব নেভিগেশন -->
 <div class="mode-tabs" style="margin-bottom:14px;">
-    <button class="mode-tab active" data-tab="upload" data-en="01 // 4-Segment Upload & Discovery" data-bn="০১ // ৪-সেগমেন্ট আপলোড ও ডিসকভারি">০১ // ৪-সেগমেন্ট আপলোড ও ডিসকভারি</button>
-    <button class="mode-tab" data-tab="niche" data-en="02 // Niche & Targeting Form" data-bn="০২ // Niche ও Targeting ফর্ম">০২ // Niche ও Targeting ফর্ম</button>
-    <button class="mode-tab" data-tab="dashboard" data-en="03 // Dashboard & Charts" data-bn="০৩ // ড্যাশবোর্ড ও চার্ট">০৩ // ড্যাশবোর্ড ও চার্ট</button>
-    <button class="mode-tab" data-tab="master"><span data-en="04 // Final Editable Table" data-bn="০৪ // ফাইনাল এডিটেবল টেবিল">০৪ // ফাইনাল এডিটেবল টেবিল</span> [<span id="kwTotalBadge">0</span>]</button>
+    <button class="mode-tab active" data-tab="upload">
+        <i data-lucide="upload-cloud" class="lucide"></i>
+        <span data-en="01 // 4-Segment Upload & Discovery" data-bn="০১ // ৪-সেগমেন্ট আপলোড ও ডিসকভারি">০১ // ৪-সেগমেন্ট আপলোড ও ডিসকভারি</span>
+    </button>
+    <button class="mode-tab" data-tab="niche">
+        <i data-lucide="sliders-horizontal" class="lucide"></i>
+        <span data-en="02 // Niche & Targeting Form" data-bn="০২ // Niche ও Targeting ফর্ম">০২ // Niche ও Targeting ফর্ম</span>
+    </button>
+    <button class="mode-tab" data-tab="dashboard">
+        <i data-lucide="pie-chart" class="lucide"></i>
+        <span data-en="03 // Dashboard & Charts" data-bn="০৩ // ড্যাশবোর্ড ও চার্ট">০৩ // ড্যাশবোর্ড ও চার্ট</span>
+    </button>
+    <button class="mode-tab" data-tab="master">
+        <i data-lucide="table-2" class="lucide"></i>
+        <span data-en="04 // Final Editable Table" data-bn="০৪ // ফাইনাল এডিটেবল টেবিল">০৪ // ফাইনাল এডিটেবল টেবিল</span>
+        [<span id="kwTotalBadge">0</span>]
+    </button>
 </div>
 
-<!-- ট্যাব ১: আইকনসহ Drag & Drop ৪-সেগমেন্ট ফাইল আপলোড -->
+<!-- ট্যাব ১: ৪-সেগমেন্ট Drag & Drop ফাইল আপলোড -->
 <div id="tab-upload">
     <div class="sketch-box" style="padding:18px;margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
             <div>
                 <div style="font-size:11.5px;color:#c4b5fd;font-weight:700;">DRAG & DROP OR CLICK TO CHOOSE FILES (.CSV / .XLSX / .XLS / .TXT)</div>
-                <h2 style="margin:2px 0 0;font-size:16px;color:#ffffff;" data-en="Upload 4 Google Trends Segments (Clear EN + BN Guide)" data-bn="Google Trends-এর ৪টি সেগমেন্ট ফাইল আলাদা বক্সে ড্র্যাগ-অ্যান্ড-ড্রপ বা সিলেক্ট করুন">Google Trends-এর ৪টি সেগমেন্ট ফাইল আলাদা বক্সে ড্র্যাগ-অ্যান্ড-ড্রপ বা সিলেক্ট করুন</h2>
+                <h2 style="margin:2px 0 0;font-size:16px;color:#ffffff;" data-en="Upload 4 Google Trends Segments (EN + BN Guide)" data-bn="Google Trends-এর ৪টি সেগমেন্ট ফাইল আলাদা বক্সে ড্র্যাগ-অ্যান্ড-ড্রপ বা সিলেক্ট করুন">Google Trends-এর ৪টি সেগমেন্ট ফাইল আলাদা বক্সে ড্র্যাগ-অ্যান্ড-ড্রপ বা সিলেক্ট করুন</h2>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
                 <label style="font-size:12px;color:#b4bac6;" data-en="Trend Period:" data-bn="ট্রেন্ড সময়কাল:">ট্রেন্ড সময়কাল:</label>
-                <select id="uploadTrendPeriod" class="sharp-input" style="width:185px;">
-                    <option value="Past 24 Hours">Past 24 Hours (২৪ ঘণ্টা)</option>
-                    <option value="Past 7 Days">Past 7 Days (১ সপ্তাহ)</option>
-                    <option value="Past 6 Months">Past 6 Months (৬ মাস)</option>
-                    <option value="Past 12 Months" selected>Past 12 Months (গত ১ বছর)</option>
-                    <option value="Custom Date Range">Custom Date Range</option>
-                </select>
+                <div id="uploadTrendPeriodWrap" style="width:195px;"></div>
             </div>
         </div>
 
         <div class="segment-upload-grid">
-            <!-- Segment 1: Interest Over Time -->
             <div class="dropzone-card" data-input="segTimelineInput">
                 <input id="segTimelineInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
                 <div style="display:flex;gap:12px;align-items:flex-start;">
-                    <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/><path d="M3 21h18"/>
-                    </svg>
+                    <i data-lucide="trending-up" class="lucide" style="width:28px;height:28px;color:#8b5cf6;"></i>
                     <div>
                         <div style="font-size:12.5px;font-weight:700;color:#ffffff;">01. Interest Over Time (সময়ের সাথে আগ্রহ)</div>
                         <div style="font-size:11.5px;color:#c4b5fd;margin-top:2px;">File: <code>multiTimeline.csv</code></div>
                         <div style="font-size:11.5px;color:#b4bac6;margin-top:5px;">
-                            <strong>EN:</strong> Upload Google Trends "Interest over time" line-graph CSV.<br/>
-                            <strong>বাংলা:</strong> Google Trends-এর তারিখ অনুযায়ী গ্রাফের CSV ফাইল এখানে দিন (গ্রোথ ও ফোরকাস্ট বের হবে)।
+                            <strong>EN:</strong> Upload Google Trends "Interest over time" CSV.<br/>
+                            <strong>বাংলা:</strong> তারিখ অনুযায়ী ট্রেন্ড গ্রাফের CSV ফাইল এখানে দিন (গ্রোথ ও ফোরকাস্ট বের হবে)।
                         </div>
                     </div>
                 </div>
                 <div class="dropzone-file-pill" id="pill-segTimelineInput">
-                    <span>📁 Drag & drop or click to browse / ফাইল সিলেক্ট করুন</span>
+                    <i data-lucide="file-up" class="lucide"></i>
+                    <span>Drag & drop or click to browse / ফাইল সিলেক্ট করুন</span>
                 </div>
             </div>
 
-            <!-- Segment 2: Interest by Region -->
             <div class="dropzone-card" data-input="segRegionInput">
                 <input id="segRegionInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
                 <div style="display:flex;gap:12px;align-items:flex-start;">
-                    <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
-                    </svg>
+                    <i data-lucide="globe-2" class="lucide" style="width:28px;height:28px;color:#8b5cf6;"></i>
                     <div>
                         <div style="font-size:12.5px;font-weight:700;color:#ffffff;">02. Interest by Region (দেশ ও অঞ্চল অনুযায়ী)</div>
                         <div style="font-size:11.5px;color:#c4b5fd;margin-top:2px;">File: <code>geoMap.csv</code></div>
                         <div style="font-size:11.5px;color:#b4bac6;margin-top:5px;">
-                            <strong>EN:</strong> Upload Google Trends "Interest by region / subregion" map CSV.<br/>
-                            <strong>বাংলা:</strong> কোন দেশ বা বিভাগে সার্চ বেশি তার ম্যাপ CSV ফাইল এখানে দিন (Country/Region অটো-ফিল হবে)।
+                            <strong>EN:</strong> Upload Google Trends "Interest by region" CSV.<br/>
+                            <strong>বাংলা:</strong> কোন দেশ বা বিভাগে সার্চ বেশি তার ম্যাপ CSV ফাইল দিন (Country/Region অটো-ফিল হবে)।
                         </div>
                     </div>
                 </div>
                 <div class="dropzone-file-pill" id="pill-segRegionInput">
-                    <span>📁 Drag & drop or click to browse / ফাইল সিলেক্ট করুন</span>
+                    <i data-lucide="file-up" class="lucide"></i>
+                    <span>Drag & drop or click to browse / ফাইল সিলেক্ট করুন</span>
                 </div>
             </div>
 
-            <!-- Segment 3: Related Topics -->
             <div class="dropzone-card" data-input="segTopicsInput">
                 <input id="segTopicsInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
                 <div style="display:flex;gap:12px;align-items:flex-start;">
-                    <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path d="M4 6h16M4 12h10M4 18h14"/><circle cx="19" cy="12" r="2"/>
-                    </svg>
+                    <i data-lucide="layers" class="lucide" style="width:28px;height:28px;color:#8b5cf6;"></i>
                     <div>
                         <div style="font-size:12.5px;font-weight:700;color:#ffffff;">03. Related Topics (সম্পর্কিত টপিক)</div>
                         <div style="font-size:11.5px;color:#c4b5fd;margin-top:2px;">File: <code>relatedEntities.csv</code></div>
                         <div style="font-size:11.5px;color:#b4bac6;margin-top:5px;">
-                            <strong>EN:</strong> Upload Google Trends "Related topics" (Top & Rising) CSV.<br/>
-                            <strong>বাংলা:</strong> 'সম্পর্কিত টপিক' বক্সের CSV ফাইল এখানে দিন (Sub-Niche ও Parent Topic অটো-ফিল হবে)।
+                            <strong>EN:</strong> Upload Google Trends "Related topics" CSV.<br/>
+                            <strong>বাংলা:</strong> সম্পর্কিত টপিক বক্সের CSV ফাইল দিন (Sub-Niche ও Parent Topic অটো-ফিল হবে)।
                         </div>
                     </div>
                 </div>
                 <div class="dropzone-file-pill" id="pill-segTopicsInput">
-                    <span>📁 Drag & drop or click to browse / ফাইল সিলেক্ট করুন</span>
+                    <i data-lucide="file-up" class="lucide"></i>
+                    <span>Drag & drop or click to browse / ফাইল সিলেক্ট করুন</span>
                 </div>
             </div>
 
-            <!-- Segment 4: Related Queries / SEO Sheet -->
             <div class="dropzone-card" data-input="segQueriesInput">
                 <input id="segQueriesInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
                 <div style="display:flex;gap:12px;align-items:flex-start;">
-                    <svg class="dropzone-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>
-                    </svg>
+                    <i data-lucide="file-spreadsheet" class="lucide" style="width:28px;height:28px;color:#8b5cf6;"></i>
                     <div>
                         <div style="font-size:12.5px;font-weight:700;color:#ffffff;">04. Related Queries / Keyword Sheet (কিওয়ার্ড লিস্ট)</div>
-                        <div style="font-size:11.5px;color:#c4b5fd;margin-top:2px;">File: <code>relatedQueries.csv</code> / Ahrefs / Semrush / XLSX</div>
+                        <div style="font-size:11.5px;color:#c4b5fd;margin-top:2px;">File: <code>relatedQueries.csv</code> / Ahrefs / XLSX</div>
                         <div style="font-size:11.5px;color:#b4bac6;margin-top:5px;">
-                            <strong>EN:</strong> Upload Google Trends "Related queries" or any SEO CSV/XLSX/TXT.<br/>
-                            <strong>বাংলা:</strong> 'সম্পর্কিত সার্চ কুয়েরি' অথবা Volume/KD-সহ যেকোনো কিওয়ার্ড ফাইল এখানে দিন।
+                            <strong>EN:</strong> Upload "Related queries" or any SEO CSV/XLSX/TXT.<br/>
+                            <strong>বাংলা:</strong> সম্পর্কিত সার্চ কুয়েরি অথবা Volume/KD-সহ যেকোনো কিওয়ার্ড ফাইল এখানে দিন।
                         </div>
                     </div>
                 </div>
                 <div class="dropzone-file-pill" id="pill-segQueriesInput">
-                    <span>📁 Drag & drop or click to browse / ফাইল সিলেক্ট করুন</span>
+                    <i data-lucide="file-up" class="lucide"></i>
+                    <span>Drag & drop or click to browse / ফাইল সিলেক্ট করুন</span>
                 </div>
             </div>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
             <span id="krUploadStatus" style="font-size:12.5px;color:#ff8a5b;"></span>
-            <button id="krUploadBtn" class="sharp-btn sharp-btn-primary" data-en="⚡ Upload & Auto-Analyze All Segments" data-bn="⚡ সব সেগমেন্ট আপলোড ও অটো-অ্যানালাইসিস করুন">⚡ সব সেগমেন্ট আপলোড ও অটো-অ্যানালাইসিস করুন</button>
+            <button id="krUploadBtn" class="sharp-btn sharp-btn-primary">
+                <i data-lucide="sparkles" class="lucide"></i>
+                <span data-en="Upload & Auto-Analyze All Segments" data-bn="সব সেগমেন্ট আপলোড ও অটো-অ্যানালাইসিস করুন">সব সেগমেন্ট আপলোড ও অটো-অ্যানালাইসিস করুন</span>
+            </button>
         </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
-        <!-- Auto Discovery -->
         <div class="sketch-box" style="padding:16px;">
             <div style="font-size:11px;color:#b4bac6;">AUTO KEYWORD DISCOVERY (GOOGLE AUTOCOMPLETE)</div>
             <h2 style="margin:2px 0 10px;font-size:15px;color:#ffffff;" data-en="Auto-Generate from Seed Keyword" data-bn="সিড কিওয়ার্ড থেকে অটো-জেনারেট">সিড কিওয়ার্ড থেকে অটো-জেনারেট</h2>
@@ -145,39 +155,22 @@
                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
                     <input id="discCountry" class="sharp-input" value="BD" placeholder="Country (BD/US)" />
                     <input id="discLang" class="sharp-input" value="bn" placeholder="Lang (bn/en)" />
-                    <select id="discCategory" class="sharp-input">
-                        <option value="AUTO">Auto Category</option>
-                        <option value="PK">PK (Primary)</option>
-                        <option value="SPK">SPK (Secondary)</option>
-                        <option value="GUK">GUK (General)</option>
-                        <option value="WK">WK (WH Question)</option>
-                        <option value="Commercial">Commercial</option>
-                    </select>
+                    <div id="discCategoryWrap"></div>
                 </div>
-                <button id="krDiscoverBtn" class="sharp-btn sharp-btn-primary" data-en="🔍 Discover Keywords" data-bn="🔍 অটো কিওয়ার্ড সংগ্রহ করুন">🔍 অটো কিওয়ার্ড সংগ্রহ করুন</button>
+                <button id="krDiscoverBtn" class="sharp-btn sharp-btn-primary">
+                    <i data-lucide="radar" class="lucide"></i>
+                    <span data-en="Discover Keywords" data-bn="অটো কিওয়ার্ড সংগ্রহ করুন">অটো কিওয়ার্ড সংগ্রহ করুন</span>
+                </button>
                 <div id="krDiscoverStatus" style="font-size:12px;color:#ff8a5b;"></div>
             </div>
         </div>
 
-        <!-- Manual Paste -->
         <div class="sketch-box" style="padding:16px;">
             <div style="font-size:11px;color:#b4bac6;">MANUAL CATEGORY-WISE ENTRY (COMMA / TAB / SPACE)</div>
             <h2 style="margin:2px 0 10px;font-size:15px;color:#ffffff;" data-en="Paste Keywords by Category" data-bn="ক্যাটাগরি অনুযায়ী কিওয়ার্ড পেস্ট করুন">ক্যাটাগরি অনুযায়ী কিওয়ার্ড পেস্ট করুন</h2>
-            <div style="display:grid;grid-template-columns:1fr 1fr 80px;gap:8px;margin-bottom:8px;">
-                <select id="manCategory" class="sharp-input">
-                    <option value="PK">PK (Primary)</option>
-                    <option value="SPK">SPK (Secondary)</option>
-                    <option value="GUK" selected>GUK (General)</option>
-                    <option value="WK">WK (WH Question)</option>
-                    <option value="Commercial">Commercial</option>
-                    <option value="Golden Ratio">Golden Ratio (KGR)</option>
-                </select>
-                <select id="manSeparator" class="sharp-input">
-                    <option value="auto">Auto (Comma/Tab/Line)</option>
-                    <option value="comma">Comma Separated</option>
-                    <option value="tab">Tab Separated</option>
-                    <option value="space">Space Separated</option>
-                </select>
+            <div style="display:grid;grid-template-columns:1fr 1fr 76px;gap:8px;margin-bottom:8px;">
+                <div id="manCategoryWrap"></div>
+                <div id="manSeparatorWrap"></div>
                 <input id="manUsage" type="number" min="1" value="2" class="sharp-input" title="Usage Count" />
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
@@ -187,7 +180,10 @@
             <textarea id="manPasteArea" rows="3" class="sharp-textarea" placeholder="Paste comma, tab, space or newline separated keywords..."></textarea>
             <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
                 <span id="manPasteStatus" style="font-size:12px;color:#ff8a5b;"></span>
-                <button id="manPasteBtn" class="sharp-btn sharp-btn-primary" data-en="+ Add to Table" data-bn="+ টেবিলে যোগ করুন">+ টেবিলে যোগ করুন</button>
+                <button id="manPasteBtn" class="sharp-btn sharp-btn-primary">
+                    <i data-lucide="plus-circle" class="lucide"></i>
+                    <span data-en="Add to Table" data-bn="টেবিলে যোগ করুন">টেবিলে যোগ করুন</span>
+                </button>
             </div>
         </div>
     </div>
@@ -198,12 +194,15 @@
     <div class="sketch-box" style="padding:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #272b34;padding-bottom:12px;margin-bottom:14px;">
             <div>
-                <div style="font-size:11.5px;color:#b4bac6;">Missing file/config fields are <span class="manual-badge">Highlighted Grey</span> — fill manually / ফাইল থেকে না পাওয়া ঘরগুলো ম্যানুয়ালি দিন</div>
+                <div style="font-size:11.5px;color:#b4bac6;">Missing file/config fields are <span class="manual-badge">Highlighted Grey</span> — fill manually</div>
                 <h2 style="margin:4px 0 0;font-size:16px;color:#ffffff;" data-en="Niche & Targeting Form (Edit / Approve / Save)" data-bn="Niche ও Targeting ফর্ম (এডিট ও সেভ)">Niche ও Targeting ফর্ম</h2>
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
-                <select id="krWebsiteConfigPicker" class="sharp-input" style="width:230px;"></select>
-                <button id="saveNicheFormBtn" class="sharp-btn sharp-btn-primary" data-en="✓ Approve & Save" data-bn="✓ Approve ও সেভ করুন">✓ Approve ও সেভ করুন</button>
+                <div id="krWebsiteConfigPickerWrap" style="width:240px;"></div>
+                <button id="saveNicheFormBtn" class="sharp-btn sharp-btn-primary">
+                    <i data-lucide="check-circle-2" class="lucide"></i>
+                    <span data-en="Approve & Save" data-bn="Approve ও সেভ করুন">Approve ও সেভ করুন</span>
+                </button>
             </div>
         </div>
         <div id="nicheFormGrid" class="form-grid"></div>
@@ -231,22 +230,14 @@
     <div class="sketch-box" style="padding:14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <input id="masterSearchInput" class="sharp-input" style="width:200px;" placeholder="Search keyword / topic..." />
-            <select id="masterCatFilter" class="sharp-input" style="width:170px;">
-                <option value="ALL">All Categories / সব</option>
-                <option value="PK">PK (Primary)</option>
-                <option value="SPK">SPK (Secondary)</option>
-                <option value="GUK">GUK (General)</option>
-                <option value="WK">WK (WH Question)</option>
-                <option value="Commercial">Commercial</option>
-                <option value="Golden Ratio">Golden Ratio (KGR)</option>
-            </select>
+            <div id="masterCatFilterWrap" style="width:185px;"></div>
             <span style="font-size:11px;color:#b4bac6;">* Grey cells = Manual input needed</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button id="expCsvBtn" class="sharp-btn sharp-btn-primary">⬇ Export CSV</button>
-            <button id="expXlsxBtn" class="sharp-btn">⬇ Excel (.XLSX)</button>
-            <button id="expJsonBtn" class="sharp-btn">⬇ JSON</button>
-            <button id="expPdfBtn" class="sharp-btn">🖨 Print / PDF</button>
+            <button id="expCsvBtn" class="sharp-btn sharp-btn-primary"><i data-lucide="download" class="lucide"></i><span>CSV</span></button>
+            <button id="expXlsxBtn" class="sharp-btn"><i data-lucide="file-spreadsheet" class="lucide"></i><span>Excel</span></button>
+            <button id="expJsonBtn" class="sharp-btn"><i data-lucide="braces" class="lucide"></i><span>JSON</span></button>
+            <button id="expPdfBtn" class="sharp-btn"><i data-lucide="printer" class="lucide"></i><span>PDF</span></button>
         </div>
     </div>
 
@@ -275,21 +266,53 @@
     </div>
 </div>
 
-<!-- নতুন প্রজেক্ট মডাল -->
+<!-- First Project Config / New Project Modal -->
 <div id="krNewProjModal" class="modal-backdrop">
-    <div class="modal-box" style="max-width:460px;">
-        <h3 style="margin-top:0;border-bottom:1px solid #272b34;padding-bottom:10px;color:#ffffff;" data-en="New Keyword Research Project" data-bn="নতুন Keyword Research প্রজেক্ট">নতুন Keyword Research প্রজেক্ট</h3>
-        <div style="display:grid;gap:10px;margin-bottom:14px;">
-            <select id="krModalSitePicker" class="sharp-input"></select>
-            <input id="krNpTitle" class="sharp-input" placeholder="Project Title / প্রজেক্টের নাম *" />
-            <input id="krNpWebsite" class="sharp-input" placeholder="Website Name / ওয়েবসাইটের নাম" />
-            <input id="krNpUrl" class="sharp-input" placeholder="Website URL / ওয়েবসাইট URL" />
-            <input id="krNpNiche" class="sharp-input" placeholder="Main Niche / মূল Niche" />
-            <input id="krNpCountry" class="sharp-input" placeholder="Target Countries (comma separated)" />
+    <div class="modal-box">
+        <h3 style="margin-top:0;border-bottom:1px solid #272b34;padding-bottom:10px;color:#ffffff;display:flex;align-items:center;gap:8px;">
+            <i data-lucide="folder-plus" class="lucide"></i>
+            <span data-en="New Keyword Research Project Config" data-bn="নতুন Keyword Research প্রজেক্ট কনফিগ">নতুন Keyword Research প্রজেক্ট কনফিগ</span>
+        </h3>
+        <div style="display:grid;gap:11px;margin-bottom:16px;">
+            <div>
+                <label style="display:block;font-size:11px;color:#b4bac6;margin-bottom:4px;">Load from Saved Website Config (Optional)</label>
+                <div id="krModalSitePickerWrap"></div>
+            </div>
+            <div>
+                <label style="display:block;font-size:11px;color:#b4bac6;margin-bottom:4px;">Project Title / প্রজেক্টের নাম *</label>
+                <input id="krNpTitle" class="sharp-input" placeholder="e.g. Algebra SEO Cluster" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                    <label style="display:block;font-size:11px;color:#b4bac6;margin-bottom:4px;">Website Name</label>
+                    <input id="krNpWebsite" class="sharp-input" placeholder="Academy Bangladesh" />
+                </div>
+                <div>
+                    <label style="display:block;font-size:11px;color:#b4bac6;margin-bottom:4px;">Domain (Auto-formats to https://)</label>
+                    <input id="krNpUrl" class="sharp-input" placeholder="academybangladesh.com" />
+                </div>
+            </div>
+            <div>
+                <label style="display:block;font-size:11px;color:#b4bac6;margin-bottom:4px;">Multiple Niches (Dropdown + Add Custom)</label>
+                <div id="krNpNicheWrap"></div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                    <label style="display:block;font-size:11px;color:#b4bac6;margin-bottom:4px;">Target Countries (Multi)</label>
+                    <div id="krNpCountryWrap"></div>
+                </div>
+                <div>
+                    <label style="display:block;font-size:11px;color:#b4bac6;margin-bottom:4px;">Target Languages (Multi)</label>
+                    <div id="krNpLangWrap"></div>
+                </div>
+            </div>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
             <button id="krCancelProjBtn" class="sharp-btn" data-en="Cancel" data-bn="বাতিল">বাতিল</button>
-            <button id="krConfirmProjBtn" class="sharp-btn sharp-btn-primary" data-en="Create" data-bn="তৈরি করুন">তৈরি করুন</button>
+            <button id="krConfirmProjBtn" class="sharp-btn sharp-btn-primary">
+                <i data-lucide="check" class="lucide"></i>
+                <span data-en="Create Project" data-bn="তৈরি করুন">তৈরি করুন</span>
+            </button>
         </div>
     </div>
 </div>
@@ -297,5 +320,5 @@
 
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script type="module" src="/static/js/keyword_research.js?v=3"></script>
+<script type="module" src="/static/js/keyword_research.js?v=4"></script>
 {% endblock %}

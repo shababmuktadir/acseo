@@ -6,7 +6,8 @@
     <title>{% block title %}ABSEO Suite{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/css/brutal.css?v=7" />
+    <link rel="stylesheet" href="/static/css/brutal.css?v=8" />
+    <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
     <!-- Graph Increase Loader -->
@@ -29,48 +30,47 @@
     </div>
 
     <div class="app-shell">
-        <aside id="sidebar" class="sidebar" title="Hover or scroll to expand">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #272b34;gap:10px;">
-                <a href="/tools/keyword-research" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;min-width:0;">
-                    <img src="/static/logo-abseo.svg" alt="ABSEO" style="width:32px;height:40px;display:block;flex-shrink:0;" />
+        <aside id="sidebar" class="sidebar">
+            <div class="sb-brand-wrap">
+                <a href="/tools/keyword-research" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;">
+                    <img src="/static/logo-abseo.svg" alt="ABSEO" style="width:30px;height:38px;display:block;flex-shrink:0;" />
                     <div class="sb-hide">
-                        <div style="font-weight:700;letter-spacing:0.1em;font-size:14px;color:#ffffff;">ABSEO</div>
+                        <div style="font-weight:700;letter-spacing:0.1em;font-size:14px;color:#ffffff;line-height:1.1;">ABSEO</div>
                         <div style="font-size:10.5px;color:#b4bac6;" data-en="SEO Engine" data-bn="এসইও ইঞ্জিন">SEO Engine</div>
                     </div>
                 </a>
             </div>
 
-            <!-- Sidebar Lock & Language Controls -->
-            <div style="padding:10px 14px;border-bottom:1px solid #1c1f26;display:flex;flex-direction:column;gap:8px;">
-                <button id="lockSidebarBtn" type="button" class="sharp-btn" style="padding:6px 8px;display:flex;align-items:center;gap:8px;justify-content:flex-start;width:100%;" title="Lock / Unlock Sidebar">
-                    <span id="lockIcon" style="font-size:13px;width:20px;text-align:center;flex-shrink:0;">🔓</span>
-                    <span id="lockLabel" class="sb-hide" style="font-size:11.5px;">Enable Lock</span>
+            <div class="sb-controls">
+                <button id="lockSidebarBtn" type="button" class="sharp-btn sb-ctrl-btn" title="Enable / Disable Sidebar Lock">
+                    <span id="lockIconWrap"><i data-lucide="unlock" class="lucide"></i></span>
+                    <span id="lockLabel" class="sb-hide" style="font-size:12px;">Enable Lock</span>
                 </button>
 
-                <button id="langToggleBtn" type="button" class="sharp-btn" style="padding:6px 8px;display:flex;align-items:center;gap:8px;justify-content:flex-start;width:100%;" title="Switch Language (EN / বাংলা)">
-                    <span style="font-size:11px;font-weight:700;width:20px;text-align:center;flex-shrink:0;color:#c4b5fd;">🌐</span>
-                    <span id="langLabel" class="sb-hide" style="font-size:11.5px;">Language: EN + বাং</span>
+                <button id="langToggleBtn" type="button" class="sharp-btn sb-ctrl-btn" title="Switch Language (EN / বাংলা)">
+                    <i data-lucide="languages" class="lucide"></i>
+                    <span id="langLabel" class="sb-hide" style="font-size:12px;">EN / বাংলা</span>
                 </button>
             </div>
 
             <nav style="flex:1;overflow-y:auto;">
                 {% for t in tools %}
-                <a href="{{ t.path }}" class="nav-item {% if active_slug == t.slug %}active{% endif %}">
-                    <span class="sb-indicator">{{ t.short_code }}</span>
+                <a href="{{ t.path }}" class="nav-item {% if active_slug == t.slug %}active{% endif %}" title="{{ t.name }}">
+                    <i data-lucide="{% if t.slug == 'keyword-research' %}bar-chart-3{% else %}search{% endif %}" class="lucide"></i>
                     <span class="sb-hide" data-en="{{ t.name }}" data-bn="{{ t.name_bn }}">{{ t.name }}</span>
                 </a>
                 {% endfor %}
 
-                <a href="/settings" class="nav-item {% if active_slug == 'settings' %}active{% endif %}" style="border-top:1px solid #272b34;margin-top:6px;">
-                    <span class="sb-indicator">⚙</span>
+                <a href="/settings" class="nav-item {% if active_slug == 'settings' %}active{% endif %}" style="border-top:1px solid #272b34;margin-top:6px;" title="Settings & Database">
+                    <i data-lucide="settings" class="lucide"></i>
                     <span class="sb-hide" data-en="Settings & Database" data-bn="সেটিংস ও ডাটাবেস">Settings & Database</span>
                 </a>
             </nav>
 
-            <div style="padding:12px 14px;border-top:1px solid #272b34;">
-                <div id="adminBadge" class="sb-hide" style="font-size:11px;color:#b4bac6;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Verifying...</div>
-                <button id="logoutBtn" class="sharp-btn sharp-btn-danger" style="width:100%;padding:7px;display:flex;align-items:center;justify-content:center;gap:6px;" title="Logout">
-                    <span>⏻</span>
+            <div class="sb-footer">
+                <div id="adminBadge" class="sb-hide" style="font-size:11px;color:#b4bac6;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;">Verifying...</div>
+                <button id="logoutBtn" type="button" class="sharp-btn sharp-btn-danger sb-ctrl-btn" title="Logout">
+                    <i data-lucide="log-out" class="lucide"></i>
                     <span class="sb-hide" data-en="Logout" data-bn="লগআউট">Logout</span>
                 </button>
             </div>
@@ -82,12 +82,15 @@
     </div>
 
     <script>
+        window.refreshIcons = function () {
+            if (window.lucide) window.lucide.createIcons();
+        };
+
         (function () {
-            // Graph Increase Loader
             const loader = document.getElementById("globalGraphLoader");
             const bar = document.getElementById("graphProgressFill");
             const txt = document.getElementById("graphLoaderText");
-            const dur = 620;
+            const dur = 600;
             const t0 = performance.now();
             const iv = setInterval(() => {
                 const p = Math.min(100, Math.round(((performance.now() - t0) / dur) * 100));
@@ -102,40 +105,35 @@
                 }
             }, 35);
 
-            // Auto-Expand Sidebar on Hover & Mouse Scroll + Lock Toggle
             const sidebar = document.getElementById("sidebar");
             const lockBtn = document.getElementById("lockSidebarBtn");
-            const lockIcon = document.getElementById("lockIcon");
+            const lockIconWrap = document.getElementById("lockIconWrap");
             const lockLabel = document.getElementById("lockLabel");
 
             let isLocked = localStorage.getItem("abseo_sb_locked") === "1";
+            let currentLang = localStorage.getItem("abseo_lang") || "bn";
 
             function applyLockState() {
                 sidebar.classList.toggle("locked", isLocked);
                 if (isLocked) {
                     sidebar.classList.add("expanded");
-                    lockIcon.textContent = "🔒";
+                    lockIconWrap.innerHTML = '<i data-lucide="lock" class="lucide"></i>';
                     lockLabel.textContent = currentLang === "bn" ? "লক চালু আছে" : "Locked Open";
                     lockBtn.classList.add("sharp-btn-primary");
                 } else {
-                    lockIcon.textContent = "🔓";
+                    lockIconWrap.innerHTML = '<i data-lucide="unlock" class="lucide"></i>';
                     lockLabel.textContent = currentLang === "bn" ? "লক এনাবল করুন" : "Enable Lock";
                     lockBtn.classList.remove("sharp-btn-primary");
                 }
+                window.refreshIcons();
             }
 
-            sidebar.addEventListener("mouseenter", () => {
-                sidebar.classList.add("expanded");
-            });
-            sidebar.addEventListener("wheel", () => {
-                sidebar.classList.add("expanded");
-            }, { passive: true });
+            sidebar.addEventListener("mouseenter", () => sidebar.classList.add("expanded"));
+            sidebar.addEventListener("wheel", () => sidebar.classList.add("expanded"), { passive: true });
             sidebar.addEventListener("mouseleave", () => {
                 if (!isLocked) sidebar.classList.remove("expanded");
             });
 
-            // Bilingual EN / BN Language Toggle
-            let currentLang = localStorage.getItem("abseo_lang") || "bn";
             const langBtn = document.getElementById("langToggleBtn");
             const langLabel = document.getElementById("langLabel");
 
@@ -146,7 +144,7 @@
                     el.textContent = lang === "en" ? el.dataset.en : el.dataset.bn;
                 });
                 if (langLabel) {
-                    langLabel.textContent = lang === "en" ? "Lang: English (Switch বাং)" : "ভাষা: বাংলা (Switch EN)";
+                    langLabel.textContent = lang === "en" ? "Lang: EN (Switch বাং)" : "ভাষা: বাংলা (EN)";
                 }
                 applyLockState();
             };
@@ -162,6 +160,7 @@
             });
 
             window.applySiteLanguage(currentLang);
+            window.refreshIcons();
         })();
     </script>
 
