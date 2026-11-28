@@ -441,11 +441,31 @@ function renderTabs() {
     });
 }
 
+function findMatchingWebsiteConfig(proj, formData) {
+    if (!SAVED_WEBSITES.length) return null;
+    const pName = String(formData.website_name || proj.website_name || "").trim().toLowerCase();
+    const pUrl = String(formData.website_url || proj.website_url || "").trim().toLowerCase();
+
+    let match = SAVED_WEBSITES.find((w) => {
+        const wName = String(w.website_name || "").trim().toLowerCase();
+        const wUrl = String(w.website_url || "").trim().toLowerCase();
+        return (pName && wName === pName) || (pUrl && wUrl === pUrl);
+    });
+
+    // নাম/URL আংশিক মিললে বা শুধু একটি কনফিগ থাকলে সেটাই ডিফল্ট হিসেবে নেবে
+    if (!match && pName) {
+        match = SAVED_WEBSITES.find((w) => String(w.website_name || "").toLowerCase().includes(pName) || pName.includes(String(w.website_name || "").toLowerCase()));
+    }
+    if (!match) match = SAVED_WEBSITES[0];
+    return match;
+}
+
 function applyAutoDefaults(stepNum, formData) {
     const proj = PROJECT_DATA.project || {};
     const pid = proj.id || "TS-NEW";
     const sCode = String(stepNum).padStart(2, "0");
     const today = todayISO();
+    const cfg = findMatchingWebsiteConfig(proj, formData);
 
     if (!formData.research_id) formData.research_id = `${pid}-S${sCode}`;
     if (!formData.problem_id) formData.problem_id = `${pid}-PROB`;
@@ -455,18 +475,20 @@ function applyAutoDefaults(stepNum, formData) {
     if (!formData.research_date) formData.research_date = today;
     if (stepNum === 10 && !formData.approval_date) formData.approval_date = today;
 
-    if (!formData.website_name && proj.website_name) formData.website_name = proj.website_name;
-    if (!formData.website_url && proj.website_url) formData.website_url = proj.website_url;
-    if (!formData.main_niche && proj.main_niche) formData.main_niche = proj.main_niche;
-    if (!formData.parent_niche && proj.main_niche) formData.parent_niche = proj.main_niche;
+    if (!formData.website_name) formData.website_name = proj.website_name || (cfg ? cfg.website_name : "");
+    if (!formData.website_url) formData.website_url = proj.website_url || (cfg ? cfg.website_url : "");
+    if (!formData.main_niche) formData.main_niche = proj.main_niche || (cfg ? cfg.main_niche : "");
+    if (!formData.parent_niche) formData.parent_niche = proj.main_niche || (cfg ? cfg.main_niche : "");
     if (!formData.topic_title && proj.title) formData.topic_title = proj.title;
     if (!formData.final_topic_title && proj.title) formData.final_topic_title = proj.title;
 
     const s1 = (PROJECT_DATA.steps["1"] || PROJECT_DATA.steps[1] || {}).form_data || {};
     const s4 = (PROJECT_DATA.steps["4"] || PROJECT_DATA.steps[4] || {}).form_data || {};
     const s5 = (PROJECT_DATA.steps["5"] || PROJECT_DATA.steps[5] || {}).form_data || {};
-    if (!formData.target_country && s1.target_country) formData.target_country = s1.target_country;
-    if (!formData.search_country && s1.target_country) formData.search_country = s1.target_country;
+
+    const defaultCountry = s1.target_country || (cfg ? cfg.target_country : "");
+    if (!formData.target_country && defaultCountry) formData.target_country = defaultCountry;
+    if (!formData.search_country && defaultCountry) formData.search_country = defaultCountry;
     if (!formData.primary_keyword && (s5.primary_keyword || s4.primary_seed_keyword)) {
         formData.primary_keyword = s5.primary_keyword || s4.primary_seed_keyword;
     }
@@ -500,8 +522,44 @@ function renderStep(stepNum) {
         .join("");
     document.getElementById("pinnedInstructionsList").innerHTML = schema.instructions.map((ins) => `<li>${ins}</li>`).join("");
 
-    const formWrap = document.getElementById("dynamicFormContainer");
+        const formWrap = document.getElementById("dynamicFormContainer");
     formWrap.innerHTML = "";
+
+    const hasConfigFields = schema.fields.some((f) => ["website_name", "website_url", "target_country", "search_country"].includes(f.name));
+    if (hasConfigFields && SAVED_WEBSITES.length > 0) {
+        const cfgBar = document.createElement("div");
+        cfgBar.className = "field-full";
+        cfgBar.style.cssText = "border:1px dashed #333;padding:10px 12px;background:#060606;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;";
+        cfgBar.innerHTML = `<span style="font-size:11px;color:#aaa;">🌐 ডাটাবেস ওয়েবসাইট কনফিগ (অটো-ফিল):</span>`;
+        const ddHost = document.createElement("div");
+        ddHost.style.width = "280px";
+        ddHost.appendChild(
+            createCustomDropdown({
+                options: SAVED_WEBSITES.map((w) => ({ value: w.id, label: `${w.website_name} — ${w.target_country || "Global"}` })),
+                value: (findMatchingWebsiteConfig(PROJECT_DATA.project || {}, formData) || {}).id || "",
+                placeholder: "— ওয়েবসাইট কনফিগ সিলেক্ট করুন —",
+                searchable: true,
+                onChange: (wid) => {
+                    const w = SAVED_WEBSITES.find((x) => x.id === wid);
+                    if (!w) return;
+                    const updated = {
+                        ...collectFormData(),
+                        website_name: w.website_name || "",
+                        website_url: w.website_url || "",
+                        main_niche: w.main_niche || "",
+                        parent_niche: w.main_niche || "",
+                        target_country: w.target_country || "",
+                        search_country: w.target_country || "",
+                    };
+                    if (!PROJECT_DATA.steps[String(stepNum)]) PROJECT_DATA.steps[String(stepNum)] = {};
+                    PROJECT_DATA.steps[String(stepNum)].form_data = updated;
+                    renderStep(stepNum);
+                },
+            })
+        );
+        cfgBar.appendChild(ddHost);
+        formWrap.appendChild(cfgBar);
+    }
 
     schema.fields.forEach((fld) => {
         const box = document.createElement("div");
@@ -881,5 +939,6 @@ function bindGlobalEvents() {
 }
 
 boot();
+
 
 
