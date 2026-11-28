@@ -943,3 +943,56 @@ async def bulk_assign_category(project_id: str, payload: BulkAssignPayload, user
         updated += 1
 
     return {"updated_count": updated}
+
+class KgrRowItem(BaseModel):
+    id: str
+    search_volume: int | None = None
+    kd: float | None = None
+    allintitle: int | None = None
+
+class KgrBulkUpdatePayload(BaseModel):
+    items: List[KgrRowItem]
+
+@router.post("/projects/{project_id}/kgr-bulk-update")
+async def kgr_bulk_update(project_id: str, payload: KgrBulkUpdatePayload, user: dict = Depends(verify_user)):
+    await ensure_tenant_schema()
+    uid = user["uid"]
+    now = _now_iso()
+    updated = 0
+    golden = 0
+
+    for entry in payload.items:
+        rows = await db_query(
+            "SELECT * FROM kw_items WHERE id = ? AND project_id = ? AND user_id = ?",
+            [entry.id, project_id, uid],
+        )
+        if not rows:
+            continue
+        item = dict(rows[0])
+        item["search_volume"] = entry.search_volume
+        item["kd"] = entry.kd
+        item["allintitle"] = entry.allintitle
+        sc = score_keyword(item)
+
+        new_cat = item.get("kw_category") or "GUK"
+        if sc["kgr"] is not None and sc["kgr"] <= 0.25 and entry.search_volume is not None and entry.search_volume <= 250:
+            golden += 1
+            if new_cat == "GUK":
+                new_cat = "Golden Ratio"
+
+        await db_query(
+            """UPDATE kw_items SET
+               kw_category=?, search_volume=?, kd=?, allintitle=?, kgr=?, kgr_status=?,
+               opportunity_score=?, score_rating=?, confidence_score=?, score_breakdown_json=?,
+               auto_class=?, recommendation=?, data_source=?, updated_at=?
+               WHERE id=? AND user_id=?""",
+            [
+                new_cat, item["search_volume"], item["kd"], item["allintitle"], sc["kgr"], sc["kgr_status"],
+                sc["opportunity_score"], sc["score_rating"], sc["confidence_score"],
+                json.dumps(sc["score_breakdown"], ensure_ascii=False), sc["auto_class"], sc["recommendation"],
+                "KGR Calculator", now, entry.id, uid,
+            ],
+        )
+        updated += 1
+
+    return {"updated": updated, "golden_count": golden}

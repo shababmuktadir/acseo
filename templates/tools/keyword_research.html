@@ -34,13 +34,18 @@
         <i data-lucide="sliders-horizontal" class="lucide"></i>
         <span data-en="02 // Niche & Targeting Form" data-bn="০২ // Niche ও Targeting ফর্ম">০২ // Niche ও Targeting ফর্ম</span>
     </button>
+        <button class="mode-tab" data-tab="kgr">
+        <i data-lucide="calculator" class="lucide"></i>
+        <span data-en="03 // KGR Calculator" data-bn="০৩ // KGR ক্যালকুলেটর">০৩ // KGR ক্যালকুলেটর</span>
+        [<span id="kgrGoldenBadge">0</span>]
+    </button>
     <button class="mode-tab" data-tab="dashboard">
         <i data-lucide="pie-chart" class="lucide"></i>
-        <span data-en="03 // Dashboard & Charts" data-bn="০৩ // ড্যাশবোর্ড ও চার্ট">০৩ // ড্যাশবোর্ড ও চার্ট</span>
+        <span data-en="04 // Dashboard & Charts" data-bn="০৪ // ড্যাশবোর্ড ও চার্ট">০৪ // ড্যাশবোর্ড ও চার্ট</span>
     </button>
     <button class="mode-tab" data-tab="master">
         <i data-lucide="table-2" class="lucide"></i>
-        <span data-en="04 // Final Editable Table" data-bn="০৪ // ফাইনাল এডিটেবল টেবিল">০৪ // ফাইনাল এডিটেবল টেবিল</span>
+        <span data-en="05 // Final Editable Table" data-bn="০৫ // ফাইনাল এডিটেবল টেবিল">০৫ // ফাইনাল এডিটেবল টেবিল</span>
         [<span id="kwTotalBadge">0</span>]
     </button>
 </div>
@@ -213,6 +218,83 @@
     </div>
 </div>
 
+<!-- ট্যাব ৩: ডেডিকেটেড KGR Calculator (Volume, KD, Allintitle + CSV Upload + Live Formula) -->
+<div id="tab-kgr" style="display:none;">
+    <!-- KGR Summary KPI -->
+    <div id="kgrSummaryGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;"></div>
+
+    <!-- KGR CSV/XLSX Quick Upload & Column Mapper -->
+    <div class="sketch-box" style="padding:14px 16px;margin-bottom:12px;border-left:3px solid #ef4444;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <div>
+                <div style="font-size:11px;color:#9ca3af;">CSV / XLSX IMPORT FOR KGR (KEYWORD, VOLUME, KD, ALLINTITLE)</div>
+                <h2 style="margin:2px 0 0;font-size:15px;" data-en="Upload CSV/Excel to Auto-Calculate KGR" data-bn="CSV/Excel আপলোড করে অটো KGR ক্যালকুলেট করুন">CSV/Excel আপলোড করে অটো KGR ক্যালকুলেট করুন</h2>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <input id="kgrFileInput" type="file" accept=".csv,.xlsx,.xls" class="sharp-input" style="width:230px;padding:6px;" />
+                <button id="kgrDetectColsBtn" type="button" class="sharp-btn">
+                    <i data-lucide="columns-3" class="lucide"></i>
+                    <span>Detect Columns</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="kgrMapBox" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #272b36;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:10px;">
+                <div><label style="display:block;font-size:11px;color:#ef4444;margin-bottom:4px;">Select Sheet</label><div id="kgrSheetWrap"></div></div>
+                <div><label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">Keyword Column *</label><div id="kgrColKwWrap"></div></div>
+                <div><label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">Volume Column</label><div id="kgrColVolWrap"></div></div>
+                <div><label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">KD Column</label><div id="kgrColKdWrap"></div></div>
+                <div><label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">Allintitle Column</label><div id="kgrColAitWrap"></div></div>
+                <div><label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">Import Mode</label><div id="kgrModeWrap"></div></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                <span id="kgrUploadMsg" style="font-size:12px;color:#a78bfa;"></span>
+                <button id="kgrRunImportBtn" type="button" class="sharp-btn sharp-btn-primary">
+                    <i data-lucide="calculator" class="lucide"></i>
+                    <span data-en="Import & Calculate KGR" data-bn="ইম্পোর্ট ও KGR হিসাব করুন">ইম্পোর্ট ও KGR হিসাব করুন</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- KGR Live Editor Toolbar -->
+    <div class="sketch-box" style="padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <input id="kgrSearchInput" class="sharp-input" style="width:200px;" placeholder="Search keyword..." />
+            <div id="kgrStatusFilterWrap" style="width:210px;"></div>
+            <span style="font-size:11px;color:#9ca3af;">Formula: KGR = Allintitle ÷ Volume (≤ 0.25 & Vol ≤ 250 = Golden Ratio)</span>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+            <span id="kgrSaveAllMsg" style="font-size:12px;color:#a78bfa;"></span>
+            <button id="kgrSaveAllBtn" type="button" class="sharp-btn sharp-btn-primary">
+                <i data-lucide="save" class="lucide"></i>
+                <span data-en="Save All KGR Data" data-bn="সব KGR ডেটা সেভ করুন">সব KGR ডেটা সেভ করুন</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Live KGR Calculator Table -->
+    <div class="sketch-box" style="padding:10px;overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:1050px;">
+            <thead>
+                <tr style="background:#14171d;text-align:left;color:#ef4444;">
+                    <th style="padding:8px;border:1px solid #272b36;width:44px;">#</th>
+                    <th style="padding:8px;border:1px solid #272b36;">Keyword & Category</th>
+                    <th style="padding:8px;border:1px solid #272b36;width:120px;">Volume (Monthly)</th>
+                    <th style="padding:8px;border:1px solid #272b36;width:95px;">KD (0–100)</th>
+                    <th style="padding:8px;border:1px solid #272b36;width:120px;">Allintitle Count</th>
+                    <th style="padding:8px;border:1px solid #272b36;width:140px;">Check Allintitle</th>
+                    <th style="padding:8px;border:1px solid #272b36;width:110px;">Live KGR</th>
+                    <th style="padding:8px;border:1px solid #272b36;width:170px;">KGR Status</th>
+                    <th style="padding:8px;border:1px solid #272b36;width:80px;">Save</th>
+                </tr>
+            </thead>
+            <tbody id="kgrTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
 <!-- ট্যাব ৩: ড্যাশবোর্ড -->
 <div id="tab-dashboard" style="display:none;">
     <div id="krKpiGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px;"></div>
@@ -358,8 +440,9 @@
 
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script type="module" src="/static/js/keyword_research.js?v=10"></script>
+<script type="module" src="/static/js/keyword_research.js?v=11"></script>
 {% endblock %}
+
 
 
 

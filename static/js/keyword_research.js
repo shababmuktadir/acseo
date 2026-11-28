@@ -36,7 +36,7 @@ const NICHE_FIELDS = [
 
 function switchTab(tab) {
     document.querySelectorAll(".mode-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-    ["upload", "niche", "dashboard", "master"].forEach((t) => {
+    ["upload", "niche", "kgr", "dashboard", "master"].forEach((t) => {
         document.getElementById(`tab-${t}`).style.display = t === tab ? "block" : "none";
     });
     if (tab === "dashboard") renderDashboard();
@@ -133,6 +133,26 @@ function mountStaticDropdowns() {
             onChange: () => renderMasterTable(),
         })
     );
+
+    const kfHost = document.getElementById("kgrStatusFilterWrap");
+    if (kfHost) {
+        kfHost.appendChild(
+            createCustomDropdown({
+                options: [
+                    { value: "ALL", label: "All KGR Status" },
+                    { value: "GOLDEN", label: "Golden Ratio (<=0.25 & Vol<=250)" },
+                    { value: "LOW", label: "Low KGR (<=0.25)" },
+                    { value: "MOD", label: "Moderate (0.25 - 1.0)" },
+                    { value: "HIGH", label: "High Competition (>1.0)" },
+                    { value: "MISSING", label: "Missing Vol / Allintitle" },
+                ],
+                value: "ALL",
+                searchable: false,
+                inputId: "kgrStatusFilter",
+                onChange: () => renderKgrTab(),
+            })
+        );
+    }
 
     const btHost = document.getElementById("bulkTargetCatWrap");
     if (btHost) {
@@ -250,6 +270,7 @@ async function loadProjectDetail(pid) {
     CURRENT_DATA = await res.json();
     document.getElementById("kwTotalBadge").textContent = (CURRENT_DATA.keywords || []).length;
     renderNicheForm();
+    renderKgrTab();
     renderMasterTable();
     renderDashboard();
 }
@@ -609,7 +630,298 @@ async function downloadExport(fmt) {
     a.click();
 }
 
+
+function computeLiveKgr(ait, vol) {
+    if (ait === null || vol === null || isNaN(ait) || isNaN(vol) || vol <= 0) {
+        return { val: null, label: "Data Unavailable", color: "#9ca3af", bucket: "MISSING" };
+    }
+    const kgr = Math.round((ait / vol) * 10000) / 10000;
+    if (vol <= 250 && kgr <= 0.25) return { val: kgr, label: "Golden Ratio (<=0.25)", color: "#22c55e", bucket: "GOLDEN" };
+    if (kgr <= 0.25) return { val: kgr, label: "Ultra Low Comp (<=0.25)", color: "#a78bfa", bucket: "LOW" };
+    if (kgr <= 1.0) return { val: kgr, label: "Moderate (0.25-1.0)", color: "#f59e0b", bucket: "MOD" };
+    return { val: kgr, label: "High Competition (>1.0)", color: "#ef4444", bucket: "HIGH" };
+}
+
+function renderKgrTab() {
+    const kws = CURRENT_DATA.keywords || [];
+    let cGolden = 0, cLow = 0, cMod = 0, cHigh = 0, cMiss = 0;
+
+    kws.forEach((k) => {
+        const res = computeLiveKgr(k.allintitle, k.search_volume);
+        if (res.bucket === "GOLDEN") cGolden++;
+        else if (res.bucket === "LOW") cLow++;
+        else if (res.bucket === "MOD") cMod++;
+        else if (res.bucket === "HIGH") cHigh++;
+        else cMiss++;
+    });
+
+    const badge = document.getElementById("kgrGoldenBadge");
+    if (badge) badge.textContent = cGolden;
+
+    const sumGrid = document.getElementById("kgrSummaryGrid");
+    if (sumGrid) {
+        sumGrid.innerHTML = [
+            ["Total Keywords", kws.length, "#f3f4f6"],
+            ["Golden Ratio (<=0.25)", cGolden, "#22c55e"],
+            ["Ultra Low (<=0.25)", cLow, "#a78bfa"],
+            ["Moderate (0.25-1.0)", cMod, "#f59e0b"],
+            ["High (>1.0)", cHigh, "#ef4444"],
+            ["Missing Data", cMiss, "#9ca3af"],
+        ].map(([l, v, col]) => `<div class="sketch-box" style="padding:10px 12px;border-top:2px solid ${col};"><div style="font-size:11px;color:#9ca3af;">${l}</div><div style="font-size:19px;font-weight:700;color:${col};">${v}</div></div>`).join("");
+    }
+
+    const tbody = document.getElementById("kgrTableBody");
+    if (!tbody) return;
+    const q = (document.getElementById("kgrSearchInput")?.value || "").trim().toLowerCase();
+    const fVal = document.getElementById("kgrStatusFilter")?.value || "ALL";
+
+    const filtered = kws.filter((k) => {
+        if (q && !k.keyword.toLowerCase().includes(q)) return false;
+        const b = computeLiveKgr(k.allintitle, k.search_volume).bucket;
+        if (fVal !== "ALL" && b !== fVal) return false;
+        return true;
+    });
+
+    if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="padding:18px;text-align:center;color:#9ca3af;">কোনো কিওয়ার্ড নেই। উপরে CSV/Excel আপলোড করুন অথবা ট্যাব ০১ থেকে কিওয়ার্ড যোগ করুন।</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = "";
+    filtered.forEach((k, idx) => {
+        const tr = document.createElement("tr");
+        tr.dataset.kid = k.id;
+        tr.style.borderBottom = "1px solid #272b36";
+
+        const live = computeLiveKgr(k.allintitle, k.search_volume);
+        const gAit = `https://www.google.com/search?q=${encodeURIComponent('allintitle:"' + k.keyword + '"')}`;
+        const mCls = (v) => (v === null || v === undefined || String(v).trim() === "" ? "needs-manual" : "");
+
+        tr.innerHTML = `
+            <td style="padding:6px;border:1px solid #272b36;">${idx + 1}</td>
+            <td style="padding:6px;border:1px solid #272b36;">
+                <div style="font-weight:700;color:#f3f4f6;">${k.keyword}</div>
+                <div style="font-size:10.5px;color:#a78bfa;">${k.kw_category} | Score: ${k.opportunity_score}/100</div>
+            </td>
+            <td style="padding:6px;border:1px solid #272b36;"><input type="number" class="sharp-input kgr-vol ${mCls(k.search_volume)}" style="padding:5px;" value="${k.search_volume ?? ""}" placeholder="Volume" /></td>
+            <td style="padding:6px;border:1px solid #272b36;"><input type="number" step="0.1" class="sharp-input kgr-kd ${mCls(k.kd)}" style="padding:5px;" value="${k.kd ?? ""}" placeholder="KD" /></td>
+            <td style="padding:6px;border:1px solid #272b36;"><input type="number" class="sharp-input kgr-ait ${mCls(k.allintitle)}" style="padding:5px;" value="${k.allintitle ?? ""}" placeholder="Allintitle" /></td>
+            <td style="padding:6px;border:1px solid #272b36;white-space:nowrap;">
+                <a href="${gAit}" target="_blank" rel="noopener" class="sharp-btn" style="padding:4px 8px;font-size:11px;" title="Google allintitle সার্চ">G-AIT</a>
+                <button type="button" class="sharp-btn kgr-serp-btn" style="padding:4px 8px;font-size:11px;" title="SerpApi অটো Allintitle"><i data-lucide="zap" class="lucide" style="width:12px;height:12px;"></i></button>
+            </td>
+            <td style="padding:6px;border:1px solid #272b36;font-weight:700;font-size:13px;" class="kgr-val-cell"><span style="color:${live.color};">${live.val !== null ? live.val : "N/A"}</span></td>
+            <td style="padding:6px;border:1px solid #272b36;font-size:11.5px;" class="kgr-status-cell"><span style="color:${live.color};">${live.label}</span></td>
+            <td style="padding:6px;border:1px solid #272b36;">
+                <button type="button" class="sharp-btn sharp-btn-primary kgr-row-save" style="padding:4px 9px;font-size:11px;"><i data-lucide="save" class="lucide" style="width:12px;height:12px;"></i></button>
+            </td>
+        `;
+
+        const volInp = tr.querySelector(".kgr-vol");
+        const kdInp = tr.querySelector(".kgr-kd");
+        const aitInp = tr.querySelector(".kgr-ait");
+        const valCell = tr.querySelector(".kgr-val-cell");
+        const stCell = tr.querySelector(".kgr-status-cell");
+
+        function updateLiveRow() {
+            const v = volInp.value.trim() === "" ? null : Number(volInp.value);
+            const a = aitInp.value.trim() === "" ? null : Number(aitInp.value);
+            volInp.classList.toggle("needs-manual", v === null);
+            kdInp.classList.toggle("needs-manual", kdInp.value.trim() === "");
+            aitInp.classList.toggle("needs-manual", a === null);
+            const c = computeLiveKgr(a, v);
+            valCell.innerHTML = `<span style="color:${c.color};">${c.val !== null ? c.val : "N/A"}</span>`;
+            stCell.innerHTML = `<span style="color:${c.color};">${c.label}</span>`;
+        }
+
+        volInp.addEventListener("input", updateLiveRow);
+        kdInp.addEventListener("input", updateLiveRow);
+        aitInp.addEventListener("input", updateLiveRow);
+
+        tr.querySelector(".kgr-row-save").onclick = async () => {
+            const toNum = (el) => (el.value.trim() === "" ? null : Number(el.value));
+            await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/keywords/${k.id}`, {
+                method: "PATCH",
+                body: JSON.stringify({
+                    search_volume: toNum(volInp),
+                    kd: toNum(kdInp),
+                    allintitle: toNum(aitInp),
+                }),
+            });
+            await loadProjectDetail(CURRENT_PID);
+        };
+
+        tr.querySelector(".kgr-serp-btn").onclick = async () => {
+            const r = await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/keywords/${k.id}/serp-allintitle`, { method: "POST" });
+            if (!r.ok) {
+                const err = await r.json();
+                alert(err.detail || "Allintitle fetch failed");
+            }
+            await loadProjectDetail(CURRENT_PID);
+        };
+
+        tbody.appendChild(tr);
+    });
+    if (window.refreshIcons) window.refreshIcons();
+}
+
+function initKgrTabControls() {
+    const searchInp = document.getElementById("kgrSearchInput");
+    if (searchInp) searchInp.oninput = renderKgrTab;
+
+    const saveAllBtn = document.getElementById("kgrSaveAllBtn");
+    if (saveAllBtn) {
+        saveAllBtn.onclick = async () => {
+            if (!CURRENT_PID) return;
+            const rows = Array.from(document.querySelectorAll("#kgrTableBody tr[data-kid]"));
+            if (!rows.length) return;
+            const toNum = (el) => (el && el.value.trim() !== "" ? Number(el.value) : null);
+            const items = rows.map((tr) => ({
+                id: tr.dataset.kid,
+                search_volume: toNum(tr.querySelector(".kgr-vol")),
+                kd: toNum(tr.querySelector(".kgr-kd")),
+                allintitle: toNum(tr.querySelector(".kgr-ait")),
+            }));
+
+            const msg = document.getElementById("kgrSaveAllMsg");
+            msg.textContent = "সেভ ও KGR হিসাব হচ্ছে...";
+            const res = await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/kgr-bulk-update`, {
+                method: "POST",
+                body: JSON.stringify({ items }),
+            });
+            const out = await res.json();
+            if (res.ok) {
+                msg.textContent = `সফল! ${out.updated}টি কিওয়ার্ড সেভ হয়েছে (Golden Ratio: ${out.golden_count})`;
+                await loadProjectDetail(CURRENT_PID);
+            } else {
+                msg.textContent = out.detail || "সেভ ব্যর্থ হয়েছে।";
+            }
+        };
+    }
+
+    // KGR Tab CSV/XLSX Mapper
+    const fileInp = document.getElementById("kgrFileInput");
+    const detBtn = document.getElementById("kgrDetectColsBtn");
+    const runBtn = document.getElementById("kgrRunImportBtn");
+    if (!fileInp || !detBtn || !runBtn) return;
+
+    let kgrHeaderIdx = 0;
+    let kgrSheet = "";
+
+    function mountKgrDd(wrapId, inputId, headers, guesses = []) {
+        const host = document.getElementById(wrapId);
+        if (!host) return;
+        host.innerHTML = "";
+        let defVal = "";
+        for (const h of headers) {
+            if (guesses.some((g) => h.toLowerCase().includes(g))) { defVal = h; break; }
+        }
+        host.appendChild(
+            createCustomDropdown({
+                options: [{ value: "", label: "— Skip —" }, ...headers.map((h) => ({ value: h, label: h }))],
+                value: defVal,
+                searchable: true,
+                inputId,
+            })
+        );
+    }
+
+    async function previewKgrFile(sheetName = "") {
+        if (!CURRENT_PID) return alert("প্রথমে একটি প্রজেক্ট সিলেক্ট করুন।");
+        if (!fileInp.files.length) return alert("একটি CSV বা Excel ফাইল সিলেক্ট করুন।");
+
+        const fd = new FormData();
+        fd.append("file", fileInp.files[0]);
+        if (sheetName) fd.append("sheet_name", sheetName);
+
+        const auth = await initFirebaseAuth();
+        const token = await auth.currentUser.getIdToken();
+        const res = await fetch(`/api/keyword-research/projects/${CURRENT_PID}/preview-columns`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+            body: fd,
+        });
+        const out = await res.json();
+        if (!res.ok) return alert(out.detail || "কলাম ডিটেক্ট ব্যর্থ হয়েছে।");
+
+        kgrHeaderIdx = out.header_row_index || 0;
+        kgrSheet = out.selected_sheet || "";
+        const headers = out.headers || [];
+        document.getElementById("kgrMapBox").style.display = "block";
+
+        const shHost = document.getElementById("kgrSheetWrap");
+        shHost.innerHTML = "";
+        shHost.appendChild(
+            createCustomDropdown({
+                options: (out.sheets || [kgrSheet]).map((s) => ({ value: s, label: s })),
+                value: kgrSheet,
+                searchable: false,
+                inputId: "kgrSheetSel",
+                onChange: (ns) => { if (ns && ns !== kgrSheet) previewKgrFile(ns); },
+            })
+        );
+
+        mountKgrDd("kgrColKwWrap", "kgrColKw", headers, ["keyword", "query", "term"]);
+        mountKgrDd("kgrColVolWrap", "kgrColVol", headers, ["volume", "search", "msv"]);
+        mountKgrDd("kgrColKdWrap", "kgrColKd", headers, ["kd", "difficulty", "sd"]);
+        mountKgrDd("kgrColAitWrap", "kgrColAit", headers, ["allintitle", "intitle"]);
+
+        const mdHost = document.getElementById("kgrModeWrap");
+        mdHost.innerHTML = "";
+        mdHost.appendChild(
+            createCustomDropdown({
+                options: [
+                    { value: "import_and_enrich", label: "Import All + Update KGR" },
+                    { value: "enrich_manual_only", label: "Match Existing Keywords Only" },
+                ],
+                value: "import_and_enrich",
+                searchable: false,
+                inputId: "kgrModeSel",
+            })
+        );
+        document.getElementById("kgrUploadMsg").textContent = `Sheet "${kgrSheet}" — ${headers.length} columns, ${out.total_rows} rows detected.`;
+        if (window.refreshIcons) window.refreshIcons();
+    }
+
+    detBtn.onclick = () => previewKgrFile("");
+    fileInp.addEventListener("change", () => { if (fileInp.files.length) previewKgrFile(""); });
+
+    runBtn.onclick = async () => {
+        if (!CURRENT_PID || !fileInp.files.length) return;
+        const kwCol = document.getElementById("kgrColKw")?.value || "";
+        if (!kwCol) return alert("Keyword Column সিলেক্ট করুন।");
+
+        const mapping = {
+            header_row_index: kgrHeaderIdx,
+            sheet_name: kgrSheet,
+            keyword_col: kwCol,
+            volume_col: document.getElementById("kgrColVol")?.value || "",
+            kd_col: document.getElementById("kgrColKd")?.value || "",
+            allintitle_col: document.getElementById("kgrColAit")?.value || "",
+            mode: document.getElementById("kgrModeSel")?.value || "import_and_enrich",
+        };
+        const msg = document.getElementById("kgrUploadMsg");
+        msg.textContent = "ইম্পোর্ট ও KGR হিসাব হচ্ছে...";
+
+        const fd = new FormData();
+        fd.append("file", fileInp.files[0]);
+        fd.append("mapping_json", JSON.stringify(mapping));
+        const auth = await initFirebaseAuth();
+        const token = await auth.currentUser.getIdToken();
+        const res = await fetch(`/api/keyword-research/projects/${CURRENT_PID}/import-mapped`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+            body: fd,
+        });
+        const out = await res.json();
+        msg.textContent = res.ok
+            ? `সফল! নতুন: ${out.added} | আপডেট: ${out.updated} | স্কিপড: ${out.skipped}`
+            : (out.detail || "ইম্পোর্ট ব্যর্থ হয়েছে।");
+        await loadProjectDetail(CURRENT_PID);
+    };
+}
 function bindEvents() {
+    initKgrTabControls();
     mountStaticDropdowns();
     initDropzones();
 
@@ -809,6 +1121,7 @@ async function boot() {
 }
 
 boot();
+
 
 
 
