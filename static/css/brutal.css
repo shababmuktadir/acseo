@@ -926,3 +926,27 @@ input.gsc-input {
 body, input, textarea, select, button, .sharp-input, .sharp-textarea, .sharp-btn, .custom-dd-trigger, .custom-dd-item, .dot-menu-item {
     font-family: "Noto Serif Bengali", "JetBrains Mono", serif !important;
 }
+/* Multi-Select Country Dropdown Items */
+.custom-dd-item.multi-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.multi-check-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border: 1px solid #666;
+    font-size: 11px;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.custom-dd-item.selected .multi-check-box {
+    border-color: #000;
+    background: #000;
+    color: #fff;
+}

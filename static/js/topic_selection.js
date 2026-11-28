@@ -163,6 +163,122 @@ function createCustomDropdown({ options, value = "", placeholder = "— নি�
     return wrap;
 }
 
+function createMultiCountryDropdown({ value = "", fieldName = null, inputId = null, placeholder = "— ১ বা একাধিক দেশ সিলেক্ট করুন —", onChange = null }) {
+    const wrap = document.createElement("div");
+    wrap.className = "custom-dd";
+
+    const selected = new Set(
+        String(value || "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean)
+    );
+
+    const hidden = document.createElement("input");
+    hidden.type = "hidden";
+    if (fieldName) hidden.dataset.field = fieldName;
+    if (inputId) hidden.id = inputId;
+    hidden.value = Array.from(selected).join(", ");
+    wrap.appendChild(hidden);
+
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "custom-dd-trigger";
+
+    const labelSpan = document.createElement("span");
+    labelSpan.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+
+    function syncLabel() {
+        const list = Array.from(selected);
+        hidden.value = list.join(", ");
+        if (list.length) {
+            labelSpan.className = "";
+            labelSpan.textContent = list.join(", ");
+        } else {
+            labelSpan.className = "dd-placeholder";
+            labelSpan.textContent = placeholder;
+        }
+        if (onChange) onChange(hidden.value, list);
+    }
+
+    const arrow = document.createElement("span");
+    arrow.className = "custom-dd-arrow";
+    arrow.textContent = "▼";
+
+    trigger.appendChild(labelSpan);
+    trigger.appendChild(arrow);
+    wrap.appendChild(trigger);
+
+    const menu = document.createElement("div");
+    menu.className = "custom-dd-menu";
+
+    const sw = document.createElement("div");
+    sw.className = "custom-dd-search-wrap";
+    const searchInput = document.createElement("input");
+    searchInput.type = "text";
+    searchInput.className = "custom-dd-search";
+    searchInput.placeholder = "দেশ খুঁজুন (একাধিক সিলেক্ট করা যাবে)...";
+    searchInput.onclick = (e) => e.stopPropagation();
+    sw.appendChild(searchInput);
+    menu.appendChild(sw);
+
+    const listBox = document.createElement("div");
+    menu.appendChild(listBox);
+
+    function renderItems(filterText = "") {
+        listBox.innerHTML = "";
+        const q = filterText.trim().toLowerCase();
+        const filtered = q
+            ? COUNTRIES.filter((c) => c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q))
+            : COUNTRIES;
+
+        if (!filtered.length) {
+            listBox.innerHTML = `<div style="padding:8px 11px;color:#666;font-size:12px;">কোনো দেশ পাওয়া যায়নি</div>`;
+            return;
+        }
+
+        filtered.forEach((c) => {
+            const isSel = selected.has(c.name);
+            const item = document.createElement("div");
+            item.className = `custom-dd-item multi-item ${isSel ? "selected" : ""}`;
+            item.innerHTML = `<span class="multi-check-box">${isSel ? "✓" : ""}</span><span>${c.name} (${c.code})</span>`;
+            item.onclick = (e) => {
+                e.stopPropagation();
+                if (selected.has(c.name)) selected.delete(c.name);
+                else selected.add(c.name);
+                syncLabel();
+                renderItems(searchInput.value);
+            };
+            listBox.appendChild(item);
+        });
+    }
+
+    syncLabel();
+    renderItems();
+    searchInput.addEventListener("input", () => renderItems(searchInput.value));
+    wrap.appendChild(menu);
+
+    trigger.onclick = (e) => {
+        e.stopPropagation();
+        const isOpen = wrap.classList.contains("open");
+        closeAllDropdowns(wrap);
+        wrap.classList.toggle("open", !isOpen);
+        if (!isOpen) {
+            searchInput.value = "";
+            renderItems();
+            setTimeout(() => searchInput.focus(), 20);
+        }
+    };
+
+    wrap.resetSelection = () => {
+        selected.clear();
+        syncLabel();
+        renderItems();
+    };
+
+    return wrap;
+}
+
 function initSearchEngines() {
     const statusBox = document.getElementById("serpEngineStatus");
     statusBox.innerHTML = HAS_SERPAPI
@@ -421,12 +537,10 @@ function renderStep(stepNum) {
             box.appendChild(cards);
         } else if (fld.type === "country") {
             box.appendChild(
-                createCustomDropdown({
-                    options: COUNTRIES.map((c) => ({ value: c.name, label: `${c.name} (${c.code})` })),
+                createMultiCountryDropdown({
                     value: val,
-                    placeholder: "— দেশ খুঁজুন ও নির্বাচন করুন —",
                     fieldName: fld.name,
-                    searchable: true,
+                    placeholder: "— ১ বা একাধিক দেশ সিলেক্ট করুন —",
                 })
             );
         } else if (fld.type === "select") {
@@ -724,6 +838,17 @@ function bindGlobalEvents() {
 
     const addWebMenuBtn = document.getElementById("menuAddWebsiteBtn");
     const qwModal = document.getElementById("quickWebsiteModal");
+    let qwCountryDd = null;
+    const qwCountryHost = document.getElementById("qwCountryWrap");
+    if (qwCountryHost) {
+        qwCountryDd = createMultiCountryDropdown({
+            value: "",
+            inputId: "qwCountry",
+            placeholder: "— ১ বা একাধিক টার্গেট দেশ সিলেক্ট করুন —",
+        });
+        qwCountryHost.innerHTML = "";
+        qwCountryHost.appendChild(qwCountryDd);
+    }
     if (addWebMenuBtn && qwModal) {
         addWebMenuBtn.onclick = () => {
             dotWrap.classList.remove("open");
@@ -747,7 +872,7 @@ function bindGlobalEvents() {
                 document.getElementById("qwName").value = "";
                 document.getElementById("qwUrl").value = "";
                 document.getElementById("qwNiche").value = "";
-                document.getElementById("qwCountry").value = "";
+                if (qwCountryDd) qwCountryDd.resetSelection();
                 qwModal.classList.remove("open");
                 await loadSavedWebsites();
             }
@@ -756,4 +881,5 @@ function bindGlobalEvents() {
 }
 
 boot();
+
 

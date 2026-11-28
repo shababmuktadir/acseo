@@ -50,7 +50,7 @@
                 </div>
                 <div>
                     <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">টার্গেট দেশ</label>
-                    <input id="wcCountry" class="sharp-input" placeholder="যেমন: Bangladesh / US" />
+                    <div id="wcCountryWrap"></div>
                 </div>
             </div>
             <button id="addWebsiteBtn" class="sharp-btn sharp-btn-primary">+ ওয়েবসাইট সেভ করুন</button>
@@ -95,6 +95,117 @@
 {% block scripts %}
 <script type="module">
     import { requireAdminSession, apiFetch } from "/static/js/auth.js";
+
+        const COUNTRIES = [
+        { code: "BD", name: "Bangladesh" }, { code: "US", name: "United States" },
+        { code: "GB", name: "United Kingdom" }, { code: "FR", name: "France" },
+        { code: "IT", name: "Italy" }, { code: "CA", name: "Canada" },
+        { code: "AU", name: "Australia" }, { code: "DE", name: "Germany" },
+        { code: "IN", name: "India" }, { code: "ES", name: "Spain" },
+        { code: "NL", name: "Netherlands" }, { code: "SE", name: "Sweden" },
+        { code: "CH", name: "Switzerland" }, { code: "JP", name: "Japan" },
+        { code: "KR", name: "South Korea" }, { code: "SG", name: "Singapore" },
+        { code: "AE", name: "United Arab Emirates" }, { code: "SA", name: "Saudi Arabia" },
+        { code: "MY", name: "Malaysia" }, { code: "PK", name: "Pakistan" },
+        { code: "ID", name: "Indonesia" }, { code: "PH", name: "Philippines" },
+        { code: "BR", name: "Brazil" }, { code: "MX", name: "Mexico" },
+        { code: "GLOBAL", name: "Global / Worldwide" },
+    ];
+
+    function mountSettingsCountryDropdown() {
+        const host = document.getElementById("wcCountryWrap");
+        const wrap = document.createElement("div");
+        wrap.className = "custom-dd";
+        const selected = new Set();
+
+        const hidden = document.createElement("input");
+        hidden.type = "hidden";
+        hidden.id = "wcCountry";
+        wrap.appendChild(hidden);
+
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "custom-dd-trigger";
+        const labelSpan = document.createElement("span");
+        labelSpan.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;";
+        const arrow = document.createElement("span");
+        arrow.className = "custom-dd-arrow";
+        arrow.textContent = "▼";
+        trigger.appendChild(labelSpan);
+        trigger.appendChild(arrow);
+        wrap.appendChild(trigger);
+
+        const menu = document.createElement("div");
+        menu.className = "custom-dd-menu";
+        const sw = document.createElement("div");
+        sw.className = "custom-dd-search-wrap";
+        const searchInput = document.createElement("input");
+        searchInput.type = "text";
+        searchInput.className = "custom-dd-search";
+        searchInput.placeholder = "দেশ খুঁজুন...";
+        searchInput.onclick = (e) => e.stopPropagation();
+        sw.appendChild(searchInput);
+        menu.appendChild(sw);
+
+        const listBox = document.createElement("div");
+        menu.appendChild(listBox);
+
+        function sync() {
+            const arr = Array.from(selected);
+            hidden.value = arr.join(", ");
+            if (arr.length) {
+                labelSpan.className = "";
+                labelSpan.textContent = arr.join(", ");
+            } else {
+                labelSpan.className = "dd-placeholder";
+                labelSpan.textContent = "— ১ বা একাধিক দেশ —";
+            }
+        }
+
+        function render(q = "") {
+            listBox.innerHTML = "";
+            const term = q.trim().toLowerCase();
+            const items = term ? COUNTRIES.filter((c) => c.name.toLowerCase().includes(term) || c.code.toLowerCase().includes(term)) : COUNTRIES;
+            items.forEach((c) => {
+                const isSel = selected.has(c.name);
+                const el = document.createElement("div");
+                el.className = `custom-dd-item multi-item ${isSel ? "selected" : ""}`;
+                el.innerHTML = `<span class="multi-check-box">${isSel ? "✓" : ""}</span><span>${c.name} (${c.code})</span>`;
+                el.onclick = (e) => {
+                    e.stopPropagation();
+                    if (selected.has(c.name)) selected.delete(c.name);
+                    else selected.add(c.name);
+                    sync();
+                    render(searchInput.value);
+                };
+                listBox.appendChild(el);
+            });
+        }
+
+        sync();
+        render();
+        searchInput.addEventListener("input", () => render(searchInput.value));
+        wrap.appendChild(menu);
+
+        trigger.onclick = (e) => {
+            e.stopPropagation();
+            wrap.classList.toggle("open");
+            if (wrap.classList.contains("open")) {
+                searchInput.value = "";
+                render();
+                setTimeout(() => searchInput.focus(), 20);
+            }
+        };
+        document.addEventListener("click", (e) => {
+            if (!e.target.closest(".custom-dd")) wrap.classList.remove("open");
+        });
+
+        host.innerHTML = "";
+        host.appendChild(wrap);
+        return () => { selected.clear(); sync(); render(); };
+    }
+
+    const resetSettingsCountry = mountSettingsCountryDropdown();
 
     async function loadAll() {
         const [stRes, wbRes] = await Promise.all([
@@ -154,7 +265,7 @@
             document.getElementById("wcName").value = "";
             document.getElementById("wcUrl").value = "";
             document.getElementById("wcNiche").value = "";
-            document.getElementById("wcCountry").value = "";
+            resetSettingsCountry();
             msg.style.color = "#ffffff";
             msg.textContent = "✓ ওয়েবসাইট কনফিগ সেভ হয়েছে!";
             await loadAll();
@@ -201,3 +312,4 @@
     await loadAll();
 </script>
 {% endblock %}
+
