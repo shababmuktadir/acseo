@@ -30,14 +30,14 @@ def _now_iso() -> str:
 async def get_db_stats(user: dict = Depends(verify_user)):
     await ensure_tenant_schema()
     uid = user["uid"]
-    p_rows = await db_query("SELECT COUNT(*) AS cnt FROM topic_projects WHERE user_id = ?", [uid])
-    s_rows = await db_query("SELECT COUNT(*) AS cnt FROM topic_step_data WHERE user_id = ?", [uid])
+    p_rows = await db_query("SELECT COUNT(*) AS cnt FROM kw_projects WHERE user_id = ?", [uid])
+    k_rows = await db_query("SELECT COUNT(*) AS cnt FROM kw_items WHERE user_id = ?", [uid])
     w_rows = await db_query("SELECT COUNT(*) AS cnt FROM website_configs WHERE user_id = ?", [uid])
     return {
         "uid": uid,
         "email": user.get("email", ""),
         "projects": int(p_rows[0]["cnt"]) if p_rows else 0,
-        "steps": int(s_rows[0]["cnt"]) if s_rows else 0,
+        "keywords": int(k_rows[0]["cnt"]) if k_rows else 0,
         "websites": int(w_rows[0]["cnt"]) if w_rows else 0,
     }
 
@@ -45,7 +45,7 @@ async def get_db_stats(user: dict = Depends(verify_user)):
 async def list_user_projects(user: dict = Depends(verify_user)):
     await ensure_tenant_schema()
     rows = await db_query(
-        "SELECT id, title, website_name, main_niche, total_score, updated_at FROM topic_projects WHERE user_id = ? ORDER BY updated_at DESC",
+        "SELECT id, title, updated_at FROM kw_projects WHERE user_id = ? ORDER BY updated_at DESC",
         [user["uid"]],
     )
     return {"projects": rows}
@@ -58,13 +58,11 @@ async def bulk_delete_projects(payload: BulkDeleteProjectsPayload, user: dict = 
     if not ids:
         raise HTTPException(status_code=400, detail="ডিলিট করার জন্য অন্তত একটি প্রজেক্ট সিলেক্ট করুন।")
 
-    deleted_count = 0
     for pid in ids:
-        await db_query("DELETE FROM topic_step_data WHERE project_id = ? AND user_id = ?", [pid, uid])
-        await db_query("DELETE FROM topic_projects WHERE id = ? AND user_id = ?", [pid, uid])
-        deleted_count += 1
+        await db_query("DELETE FROM kw_items WHERE project_id = ? AND user_id = ?", [pid, uid])
+        await db_query("DELETE FROM kw_projects WHERE id = ? AND user_id = ?", [pid, uid])
 
-    return {"deleted_count": deleted_count}
+    return {"deleted_count": len(ids)}
 
 @router.get("/websites")
 async def list_websites(user: dict = Depends(verify_user)):
@@ -105,8 +103,13 @@ async def clean_database(payload: CleanDatabasePayload, user: dict = Depends(ver
 
     await ensure_tenant_schema()
     uid = user["uid"]
-    await db_query("DELETE FROM topic_step_data WHERE user_id = ?", [uid])
-    await db_query("DELETE FROM topic_projects WHERE user_id = ?", [uid])
+    await db_query("DELETE FROM kw_items WHERE user_id = ?", [uid])
+    await db_query("DELETE FROM kw_projects WHERE user_id = ?", [uid])
+    for old_tbl in ("topic_step_data", "topic_projects"):
+        try:
+            await db_query(f"DELETE FROM {old_tbl} WHERE user_id = ?", [uid])
+        except Exception:
+            pass
     if payload.include_websites:
         await db_query("DELETE FROM website_configs WHERE user_id = ?", [uid])
 

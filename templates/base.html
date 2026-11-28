@@ -6,46 +6,36 @@
     <title>{% block title %}ABSEO স্যুট{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/css/brutal.css?v=5" />
+    <link rel="stylesheet" href="/static/css/brutal.css?v=6" />
 </head>
 <body>
-    <!-- গ্লোবাল Hacking Evil Laugh (...... & |||) + Time-Travel Warp + Audio-Synced Loader -->
-    <div id="globalEvilLoader">
-        <div class="warp-bg" aria-hidden="true">
-            <div class="warp-ring"></div>
-            <div class="warp-ring"></div>
-            <div class="warp-ring"></div>
-            <div class="warp-ring"></div>
-            <div class="warp-ring"></div>
-        </div>
-        <div class="crash-glitch-layer" aria-hidden="true"></div>
-
-        <div class="evil-loader-card">
-            <pre id="evilDotBarArt" style="margin:0 auto 10px;font-family:'JetBrains Mono',monospace !important;font-size:12px;line-height:1.15;color:#00ff66;text-shadow:0 0 10px #00ff66,-2px 0 6px rgba(255,0,68,0.65);user-select:none;letter-spacing:0.06em;"></pre>
-
-            <div id="evilBeatBarLine" style="font-family:'JetBrains Mono',monospace !important;font-size:12px;color:#ff0044;letter-spacing:0.18em;margin-bottom:8px;min-height:16px;">||| ... ||| ... |||</div>
-
-            <div class="music-beat-bars" aria-hidden="true">
-                <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    <!-- গ্লোবাল Graph Increase Loader -->
+    <div id="globalGraphLoader">
+        <div class="graph-loader-card">
+            <svg class="graph-svg" viewBox="0 0 140 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Loading Trend Graph">
+                <line x1="8" y1="68" x2="132" y2="68" stroke="#32363f" stroke-width="1.5"/>
+                <rect class="graph-bar" x="16" y="48" width="14" height="20" fill="#4b5563"/>
+                <rect class="graph-bar" x="38" y="38" width="14" height="30" fill="#6b7280"/>
+                <rect class="graph-bar" x="60" y="28" width="14" height="40" fill="#e50914"/>
+                <rect class="graph-bar" x="82" y="18" width="14" height="50" fill="#ff5f1f"/>
+                <rect class="graph-bar" x="104" y="8" width="14" height="60" fill="#ff5f1f"/>
+                <polyline class="graph-trend-line" points="14,52 45,36 67,26 89,16 118,6" stroke="#ff5f1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="graph-progress-track">
+                <div id="graphProgressFill" class="graph-progress-fill"></div>
             </div>
-
-            <div class="hack-progress-track">
-                <div id="hackProgressFill" class="hack-progress-fill"></div>
-            </div>
-            <div id="hackStatusLine" class="hack-status-line">INIT_BREACH...</div>
+            <div id="graphLoaderText" style="font-family:'JetBrains Mono',monospace !important;font-size:10px;color:#9ca3af;letter-spacing:0.12em;">LOADING SEO ENGINE...</div>
         </div>
     </div>
 
-    <audio id="evilSoundFx" preload="auto" src="https://res.cloudinary.com/p7kfrr7l/video/upload/v1795851153/derunfassbare-diabolisches-lachen-252777.mp3"></audio>
-
     <div class="app-shell">
         <aside id="sidebar" class="sidebar">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid #2b2b2b;gap:8px;">
-                <a href="/tools/topic-selection" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid #32363f;gap:8px;">
+                <a href="/tools/keyword-research" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;">
                     <img src="/static/logo-abseo.svg" alt="ABSEO লোগো" style="width:30px;height:40px;display:block;flex-shrink:0;" />
                     <div class="sb-hide">
-                        <div style="font-weight:800;letter-spacing:0.12em;font-size:14px;line-height:1.1;">ABSEO</div>
-                        <div style="font-size:10px;color:#888;">এসইও ইঞ্জিন</div>
+                        <div style="font-weight:800;letter-spacing:0.12em;font-size:14px;line-height:1.1;color:#ff5f1f;">ABSEO</div>
+                        <div style="font-size:10px;color:#9ca3af;">এসইও ইঞ্জিন</div>
                     </div>
                 </a>
                 <button id="toggleSidebarBtn" class="sharp-btn" style="padding:4px 8px;" title="সাইডবার ছোট/বড় করুন">≡</button>
@@ -65,9 +55,9 @@
                 </a>
             </nav>
 
-            <div style="padding:12px;border-top:1px solid #2b2b2b;">
-                <div id="adminBadge" class="sb-hide" style="font-size:11px;color:#888;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ইউজার যাচাই হচ্ছে...</div>
-                <button id="logoutBtn" class="sharp-btn" style="width:100%;padding:7px;">
+            <div style="padding:12px;border-top:1px solid #32363f;">
+                <div id="adminBadge" class="sb-hide" style="font-size:11px;color:#9ca3af;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ইউজার যাচাই হচ্ছে...</div>
+                <button id="logoutBtn" class="sharp-btn sharp-btn-danger" style="width:100%;padding:7px;">
                     <span class="sb-hide">লগআউট</span>
                 </button>
             </div>
@@ -80,106 +70,23 @@
 
     <script>
         (function () {
-            const loader = document.getElementById("globalEvilLoader");
-            const audio = document.getElementById("evilSoundFx");
-            const artEl = document.getElementById("evilDotBarArt");
-            const beatEl = document.getElementById("evilBeatBarLine");
-            const barEl = document.getElementById("hackProgressFill");
-            const statusEl = document.getElementById("hackStatusLine");
-
-            const EVIL_DOT_BAR_FRAMES = [
-`   ..............
- ..|||........|||..
- .||.||......||.||.
- .|....||||||....|.
- ..|..||||||||..|..
- ...||..||||..||...
-     ..........`,
-`   ..............
- ..||||......||||..
- .|||..........|||.
- .|..||||||||||..|.
- ..|.||.||||.||.|..
- ...|||......|||...
-     ..........`,
-`   ..............
- ..|||........|||..
- .||..||....||..||.
- .|.||||||||||||.|.
- ..||.||||||||.||..
- ...|..........|...
-     ..........`
-            ];
-
-            const BEAT_LINES = [
-                "||| ...... ||| ...... |||",
-                ".||| ... |||||| ... |||.",
-                "..||| . |||..||| . |||..",
-                "|||||| ... || ... ||||||"
-            ];
-
-            const isLoginLoad = sessionStorage.getItem("abseo_just_logged_in") === "1";
-            if (isLoginLoad) {
-                sessionStorage.removeItem("abseo_just_logged_in");
-            }
-
-            const totalDuration = isLoginLoad ? 2400 : 850;
-            const startTime = performance.now();
-            const statuses = ["BREACHING_VAULT", "DECRYPTING_NODES", "SYNCING_USER_ID", "ACCESS_GRANTED"];
-
-            let fadeTimer = null;
-            if (isLoginLoad && audio) {
-                audio.muted = false;
-                audio.volume = 0.02;
-                audio.currentTime = 0;
-                audio.play().then(() => {
-                    fadeTimer = setInterval(() => {
-                        const elapsed = performance.now() - startTime;
-                        const p = elapsed / totalDuration;
-                        if (p < 0.18) {
-                            audio.volume = Math.min(0.85, (p / 0.18) * 0.85);
-                        } else if (p > 0.72) {
-                            audio.volume = Math.max(0, ((1 - p) / 0.28) * 0.85);
-                        } else {
-                            audio.volume = 0.85;
-                        }
-                        if (p >= 1) {
-                            clearInterval(fadeTimer);
-                            audio.pause();
-                            audio.currentTime = 0;
-                        }
-                    }, 40);
-                }).catch(() => {});
-            } else if (audio) {
-                audio.muted = true;
-                audio.pause();
-            }
-
-            let frame = 0;
-            const animTimer = setInterval(() => {
-                const elapsed = performance.now() - startTime;
-                const pct = Math.min(100, Math.round((elapsed / totalDuration) * 100));
-                if (artEl) artEl.textContent = EVIL_DOT_BAR_FRAMES[frame % EVIL_DOT_BAR_FRAMES.length];
-                if (beatEl) beatEl.textContent = BEAT_LINES[frame % BEAT_LINES.length];
-                if (barEl) barEl.style.width = pct + "%";
-                if (statusEl) {
-                    const idx = Math.min(statuses.length - 1, Math.floor((pct / 100) * statuses.length));
-                    statusEl.textContent = statuses[idx] + " [" + pct + "%]";
-                }
-                frame++;
-                if (elapsed >= totalDuration) {
-                    clearInterval(animTimer);
-                    if (fadeTimer) clearInterval(fadeTimer);
-                    if (audio && !audio.paused) {
-                        audio.pause();
-                        audio.currentTime = 0;
-                    }
+            const loader = document.getElementById("globalGraphLoader");
+            const bar = document.getElementById("graphProgressFill");
+            const txt = document.getElementById("graphLoaderText");
+            const dur = 680;
+            const t0 = performance.now();
+            const iv = setInterval(() => {
+                const p = Math.min(100, Math.round(((performance.now() - t0) / dur) * 100));
+                if (bar) bar.style.width = p + "%";
+                if (txt) txt.textContent = "ANALYZING DATA [" + p + "%]";
+                if (p >= 100) {
+                    clearInterval(iv);
                     if (loader) {
                         loader.style.opacity = "0";
-                        setTimeout(() => { loader.style.display = "none"; }, 300);
+                        setTimeout(() => { loader.style.display = "none"; }, 260);
                     }
                 }
-            }, 95);
+            }, 40);
         })();
     </script>
 

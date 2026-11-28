@@ -121,7 +121,7 @@
                 } else {
                     await signInWithEmailAndPassword(auth, email, pass);
                 }
-                sessionStorage.setItem("abseo_just_logged_in", "1"); window.location.href = "/tools/topic-selection";
+                window.location.href = "/tools/keyword-research";
             } catch (err) {
                 showError(err);
                 submitBtn.disabled = false;
@@ -134,7 +134,7 @@
             googleBtn.disabled = true;
             try {
                 await signInWithGoogle();
-                sessionStorage.setItem("abseo_just_logged_in", "1"); window.location.href = "/tools/topic-selection";
+                window.location.href = "/tools/keyword-research";
             } catch (err) {
                 showError(err);
                 googleBtn.disabled = false;
@@ -143,4 +143,5 @@
     </script>
 </body>
 </html>
+
 

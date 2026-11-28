@@ -7,7 +7,7 @@
         <div style="font-size:11px;color:#8a8a8a;">ইউজার আইসোলেটেড ভল্ট // <span id="userUidLabel">UID লোড হচ্ছে...</span></div>
         <h1 style="margin:2px 0 0;font-size:18px;">সেটিংস, প্রজেক্ট ও ডাটাবেস কন্ট্রোল</h1>
     </div>
-    <a href="/tools/topic-selection" class="sharp-btn" style="text-decoration:none;">← টপিক সিলেকশনে ফিরুন</a>
+    <a href="/tools/keyword-research" class="sharp-btn" style="text-decoration:none;">← Keyword Research-এ ফিরুন</a>
 </div>
 
 <!-- ডাটাবেস স্ট্যাটাস -->
@@ -17,7 +17,7 @@
         <div id="statProjects" style="font-size:22px;font-weight:700;">—</div>
     </div>
     <div>
-        <div style="font-size:11px;color:#8a8a8a;">মোট সেভ করা ধাপ</div>
+        <div style="font-size:11px;color:#8a8a8a;">মোট কিওয়ার্ড</div>
         <div id="statSteps" style="font-size:22px;font-weight:700;">—</div>
     </div>
     <div>
@@ -329,7 +329,7 @@
 
         document.getElementById("userUidLabel").textContent = `${st.email || ""} (${st.uid || ""})`;
         document.getElementById("statProjects").textContent = st.projects;
-        document.getElementById("statSteps").textContent = st.steps;
+        document.getElementById("statSteps").textContent = st.keywords;
         document.getElementById("statWebsites").textContent = st.websites;
 
         renderProjectsBulkList(pr.projects || []);
@@ -427,5 +427,6 @@
     await loadAll();
 </script>
 {% endblock %}
+
 
 

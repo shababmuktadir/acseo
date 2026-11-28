@@ -15,7 +15,7 @@ const NICHE_FIELDS = [
     { key: "parent_topic", label: "Parent Topic (Auto from File)" },
     { key: "target_country", label: "Target Country (Comma Separated)" },
     { key: "target_region", label: "Target Region" },
-    { key: "target_language", label: "Target Language", options: ["Bengali", "English", "French", "Italian", "Hindi", "Arabic", "Spanish"] },
+    { key: "target_language", label: "Target Language", options: ["", "Bengali", "English", "French", "Italian", "Hindi", "Arabic", "Spanish"] },
     { key: "secondary_language", label: "Secondary Language", options: ["", "English", "Bengali", "French", "Italian", "Spanish"] },
     { key: "target_audience", label: "Target Audience (Comma Separated)" },
     { key: "audience_location", label: "Audience Location" },
@@ -86,13 +86,21 @@ function renderNicheForm() {
     NICHE_FIELDS.forEach((f) => {
         const box = document.createElement("div");
         const val = nf[f.key] ?? "";
+        const isEmpty = String(val).trim() === "";
+        const manualCls = isEmpty ? "needs-manual" : "";
+        const badgeHtml = isEmpty ? `<span class="manual-badge">Manual</span>` : "";
+
         if (f.options) {
-            box.innerHTML = `<label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">${f.label}</label>
-                <select class="sharp-input" data-nf="${f.key}">${f.options.map((o) => `<option value="${o}" ${o === val ? "selected" : ""}>${o || "—"}</option>`).join("")}</select>`;
+            box.innerHTML = `<label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">${f.label}${badgeHtml}</label>
+                <select class="sharp-input ${manualCls}" data-nf="${f.key}">${f.options.map((o) => `<option value="${o}" ${o === val ? "selected" : ""}>${o || "— ম্যানুয়ালি সিলেক্ট করুন —"}</option>`).join("")}</select>`;
         } else {
-            box.innerHTML = `<label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">${f.label}</label>
-                <input class="sharp-input" data-nf="${f.key}" value="${String(val).replace(/"/g, "&quot;")}" />`;
+            box.innerHTML = `<label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">${f.label}${badgeHtml}</label>
+                <input class="sharp-input ${manualCls}" data-nf="${f.key}" value="${String(val).replace(/"/g, "&quot;")}" placeholder="ফাইলে পাওয়া যায়নি — ম্যানুয়ালি দিন" />`;
         }
+        const ctrl = box.querySelector("[data-nf]");
+        ctrl.addEventListener("input", () => {
+            ctrl.classList.toggle("needs-manual", ctrl.value.trim() === "");
+        });
         grid.appendChild(box);
     });
 }
@@ -101,22 +109,22 @@ function renderDashboard() {
     const kws = CURRENT_DATA.keywords || [];
     const rising = kws.filter((k) => k.trend_category === "Rising").length;
     const breakout = kws.filter((k) => k.trend_category === "Breakout").length;
-    const golden = kws.filter((k) => k.kgr !== null && k.kgr <= 0.25 || k.kw_category === "Golden Ratio").length;
+    const golden = kws.filter((k) => (k.kgr !== null && k.kgr <= 0.25) || k.kw_category === "Golden Ratio").length;
     const lowKd = kws.filter((k) => k.kd !== null && k.kd <= 25).length;
     const highVol = kws.filter((k) => k.search_volume !== null && k.search_volume >= 1000).length;
     const bestOpp = kws.filter((k) => k.opportunity_score >= 80).length;
 
     const kpis = [
-        ["মোট ইউনিক কিওয়ার্ড", kws.length],
-        ["Golden Ratio (KGR)", golden],
-        ["Breakout Keywords", breakout],
-        ["Rising Keywords", rising],
-        ["Low KD (<=25)", lowKd],
-        ["High Volume (>=1k)", highVol],
-        ["Best Opportunity (80+)", bestOpp],
+        ["মোট ইউনিক কিওয়ার্ড", kws.length, "#ff5f1f"],
+        ["Golden Ratio (KGR)", golden, "#ff5f1f"],
+        ["Breakout Keywords", breakout, "#e50914"],
+        ["Rising Keywords", rising, "#ff5f1f"],
+        ["Low KD (<=25)", lowKd, "#e5e7eb"],
+        ["High Volume (>=1k)", highVol, "#e5e7eb"],
+        ["Best Opportunity (80+)", bestOpp, "#ff5f1f"],
     ];
     document.getElementById("krKpiGrid").innerHTML = kpis
-        .map(([l, v]) => `<div class="sketch-box" style="padding:12px;"><div style="font-size:11px;color:#888;">${l}</div><div style="font-size:20px;font-weight:700;">${v}</div></div>`)
+        .map(([l, v, col]) => `<div class="sketch-box" style="padding:12px;border-top:2px solid ${col};"><div style="font-size:11px;color:#9ca3af;">${l}</div><div style="font-size:20px;font-weight:700;color:${col};">${v}</div></div>`)
         .join("");
 
     if (typeof Chart === "undefined") return;
@@ -125,8 +133,8 @@ function renderDashboard() {
     if (CHART_CAT) CHART_CAT.destroy();
     CHART_CAT = new Chart(document.getElementById("chartCategory"), {
         type: "bar",
-        data: { labels: cats, datasets: [{ label: "Keywords", data: catCounts, backgroundColor: "#00ff66" }] },
-        options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#ccc" } }, y: { ticks: { color: "#ccc" } } } },
+        data: { labels: cats, datasets: [{ label: "Keywords", data: catCounts, backgroundColor: "#ff5f1f" }] },
+        options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#9ca3af" } }, y: { ticks: { color: "#9ca3af" } } } },
     });
 
     const buckets = [0, 0, 0, 0, 0];
@@ -141,8 +149,8 @@ function renderDashboard() {
     if (CHART_SCORE) CHART_SCORE.destroy();
     CHART_SCORE = new Chart(document.getElementById("chartScore"), {
         type: "bar",
-        data: { labels: ["0-19", "20-39", "40-59", "60-79", "80-100"], datasets: [{ label: "Count", data: buckets, backgroundColor: "#ffffff" }] },
-        options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#ccc" } }, y: { ticks: { color: "#ccc" } } } },
+        data: { labels: ["0-19", "20-39", "40-59", "60-79", "80-100"], datasets: [{ label: "Count", data: buckets, backgroundColor: ["#6b7280", "#9ca3af", "#e50914", "#ff5f1f", "#ff5f1f"] }] },
+        options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#9ca3af" } }, y: { ticks: { color: "#9ca3af" } } } },
     });
 }
 
@@ -158,62 +166,68 @@ function renderMasterTable() {
     });
 
     if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="14" style="padding:18px;text-align:center;color:#777;">কোনো কিওয়ার্ড নেই। ট্যাব ০১ থেকে ফাইল আপলোড বা ম্যানুয়ালি যোগ করুন।</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="14" style="padding:18px;text-align:center;color:#9ca3af;">কোনো কিওয়ার্ড নেই। ট্যাব ০১ থেকে ৪-সেগমেন্ট ফাইল আপলোড বা ম্যানুয়ালি যোগ করুন।</td></tr>`;
         return;
     }
 
     tbody.innerHTML = "";
     list.forEach((k, idx) => {
         const tr = document.createElement("tr");
-        tr.style.borderBottom = "1px solid #222";
+        tr.style.borderBottom = "1px solid #262930";
         const gSearch = `https://www.google.com/search?q=${encodeURIComponent(k.keyword)}`;
         const gAit = `https://www.google.com/search?q=${encodeURIComponent('allintitle:"' + k.keyword + '"')}`;
-        const kgrColor = k.kgr !== null && k.kgr <= 0.25 ? "#00ff66" : "#ccc";
+        const kgrColor = k.kgr !== null && k.kgr <= 0.25 ? "#ff5f1f" : "#9ca3af";
+
+        const mCls = (v) => (v === null || v === undefined || String(v).trim() === "" ? "needs-manual" : "");
 
         tr.innerHTML = `
-            <td style="padding:6px;border:1px solid #222;">${idx + 1}</td>
-            <td style="padding:6px;border:1px solid #222;min-width:170px;">
+            <td style="padding:6px;border:1px solid #262930;">${idx + 1}</td>
+            <td style="padding:6px;border:1px solid #262930;min-width:170px;">
                 <div style="font-weight:700;color:#fff;">${k.keyword}</div>
-                <div style="font-size:10px;color:#888;">${k.auto_class} | ${k.cluster_name}</div>
-                <div style="font-size:10px;color:#666;">Src: ${k.source_file}</div>
+                <div style="font-size:10px;color:#ff5f1f;">${k.auto_class} | ${k.cluster_name}</div>
+                <div style="font-size:10px;color:#9ca3af;">Src: ${k.source_file}</div>
             </td>
-            <td style="padding:6px;border:1px solid #222;">
+            <td style="padding:6px;border:1px solid #262930;">
                 <select class="sharp-input tbl-cat" style="padding:4px;font-size:11px;">
                     ${["PK", "SPK", "GUK", "WK", "Commercial", "Golden Ratio"].map((c) => `<option value="${c}" ${k.kw_category === c ? "selected" : ""}>${c}</option>`).join("")}
                 </select>
             </td>
-            <td style="padding:6px;border:1px solid #222;"><input type="number" min="1" class="sharp-input tbl-use" style="width:55px;padding:4px;" value="${k.usage_count || 1}" /></td>
-            <td style="padding:6px;border:1px solid #222;"><input class="sharp-input tbl-topic" style="width:140px;padding:4px;" value="${(k.assigned_topic || "").replace(/"/g, "&quot;")}" placeholder="টপিক লিখুন" /></td>
-            <td style="padding:6px;border:1px solid #222;"><input class="sharp-input tbl-link" style="width:140px;padding:4px;" value="${(k.source_link || "").replace(/"/g, "&quot;")}" placeholder="https://..." /></td>
-            <td style="padding:6px;border:1px solid #222;"><input type="number" class="sharp-input tbl-vol" style="width:72px;padding:4px;" value="${k.search_volume ?? ""}" placeholder="N/A" /></td>
-            <td style="padding:6px;border:1px solid #222;"><input type="number" step="0.1" class="sharp-input tbl-kd" style="width:58px;padding:4px;" value="${k.kd ?? ""}" placeholder="N/A" /></td>
-            <td style="padding:6px;border:1px solid #222;"><input type="number" class="sharp-input tbl-ait" style="width:65px;padding:4px;" value="${k.allintitle ?? ""}" placeholder="N/A" /></td>
-            <td style="padding:6px;border:1px solid #222;color:${kgrColor};">
+            <td style="padding:6px;border:1px solid #262930;"><input type="number" min="1" class="sharp-input tbl-use" style="width:55px;padding:4px;" value="${k.usage_count || 1}" /></td>
+            <td style="padding:6px;border:1px solid #262930;"><input class="sharp-input tbl-topic ${mCls(k.assigned_topic)}" style="width:140px;padding:4px;" value="${(k.assigned_topic || "").replace(/"/g, "&quot;")}" placeholder="টপিক দিন" /></td>
+            <td style="padding:6px;border:1px solid #262930;"><input class="sharp-input tbl-link ${mCls(k.source_link)}" style="width:140px;padding:4px;" value="${(k.source_link || "").replace(/"/g, "&quot;")}" placeholder="সোর্স লিংক দিন" /></td>
+            <td style="padding:6px;border:1px solid #262930;"><input type="number" class="sharp-input tbl-vol ${mCls(k.search_volume)}" style="width:72px;padding:4px;" value="${k.search_volume ?? ""}" placeholder="Manual" /></td>
+            <td style="padding:6px;border:1px solid #262930;"><input type="number" step="0.1" class="sharp-input tbl-kd ${mCls(k.kd)}" style="width:58px;padding:4px;" value="${k.kd ?? ""}" placeholder="Manual" /></td>
+            <td style="padding:6px;border:1px solid #262930;"><input type="number" class="sharp-input tbl-ait ${mCls(k.allintitle)}" style="width:65px;padding:4px;" value="${k.allintitle ?? ""}" placeholder="Manual" /></td>
+            <td style="padding:6px;border:1px solid #262930;color:${kgrColor};">
                 <strong>${k.kgr !== null ? k.kgr : "N/A"}</strong>
                 <div style="font-size:10px;">${k.kgr_status}</div>
             </td>
-            <td style="padding:6px;border:1px solid #222;font-size:10.5px;">
+            <td style="padding:6px;border:1px solid #262930;font-size:10.5px;">
                 <div>Idx: ${k.trends_interest ?? "N/A"}/100 | ${k.trend_growth !== null ? k.trend_growth + "%" : "N/A"}</div>
-                <div style="color:#00ff66;">${k.trend_category} (${k.trend_period})</div>
-                <div style="color:#888;">3M: ${k.forecast_3m}</div>
+                <div style="color:#ff5f1f;">${k.trend_category} (${k.trend_period})</div>
+                <div style="color:#9ca3af;">3M: ${k.forecast_3m}</div>
             </td>
-            <td style="padding:6px;border:1px solid #222;">
-                <strong>${k.opportunity_score}/100</strong>
-                <div style="font-size:10px;color:#aaa;">${k.score_rating}</div>
-                <div style="font-size:10px;color:#888;">Conf: ${k.confidence_score}%</div>
+            <td style="padding:6px;border:1px solid #262930;">
+                <strong style="color:#ff5f1f;">${k.opportunity_score}/100</strong>
+                <div style="font-size:10px;color:#e5e7eb;">${k.score_rating}</div>
+                <div style="font-size:10px;color:#9ca3af;">Conf: ${k.confidence_score}%</div>
             </td>
-            <td style="padding:6px;border:1px solid #222;font-size:10.5px;">
+            <td style="padding:6px;border:1px solid #262930;font-size:10.5px;">
                 <div>${k.target_country || "—"} | ${k.target_language || "—"}</div>
-                <div style="color:#888;">${k.target_audience || "—"}</div>
+                <div style="color:#9ca3af;">${k.target_audience || "—"}</div>
             </td>
-            <td style="padding:6px;border:1px solid #222;white-space:nowrap;">
-                <button class="sharp-btn tbl-save" style="padding:3px 7px;font-size:10px;">✓ Save</button>
+            <td style="padding:6px;border:1px solid #262930;white-space:nowrap;">
+                <button class="sharp-btn sharp-btn-primary tbl-save" style="padding:3px 7px;font-size:10px;">✓ Save</button>
                 <button class="sharp-btn tbl-ait-btn" style="padding:3px 7px;font-size:10px;" title="SerpApi Allintitle চেক">⚡ AIT</button>
                 <a href="${gAit}" target="_blank" rel="noopener" class="sharp-btn" style="padding:3px 6px;font-size:10px;text-decoration:none;">G-AIT↗</a>
                 <a href="${gSearch}" target="_blank" rel="noopener" class="sharp-btn" style="padding:3px 6px;font-size:10px;text-decoration:none;">G↗</a>
-                <button class="sharp-btn tbl-del" style="padding:3px 6px;font-size:10px;border-color:#ff4d4d;color:#ff5555;">✕</button>
+                <button class="sharp-btn sharp-btn-danger tbl-del" style="padding:3px 6px;font-size:10px;">✕</button>
             </td>
         `;
+
+        tr.querySelectorAll("input.needs-manual").forEach((inp) => {
+            inp.addEventListener("input", () => inp.classList.toggle("needs-manual", inp.value.trim() === ""));
+        });
 
         tr.querySelector(".tbl-save").onclick = async () => {
             const toNum = (v) => (v === "" ? null : Number(v));
@@ -315,15 +329,28 @@ function bindEvents() {
         await loadProjects();
     };
 
+    // ৪-সেগমেন্ট আপলোড হ্যান্ডলার
     document.getElementById("krUploadBtn").onclick = async () => {
-        const files = document.getElementById("krFileInput").files;
-        if (!CURRENT_PID || !files.length) return alert("অন্তত একটি ফাইল সিলেক্ট করুন।");
-        const status = document.getElementById("krUploadStatus");
-        status.textContent = "ফাইল পার্স ও অ্যানালাইসিস হচ্ছে...";
-
+        if (!CURRENT_PID) return alert("প্রথমে একটি প্রজেক্ট তৈরি বা সিলেক্ট করুন।");
+        const segMap = [
+            ["interest_over_time_files", document.getElementById("segTimelineInput").files],
+            ["interest_by_region_files", document.getElementById("segRegionInput").files],
+            ["related_topics_files", document.getElementById("segTopicsInput").files],
+            ["related_queries_files", document.getElementById("segQueriesInput").files],
+        ];
         const fd = new FormData();
         fd.append("trend_period", document.getElementById("uploadTrendPeriod").value);
-        for (const f of files) fd.append("files", f);
+        let fileCount = 0;
+        for (const [field, fileList] of segMap) {
+            for (const f of fileList) {
+                fd.append(field, f);
+                fileCount++;
+            }
+        }
+        if (!fileCount) return alert("৪টি সেগমেন্টের যেকোনো একটিতে অন্তত ১টি ফাইল সিলেক্ট করুন।");
+
+        const status = document.getElementById("krUploadStatus");
+        status.textContent = `${fileCount}টি সেগমেন্ট ফাইল পার্স ও অ্যানালাইসিস হচ্ছে...`;
 
         const auth = await initFirebaseAuth();
         const token = await auth.currentUser.getIdToken();
@@ -333,7 +360,8 @@ function bindEvents() {
             body: fd,
         });
         const out = await res.json();
-        status.textContent = `✓ সফল! মোট: ${out.total_extracted} | নতুন: ${out.added} | মার্জড ডুপ্লিকেট: ${out.merged_duplicates}`;
+        status.textContent = `✓ সফল! মোট এক্সট্র্যাক্ট: ${out.total_extracted} | নতুন: ${out.added} | ডুপ্লিকেট মার্জ: ${out.merged_duplicates}`;
+        ["segTimelineInput", "segRegionInput", "segTopicsInput", "segQueriesInput"].forEach((id) => (document.getElementById(id).value = ""));
         await loadProjectDetail(CURRENT_PID);
     };
 
@@ -381,7 +409,10 @@ function bindEvents() {
         if (!w) return;
         const setVal = (k, v) => {
             const el = document.querySelector(`[data-nf="${k}"]`);
-            if (el) el.value = v || "";
+            if (el) {
+                el.value = v || "";
+                el.classList.toggle("needs-manual", el.value.trim() === "");
+            }
         };
         setVal("website_name", w.website_name);
         setVal("website_url", w.website_url);

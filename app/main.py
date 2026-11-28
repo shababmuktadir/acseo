@@ -6,7 +6,6 @@ from pydantic import BaseModel
 
 from app.config import settings
 from app.tools.registry import TOOLS_REGISTRY
-from app.tools.topic_selection.router import router as topic_selection_router
 from app.tools.keyword_research.router import router as keyword_research_router
 from app.settings_router import router as settings_router
 
@@ -15,7 +14,6 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
 app.include_router(keyword_research_router)
-app.include_router(topic_selection_router)
 app.include_router(settings_router)
 
 class EmailGateCheck(BaseModel):
@@ -56,14 +54,6 @@ async def keyword_research_page(request: Request):
         request=request,
         name="tools/keyword_research.html",
         context={"tools": TOOLS_REGISTRY, "active_slug": "keyword-research"},
-    )
-
-@app.get("/tools/topic-selection", response_class=HTMLResponse)
-async def topic_selection_page(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="tools/topic_selection.html",
-        context={"tools": TOOLS_REGISTRY, "active_slug": "topic-selection"},
     )
 
 @app.get("/settings", response_class=HTMLResponse)

@@ -243,7 +243,11 @@ async def save_niche_form(project_id: str, payload: NicheFormSave, user: dict = 
 async def upload_keyword_files(
     project_id: str,
     trend_period: str = Form(default="Past 12 Months"),
-    files: List[UploadFile] = File(...),
+    interest_over_time_files: List[UploadFile] = File(default=[]),
+    interest_by_region_files: List[UploadFile] = File(default=[]),
+    related_topics_files: List[UploadFile] = File(default=[]),
+    related_queries_files: List[UploadFile] = File(default=[]),
+    files: List[UploadFile] = File(default=[]),
     user: dict = Depends(verify_user),
 ):
     await ensure_tenant_schema()
@@ -255,36 +259,51 @@ async def upload_keyword_files(
     niche_form = json.loads(prows[0].get("niche_form_json") or "{}")
     niche_form["trend_period"] = trend_period
 
+    segment_batches = [
+        ("interest_over_time", interest_over_time_files),
+        ("interest_by_region", interest_by_region_files),
+        ("related_topics", related_topics_files),
+        ("related_queries", related_queries_files),
+        ("related_queries", files),
+    ]
+
     total_rows = 0
     added = 0
     merged = 0
-    agg_meta = {"sub_niches": set(), "topics": set(), "countries": set(), "languages": set(), "audiences": set()}
+    agg_meta = {"sub_niches": set(), "topics": set(), "countries": set(), "regions": set(), "languages": set(), "audiences": set()}
 
-    for f in files:
-        content = await f.read()
-        rows, meta = parse_uploaded_file(f.filename or "upload.csv", content)
-        total_rows += len(rows)
-        agg_meta["sub_niches"].update(meta["detected_sub_niches"])
-        agg_meta["topics"].update(meta["detected_topics"])
-        agg_meta["countries"].update(meta["detected_countries"])
-        agg_meta["languages"].update(meta["detected_languages"])
-        agg_meta["audiences"].update(meta["detected_audiences"])
-        if meta["min_growth"] is not None and not niche_form.get("min_growth"):
-            niche_form["min_growth"] = str(meta["min_growth"])
+    for seg_key, file_list in segment_batches:
+        for f in file_list:
+            if not f or not f.filename:
+                continue
+            content = await f.read()
+            if not content:
+                continue
+            rows, meta = parse_uploaded_file(f.filename, content, segment=seg_key)
+            total_rows += len(rows)
+            agg_meta["sub_niches"].update(meta["detected_sub_niches"])
+            agg_meta["topics"].update(meta["detected_topics"])
+            agg_meta["countries"].update(meta["detected_countries"])
+            agg_meta["regions"].update(meta["detected_regions"])
+            agg_meta["languages"].update(meta["detected_languages"])
+            agg_meta["audiences"].update(meta["detected_audiences"])
+            if meta["min_growth"] is not None and not niche_form.get("min_growth"):
+                niche_form["min_growth"] = str(meta["min_growth"])
 
-        for r in rows:
-            r["trend_period"] = trend_period
-            is_new = await _insert_or_merge_keyword(project_id, uid, r, niche_form)
-            if is_new: added += 1
-            else: merged += 1
+            for r in rows:
+                r["trend_period"] = trend_period
+                is_new = await _insert_or_merge_keyword(project_id, uid, r, niche_form)
+                if is_new: added += 1
+                else: merged += 1
 
-    # Auto-fill Niche Form from uploaded files
     if agg_meta["sub_niches"] and not niche_form.get("sub_niche"):
         niche_form["sub_niche"] = ", ".join(sorted(agg_meta["sub_niches"])[:5])
     if agg_meta["topics"] and not niche_form.get("parent_topic"):
         niche_form["parent_topic"] = sorted(agg_meta["topics"])[0]
     if agg_meta["countries"] and not niche_form.get("target_country"):
         niche_form["target_country"] = ", ".join(sorted(agg_meta["countries"])[:5])
+    if agg_meta["regions"] and not niche_form.get("target_region"):
+        niche_form["target_region"] = ", ".join(sorted(agg_meta["regions"])[:5])
     if agg_meta["languages"]:
         niche_form["target_language"] = sorted(agg_meta["languages"])[0]
     if agg_meta["audiences"] and not niche_form.get("target_audience"):
@@ -538,3 +557,4 @@ async def export_keywords(project_id: str, fmt: str, user: dict = Depends(verify
         media_type="text/csv; charset=utf-8",
         headers={"Content-Disposition": f'attachment; filename="{project_id}_keywords.csv"'},
     )
+

@@ -2,57 +2,80 @@
 {% block title %}ABSEO // Keyword Research Engine{% endblock %}
 
 {% block content %}
-<div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+<div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-left:4px solid #ff5f1f;">
     <div>
-        <div style="font-size:11px;color:#8a8a8a;">টুল ০১ // MULTI-FILE UPLOAD, GOOGLE TRENDS, KGR & 100-POINT SCORING</div>
-        <h1 style="margin:2px 0 0;font-size:18px;">Keyword Research</h1>
+        <div style="font-size:11px;color:#9ca3af;">৪-সেগমেন্ট GOOGLE TRENDS, KGR GOLDEN RATIO & 100-POINT SCORING</div>
+        <h1 style="margin:2px 0 0;font-size:18px;color:#ffffff;">Keyword Research</h1>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
         <select id="krProjectSelect" class="sharp-input" style="width:240px;"></select>
-        <button id="krNewProjectBtn" class="sharp-btn">+ নতুন প্রজেক্ট</button>
-        <button id="krDeleteProjectBtn" class="sharp-btn" style="border-color:#ff4d4d;color:#ff5555;">🗑 ডিলিট</button>
+        <button id="krNewProjectBtn" class="sharp-btn sharp-btn-primary">+ নতুন প্রজেক্ট</button>
+        <button id="krDeleteProjectBtn" class="sharp-btn sharp-btn-danger">🗑 ডিলিট</button>
     </div>
 </div>
 
 <!-- ট্যাব নেভিগেশন -->
 <div class="mode-tabs" style="margin-bottom:14px;">
-    <button class="mode-tab active" data-tab="upload">০১ // আপলোড ও ডিসকভারি</button>
+    <button class="mode-tab active" data-tab="upload">০১ // ৪-সেগমেন্ট আপলোড ও ডিসকভারি</button>
     <button class="mode-tab" data-tab="niche">০২ // Niche ও Targeting ফর্ম</button>
     <button class="mode-tab" data-tab="dashboard">০৩ // ড্যাশবোর্ড ও চার্ট</button>
     <button class="mode-tab" data-tab="master">০৪ // ফাইনাল এডিটেবল টেবিল [<span id="kwTotalBadge">0</span>]</button>
 </div>
 
-<!-- ট্যাব ১: মাল্টি-ফাইল আপলোড, ম্যানুয়াল ক্যাটাগরি পেস্ট ও অটো-ডিসকভারি -->
+<!-- ট্যাব ১: ৪-সেগমেন্ট Google Trends ফাইল আপলোড, ডিসকভারি ও ম্যানুয়াল পেস্ট -->
 <div id="tab-upload">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
-        <!-- Multi-file Upload -->
-        <div class="sketch-box" style="padding:16px;">
-            <div style="font-size:11px;color:#888;">MULTI-FILE EXTRACTION (CSV, XLSX, XLS, TXT)</div>
-            <h2 style="margin:2px 0 10px;font-size:16px;">Google Trends / SEO ফাইল আপলোড</h2>
-            <div style="display:grid;gap:10px;">
-                <div>
-                    <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">Trend Analysis Period</label>
-                    <select id="uploadTrendPeriod" class="sharp-input">
-                        <option value="Past 24 Hours">Past 24 Hours</option>
-                        <option value="Past 7 Days">Past 7 Days</option>
-                        <option value="Past 6 Months">Past 6 Months</option>
-                        <option value="Past 12 Months" selected>Past 12 Months</option>
-                        <option value="Custom Date Range">Custom Date Range</option>
-                    </select>
-                </div>
-                <div>
-                    <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">একাধিক ফাইল সিলেক্ট করুন (.csv, .xlsx, .xls, .txt)</label>
-                    <input id="krFileInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" class="sharp-input" />
-                </div>
-                <button id="krUploadBtn" class="sharp-btn sharp-btn-primary">⚡ আপলোড ও অটো-অ্যানালাইসিস করুন</button>
-                <div id="krUploadStatus" style="font-size:12px;color:#00ff66;"></div>
+    <div class="sketch-box" style="padding:16px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+            <div>
+                <div style="font-size:11px;color:#ff5f1f;">4-SEGMENT GOOGLE TRENDS & SEO FILE UPLOADER</div>
+                <h2 style="margin:2px 0 0;font-size:16px;">৪টি সেগমেন্টের ফাইল আলাদা করে আপলোড করুন (.CSV / .XLSX / .XLS / .TXT)</h2>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                <label style="font-size:11px;color:#9ca3af;">Trend Period:</label>
+                <select id="uploadTrendPeriod" class="sharp-input" style="width:180px;">
+                    <option value="Past 24 Hours">Past 24 Hours</option>
+                    <option value="Past 7 Days">Past 7 Days</option>
+                    <option value="Past 6 Months">Past 6 Months</option>
+                    <option value="Past 12 Months" selected>Past 12 Months</option>
+                    <option value="Custom Date Range">Custom Date Range</option>
+                </select>
             </div>
         </div>
 
+        <div class="segment-upload-grid">
+            <div class="segment-card">
+                <div style="font-size:11px;color:#ff5f1f;font-weight:700;margin-bottom:4px;">SEGMENT 01 // INTEREST OVER TIME</div>
+                <div style="font-size:11px;color:#9ca3af;margin-bottom:8px;">Google Trends Timeline CSV/XLSX (Historical Growth ও Forecast)</div>
+                <input id="segTimelineInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" class="sharp-input" />
+            </div>
+            <div class="segment-card seg-red">
+                <div style="font-size:11px;color:#e50914;font-weight:700;margin-bottom:4px;">SEGMENT 02 // INTEREST BY REGION</div>
+                <div style="font-size:11px;color:#9ca3af;margin-bottom:8px;">GeoMap / Country & Subregion CSV (Target Country ও Region অটো-ফিল)</div>
+                <input id="segRegionInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" class="sharp-input" />
+            </div>
+            <div class="segment-card">
+                <div style="font-size:11px;color:#ff5f1f;font-weight:700;margin-bottom:4px;">SEGMENT 03 // RELATED TOPICS</div>
+                <div style="font-size:11px;color:#9ca3af;margin-bottom:8px;">Related Topics Top & Rising CSV (Sub-Niche ও Parent Topic অটো-ফিল)</div>
+                <input id="segTopicsInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" class="sharp-input" />
+            </div>
+            <div class="segment-card seg-red">
+                <div style="font-size:11px;color:#e50914;font-weight:700;margin-bottom:4px;">SEGMENT 04 // RELATED QUERIES</div>
+                <div style="font-size:11px;color:#9ca3af;margin-bottom:8px;">Related Queries / SEO Keyword Sheet (Top, Rising, Breakout, Vol, KD)</div>
+                <input id="segQueriesInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" class="sharp-input" />
+            </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+            <span id="krUploadStatus" style="font-size:12px;color:#ff5f1f;"></span>
+            <button id="krUploadBtn" class="sharp-btn sharp-btn-primary">⚡ সব সেগমেন্ট আপলোড ও অটো-অ্যানালাইসিস করুন</button>
+        </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
         <!-- Auto Discovery -->
         <div class="sketch-box" style="padding:16px;">
-            <div style="font-size:11px;color:#888;">AUTO KEYWORD DISCOVERY (GOOGLE AUTOCOMPLETE)</div>
-            <h2 style="margin:2px 0 10px;font-size:16px;">সিড কিওয়ার্ড থেকে অটো-জেনারেট</h2>
+            <div style="font-size:11px;color:#9ca3af;">AUTO KEYWORD DISCOVERY (GOOGLE AUTOCOMPLETE)</div>
+            <h2 style="margin:2px 0 10px;font-size:15px;">সিড কিওয়ার্ড থেকে অটো-জেনারেট</h2>
             <div style="display:grid;gap:10px;">
                 <input id="discSeedInput" class="sharp-input" placeholder="সিড কিওয়ার্ড লিখুন (যেমন: বীজগণিতের সূত্র / fine art)" />
                 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
@@ -68,38 +91,40 @@
                     </select>
                 </div>
                 <button id="krDiscoverBtn" class="sharp-btn sharp-btn-primary">🔍 অটো কিওয়ার্ড সংগ্রহ করুন</button>
-                <div id="krDiscoverStatus" style="font-size:12px;color:#00ff66;"></div>
+                <div id="krDiscoverStatus" style="font-size:12px;color:#ff5f1f;"></div>
             </div>
         </div>
-    </div>
 
-    <!-- Category-wise Manual Paste -->
-    <div class="sketch-box" style="padding:16px;margin-top:14px;">
-        <div style="font-size:11px;color:#888;">MANUAL CATEGORY-WISE ENTRY (COMMA / TAB / SPACE / NEWLINE)</div>
-        <h2 style="margin:2px 0 10px;font-size:16px;">ক্যাটাগরি অনুযায়ী কিওয়ার্ড পেস্ট করুন</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px;">
-            <select id="manCategory" class="sharp-input">
-                <option value="PK">Primary Keyword (PK)</option>
-                <option value="SPK">Secondary Primary (SPK)</option>
-                <option value="GUK" selected>General Usage (GUK)</option>
-                <option value="WK">WH Keyword (WK)</option>
-                <option value="Commercial">Commercial Keyword</option>
-                <option value="Golden Ratio">Golden Ratio (KGR)</option>
-            </select>
-            <select id="manSeparator" class="sharp-input">
-                <option value="auto">Auto (Comma/Tab/Newline)</option>
-                <option value="comma">Comma Separated</option>
-                <option value="tab">Tab Separated</option>
-                <option value="space">Space Separated</option>
-            </select>
-            <input id="manUsage" type="number" min="1" value="2" class="sharp-input" placeholder="কতবার ব্যবহার হবে" />
-            <input id="manTopic" class="sharp-input" placeholder="কোন টপিকে ব্যবহার হবে" />
-            <input id="manSourceLink" type="url" class="sharp-input" placeholder="ওপেন সোর্স তথ্য লিংক" />
-        </div>
-        <textarea id="manPasteArea" rows="4" class="sharp-textarea" placeholder="এখানে কমা, ট্যাব, স্পেস বা নতুন লাইনে কিওয়ার্ড পেস্ট করুন..."></textarea>
-        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
-            <span id="manPasteStatus" style="font-size:12px;color:#00ff66;"></span>
-            <button id="manPasteBtn" class="sharp-btn sharp-btn-primary">+ কিওয়ার্ড টেবিলে যোগ করুন</button>
+        <!-- Category-wise Manual Paste -->
+        <div class="sketch-box" style="padding:16px;">
+            <div style="font-size:11px;color:#9ca3af;">MANUAL CATEGORY-WISE ENTRY (COMMA / TAB / SPACE)</div>
+            <h2 style="margin:2px 0 10px;font-size:15px;">ক্যাটাগরি অনুযায়ী কিওয়ার্ড পেস্ট করুন</h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr 80px;gap:8px;margin-bottom:8px;">
+                <select id="manCategory" class="sharp-input">
+                    <option value="PK">PK (Primary)</option>
+                    <option value="SPK">SPK (Secondary)</option>
+                    <option value="GUK" selected>GUK (General)</option>
+                    <option value="WK">WK (WH Question)</option>
+                    <option value="Commercial">Commercial</option>
+                    <option value="Golden Ratio">Golden Ratio (KGR)</option>
+                </select>
+                <select id="manSeparator" class="sharp-input">
+                    <option value="auto">Auto (Comma/Tab/Line)</option>
+                    <option value="comma">Comma Separated</option>
+                    <option value="tab">Tab Separated</option>
+                    <option value="space">Space Separated</option>
+                </select>
+                <input id="manUsage" type="number" min="1" value="2" class="sharp-input" title="কতবার ব্যবহার হবে" />
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                <input id="manTopic" class="sharp-input" placeholder="কোন টপিকে ব্যবহার হবে" />
+                <input id="manSourceLink" type="url" class="sharp-input" placeholder="ওপেন সোর্স তথ্য লিংক" />
+            </div>
+            <textarea id="manPasteArea" rows="3" class="sharp-textarea" placeholder="কমা, ট্যাব, স্পেস বা নতুন লাইনে কিওয়ার্ড পেস্ট করুন..."></textarea>
+            <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+                <span id="manPasteStatus" style="font-size:12px;color:#ff5f1f;"></span>
+                <button id="manPasteBtn" class="sharp-btn sharp-btn-primary">+ টেবিলে যোগ করুন</button>
+            </div>
         </div>
     </div>
 </div>
@@ -107,10 +132,10 @@
 <!-- ট্যাব ২: Auto-Fill Niche ও Targeting Input Form -->
 <div id="tab-niche" style="display:none;">
     <div class="sketch-box" style="padding:18px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #2b2b2b;padding-bottom:12px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #32363f;padding-bottom:12px;margin-bottom:14px;">
             <div>
-                <div style="font-size:11px;color:#888;">AUTO-FILLED FROM WEBSITE CONFIG & UPLOADED FILES</div>
-                <h2 style="margin:2px 0 0;font-size:16px;">Niche ও Targeting ফর্ম (Edit / Approve / Save)</h2>
+                <div style="font-size:11px;color:#9ca3af;">ফাইল/কনফিগ থেকে না পাওয়া ঘরগুলো <span class="manual-badge">Highlighted Grey</span> থাকবে — ম্যানুয়ালি পূরণ করুন</div>
+                <h2 style="margin:4px 0 0;font-size:16px;">Niche ও Targeting ফর্ম (Edit / Approve / Save)</h2>
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
                 <select id="krWebsiteConfigPicker" class="sharp-input" style="width:220px;"></select>
@@ -118,7 +143,7 @@
             </div>
         </div>
         <div id="nicheFormGrid" class="form-grid"></div>
-        <div id="nicheFormStatus" style="font-size:12px;color:#00ff66;margin-top:10px;"></div>
+        <div id="nicheFormStatus" style="font-size:12px;color:#ff5f1f;margin-top:10px;"></div>
     </div>
 </div>
 
@@ -127,11 +152,11 @@
     <div id="krKpiGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px;"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
         <div class="sketch-box" style="padding:14px;">
-            <div style="font-size:12px;color:#aaa;margin-bottom:8px;">ক্যাটাগরি ও Golden Ratio ডিস্ট্রিবিউশন</div>
+            <div style="font-size:12px;color:#9ca3af;margin-bottom:8px;">ক্যাটাগরি ও Golden Ratio ডিস্ট্রিবিউশন</div>
             <canvas id="chartCategory" height="210"></canvas>
         </div>
         <div class="sketch-box" style="padding:14px;">
-            <div style="font-size:12px;color:#aaa;margin-bottom:8px;">Opportunity Score ডিস্ট্রিবিউশন (0–100)</div>
+            <div style="font-size:12px;color:#9ca3af;margin-bottom:8px;">Opportunity Score ডিস্ট্রিবিউশন (0–100)</div>
             <canvas id="chartScore" height="210"></canvas>
         </div>
     </div>
@@ -151,6 +176,7 @@
                 <option value="Commercial">Commercial</option>
                 <option value="Golden Ratio">Golden Ratio (KGR)</option>
             </select>
+            <span style="font-size:11px;color:#9ca3af;">* Grey ঘরগুলো ফাইল থেকে পাওয়া যায়নি (ম্যানুয়ালি পূরণ করুন)</span>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <button id="expCsvBtn" class="sharp-btn sharp-btn-primary">⬇ Export CSV</button>
@@ -163,21 +189,21 @@
     <div class="sketch-box" style="padding:10px;overflow-x:auto;">
         <table style="width:100%;border-collapse:collapse;font-size:11.5px;min-width:1480px;">
             <thead>
-                <tr style="background:#111;text-align:left;">
-                    <th style="padding:8px;border:1px solid #2b2b2b;">#</th>
-                    <th style="padding:8px;border:1px solid #2b2b2b;">Keyword & Cluster</th>
-                    <th style="padding:8px;border:1px solid #2b2b2b;">Category</th>
-                    <th style="padding:8px;border:1px solid #2b2b2b;">Use Count</th>
-                    <th style="padding:8px;border:1px solid #2b2b2b;">Assigned Topic</th>
-                    <th style="padding:8px;border:1px solid #2b2b2b;">Open Source Link</th>
-                    <th style="padding:8px;border:1px solid #2b2b2b;">Volume</th>
-                    <th style="padding:8px;border:1px solid #2b2b2b;">KD</th>
-                    <th style="padding:8px;border:1px solid #2b2b2b;">Allintitle</th>
-                    <th style="padding:8px;border:1px solid #2b2b2b;">KGR (Golden Ratio)</th>
-                    <th style="padding:8px;border:1px solid #2b2b2b;">Trends (0-100) & Forecast</th>
-                    <th style="padding:8px;border:1px solid #2b2b2b;">Score & Conf.</th>
-                    <th style="padding:8px;border:1px solid #2b2b2b;">Country / Lang / Audience</th>
-                    <th style="padding:8px;border:1px solid #2b2b2b;">Verify & Actions</th>
+                <tr style="background:#1d2026;text-align:left;color:#ff5f1f;">
+                    <th style="padding:8px;border:1px solid #32363f;">#</th>
+                    <th style="padding:8px;border:1px solid #32363f;">Keyword & Cluster</th>
+                    <th style="padding:8px;border:1px solid #32363f;">Category</th>
+                    <th style="padding:8px;border:1px solid #32363f;">Use Count</th>
+                    <th style="padding:8px;border:1px solid #32363f;">Assigned Topic</th>
+                    <th style="padding:8px;border:1px solid #32363f;">Open Source Link</th>
+                    <th style="padding:8px;border:1px solid #32363f;">Volume</th>
+                    <th style="padding:8px;border:1px solid #32363f;">KD</th>
+                    <th style="padding:8px;border:1px solid #32363f;">Allintitle</th>
+                    <th style="padding:8px;border:1px solid #32363f;">KGR (Golden Ratio)</th>
+                    <th style="padding:8px;border:1px solid #32363f;">Trends (0-100) & Forecast</th>
+                    <th style="padding:8px;border:1px solid #32363f;">Score & Conf.</th>
+                    <th style="padding:8px;border:1px solid #32363f;">Country / Lang / Audience</th>
+                    <th style="padding:8px;border:1px solid #32363f;">Verify & Actions</th>
                 </tr>
             </thead>
             <tbody id="masterTableBody"></tbody>
@@ -188,7 +214,7 @@
 <!-- নতুন প্রজেক্ট মডাল -->
 <div id="krNewProjModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:460px;">
-        <h3 style="margin-top:0;border-bottom:1px solid #2b2b2b;padding-bottom:10px;">নতুন Keyword Research প্রজেক্ট</h3>
+        <h3 style="margin-top:0;border-bottom:1px solid #32363f;padding-bottom:10px;color:#ff5f1f;">নতুন Keyword Research প্রজেক্ট</h3>
         <div style="display:grid;gap:10px;margin-bottom:14px;">
             <select id="krModalSitePicker" class="sharp-input"></select>
             <input id="krNpTitle" class="sharp-input" placeholder="প্রজেক্টের নাম *" />
@@ -207,5 +233,5 @@
 
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script type="module" src="/static/js/keyword_research.js?v=1"></script>
+<script type="module" src="/static/js/keyword_research.js?v=2"></script>
 {% endblock %}
