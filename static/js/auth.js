@@ -1,5 +1,14 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+import {
+    getAuth,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    updateProfile,
+    GoogleAuthProvider,
+    signInWithPopup,
+    onAuthStateChanged,
+    signOut,
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
 let authPromise = null;
 
@@ -20,13 +29,20 @@ export function initFirebaseAuth() {
         const res = await fetch("/api/auth/public-config");
         const cfg = await res.json();
         if (!cfg.apiKey || !cfg.authDomain || !cfg.projectId) {
-            showAuthBanner("Firebase Env Vars missing on Render (FIREBASE_API_KEY / FIREBASE_AUTH_DOMAIN / FIREBASE_PROJECT_ID).");
+            showAuthBanner("Firebase Env Vars missing on Render.");
             throw new Error("Missing Firebase configuration");
         }
         const app = getApps().length ? getApp() : initializeApp(cfg);
         return getAuth(app);
     })();
     return authPromise;
+}
+
+export async function signInWithGoogle() {
+    const auth = await initFirebaseAuth();
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+    return signInWithPopup(auth, provider);
 }
 
 export async function requireAdminSession() {
@@ -66,4 +82,4 @@ export async function apiFetch(url, options = {}) {
     return resp;
 }
 
-export { signInWithEmailAndPassword, signOut };
+export { signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile, signOut };

@@ -3,106 +3,143 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ABSEO // অ্যাডমিন লগইন</title>
+    <title>ABSEO // লগইন ও সাইন আপ</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/static/css/brutal.css" />
 </head>
 <body style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
-    <div class="sketch-box" style="width:100%;max-width:420px;padding:28px;">
-        <div style="display:flex;align-items:center;gap:14px;border-bottom:1px solid #2b2b2b;padding-bottom:16px;margin-bottom:20px;">
-            <img src="/static/logo-abseo.svg" alt="ABSEO লোগো" style="width:48px;height:64px;display:block;flex-shrink:0;" />
+    <div class="sketch-box" style="width:100%;max-width:440px;padding:28px;">
+        <div style="display:flex;align-items:center;gap:14px;border-bottom:1px solid #2b2b2b;padding-bottom:16px;margin-bottom:18px;">
+            <img src="/static/logo-abseo.svg" alt="ABSEO লোগো" style="width:46px;height:60px;display:block;flex-shrink:0;" />
             <div>
-                <div style="font-size:11px;color:#8a8a8a;letter-spacing:0.06em;">প্রাইভেট এসইও ওয়ার্কস্পেস</div>
-                <h1 style="margin:4px 0 0;font-size:20px;">ABSEO // অ্যাডমিন লগইন</h1>
+                <div style="font-size:11px;color:#8a8a8a;">মাল্টি-ইউজার এসইও ওয়ার্কস্পেস</div>
+                <h1 style="margin:4px 0 0;font-size:20px;">ABSEO অ্যাকাউন্ট</h1>
             </div>
         </div>
 
-        <form id="loginForm" autocomplete="off">
+        <!-- ট্যাব সুইচার -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:18px;">
+            <button id="tabLogin" type="button" class="sharp-btn sharp-btn-primary">লগইন</button>
+            <button id="tabSignup" type="button" class="sharp-btn">নতুন অ্যাকাউন্ট</button>
+        </div>
+
+        <form id="authForm" autocomplete="on">
+            <div id="nameWrap" style="display:none;margin-bottom:14px;">
+                <label style="display:block;font-size:12px;color:#aaa;margin-bottom:6px;">আপনার নাম</label>
+                <input id="nameInput" type="text" class="sharp-input" placeholder="পূর্ণ নাম লিখুন" />
+            </div>
+
             <div style="margin-bottom:14px;">
-                <label style="display:block;font-size:12px;color:#aaa;margin-bottom:6px;">অনুমোদিত ইমেইল</label>
-                <input id="emailInput" type="email" class="sharp-input" placeholder="আপনার অনুমোদিত ইমেইল লিখুন" required />
-                <div id="emailGateStatus" style="font-size:11px;margin-top:5px;color:#666;">লক করা আছে — ইমেইল যাচাই প্রয়োজন</div>
+                <label style="display:block;font-size:12px;color:#aaa;margin-bottom:6px;">ইমেইল</label>
+                <input id="emailInput" type="email" class="sharp-input" placeholder="example@gmail.com" required />
             </div>
 
             <div style="margin-bottom:18px;">
-                <label style="display:block;font-size:12px;color:#aaa;margin-bottom:6px;">পাসওয়ার্ড</label>
-                <input id="passwordInput" type="password" class="sharp-input" placeholder="পাসওয়ার্ড লিখুন" required />
+                <label style="display:block;font-size:12px;color:#aaa;margin-bottom:6px;">পাসওয়ার্ড (সর্বনিম্ন ৬ অক্ষর)</label>
+                <input id="passwordInput" type="password" class="sharp-input" placeholder="পাসওয়ার্ড লিখুন" minlength="6" required />
             </div>
 
             <div id="errorBox" style="display:none;border:1px solid #ff4d4d;color:#ff4d4d;padding:8px 10px;margin-bottom:14px;font-size:12px;"></div>
 
-            <button id="submitBtn" type="submit" class="sharp-btn sharp-btn-primary" style="width:100%;" disabled>
+            <button id="submitBtn" type="submit" class="sharp-btn sharp-btn-primary" style="width:100%;">
                 লগইন করুন
             </button>
         </form>
+
+        <div style="display:flex;align-items:center;gap:10px;margin:16px 0;color:#666;font-size:11px;">
+            <span style="flex:1;height:1px;background:#2b2b2b;"></span>
+            <span>অথবা</span>
+            <span style="flex:1;height:1px;background:#2b2b2b;"></span>
+        </div>
+
+        <button id="googleAuthBtn" type="button" class="sharp-btn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;">
+            <span style="font-weight:700;font-size:15px;">G</span>
+            <span>Google দিয়ে সাইন আপ / লগইন করুন</span>
+        </button>
     </div>
 
     <script type="module">
-        import { initFirebaseAuth, signInWithEmailAndPassword } from "/static/js/auth.js";
+        import {
+            initFirebaseAuth,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            updateProfile,
+            signInWithGoogle,
+        } from "/static/js/auth.js";
 
+        let mode = "login";
+        const tabLogin = document.getElementById("tabLogin");
+        const tabSignup = document.getElementById("tabSignup");
+        const nameWrap = document.getElementById("nameWrap");
+        const nameInput = document.getElementById("nameInput");
         const emailInput = document.getElementById("emailInput");
         const passwordInput = document.getElementById("passwordInput");
         const submitBtn = document.getElementById("submitBtn");
-        const gateStatus = document.getElementById("emailGateStatus");
+        const googleBtn = document.getElementById("googleAuthBtn");
         const errorBox = document.getElementById("errorBox");
-        const loginForm = document.getElementById("loginForm");
 
-        let emailAllowed = false;
-        let timer = null;
+        function setMode(m) {
+            mode = m;
+            errorBox.style.display = "none";
+            tabLogin.classList.toggle("sharp-btn-primary", m === "login");
+            tabSignup.classList.toggle("sharp-btn-primary", m === "signup");
+            nameWrap.style.display = m === "signup" ? "block" : "none";
+            submitBtn.textContent = m === "signup" ? "অ্যাকাউন্ট তৈরি করুন" : "লগইন করুন";
+        }
 
-        emailInput.addEventListener("input", () => {
-            emailAllowed = false;
-            submitBtn.disabled = true;
-            clearTimeout(timer);
-            const val = emailInput.value.trim();
-            if (!val) {
-                gateStatus.textContent = "লক করা আছে — ইমেইল যাচাই প্রয়োজন";
-                gateStatus.style.color = "#666";
-                return;
-            }
-            timer = setTimeout(async () => {
-                try {
-                    const res = await fetch("/api/auth/check-email", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ email: val })
-                    });
-                    const data = await res.json();
-                    emailAllowed = Boolean(data.allowed);
-                    submitBtn.disabled = !emailAllowed;
-                    if (emailAllowed) {
-                        gateStatus.textContent = "যাচাইকৃত — লগইন বাটন আনলক হয়েছে";
-                        gateStatus.style.color = "#ffffff";
-                    } else {
-                        gateStatus.textContent = "অনুমতি নেই — অননুমোদিত ইমেইল";
-                        gateStatus.style.color = "#ff4d4d";
-                    }
-                } catch {
-                    submitBtn.disabled = true;
-                }
-            }, 220);
-        });
+        tabLogin.onclick = () => setMode("login");
+        tabSignup.onclick = () => setMode("signup");
 
-        loginForm.addEventListener("submit", async (e) => {
+        function showError(err) {
+            const code = err && err.code ? err.code : "";
+            let msg = "অথেনটিকেশন ব্যর্থ হয়েছে। আবার চেষ্টা করুন।";
+            if (code.includes("email-already-in-use")) msg = "এই ইমেইল দিয়ে আগেই অ্যাকাউন্ট তৈরি করা আছে। লগইন করুন।";
+            else if (code.includes("weak-password")) msg = "পাসওয়ার্ড অন্তত ৬ অক্ষরের হতে হবে।";
+            else if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) msg = "ইমেইল অথবা পাসওয়ার্ড সঠিক নয়।";
+            else if (code.includes("operation-not-allowed")) msg = "Firebase Console-এ Google / Email-Password Sign-in চালু (Enable) করুন।";
+            else if (code.includes("popup-closed-by-user")) msg = "Google পপআপ বন্ধ করা হয়েছে।";
+            errorBox.textContent = msg;
+            errorBox.style.display = "block";
+        }
+
+        document.getElementById("authForm").addEventListener("submit", async (e) => {
             e.preventDefault();
-            if (!emailAllowed) return;
             errorBox.style.display = "none";
             submitBtn.disabled = true;
-            submitBtn.textContent = "যাচাই হচ্ছে...";
+            submitBtn.textContent = "অপেক্ষা করুন...";
 
             try {
                 const auth = await initFirebaseAuth();
-                await signInWithEmailAndPassword(auth, emailInput.value.trim(), passwordInput.value);
+                const email = emailInput.value.trim();
+                const pass = passwordInput.value;
+
+                if (mode === "signup") {
+                    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                    const fullName = nameInput.value.trim();
+                    if (fullName) await updateProfile(cred.user, { displayName: fullName });
+                } else {
+                    await signInWithEmailAndPassword(auth, email, pass);
+                }
                 window.location.href = "/tools/topic-selection";
-            } catch {
-                errorBox.textContent = "লগইন ব্যর্থ হয়েছে। ইমেইল ও পাসওয়ার্ড পুনরায় যাচাই করুন।";
-                errorBox.style.display = "block";
-                submitBtn.disabled = !emailAllowed;
-                submitBtn.textContent = "লগইন করুন";
+            } catch (err) {
+                showError(err);
+                submitBtn.disabled = false;
+                submitBtn.textContent = mode === "signup" ? "অ্যাকাউন্ট তৈরি করুন" : "লগইন করুন";
             }
         });
+
+        googleBtn.onclick = async () => {
+            errorBox.style.display = "none";
+            googleBtn.disabled = true;
+            try {
+                await signInWithGoogle();
+                window.location.href = "/tools/topic-selection";
+            } catch (err) {
+                showError(err);
+                googleBtn.disabled = false;
+            }
+        };
     </script>
 </body>
 </html>
-

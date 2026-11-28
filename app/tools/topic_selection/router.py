@@ -8,9 +8,10 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
-from app.auth import verify_admin
+from app.auth import verify_user
 from app.config import settings
 from app.db import db_query
+from app.tenant import ensure_tenant_schema
 from app.tools.topic_selection.schema import STEPS_SCHEMA, STEPS_BY_NUM
 from app.tools.topic_selection.engine import (
     evaluate_step_algorithmically,
@@ -40,7 +41,8 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 @router.get("/schema")
-async def get_schema(_: dict = Depends(verify_admin)):
+async def get_schema(_: dict = Depends(verify_user)):
+    await ensure_tenant_schema()
     return {
         "steps": STEPS_SCHEMA,
         "pse_cx": settings.GOOGLE_CSE_CX,
@@ -48,20 +50,26 @@ async def get_schema(_: dict = Depends(verify_admin)):
     }
 
 @router.get("/projects")
-async def list_projects(_: dict = Depends(verify_admin)):
-    rows = await db_query("SELECT * FROM topic_projects ORDER BY updated_at DESC")
+async def list_projects(user: dict = Depends(verify_user)):
+    await ensure_tenant_schema()
+    rows = await db_query(
+        "SELECT * FROM topic_projects WHERE user_id = ? ORDER BY updated_at DESC",
+        [user["uid"]],
+    )
     return {"projects": rows}
 
 @router.post("/projects")
-async def create_project(payload: ProjectCreate, _: dict = Depends(verify_admin)):
+async def create_project(payload: ProjectCreate, user: dict = Depends(verify_user)):
+    await ensure_tenant_schema()
     pid = f"TS-{uuid.uuid4().hex[:8].upper()}"
     now = _now_iso()
     await db_query(
         """INSERT INTO topic_projects
-           (id, title, website_name, website_url, main_niche, status, total_score, rating, decision, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, 'Draft', 0, 'Very Poor', 'Reject', ?, ?)""",
+           (id, user_id, title, website_name, website_url, main_niche, status, total_score, rating, decision, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, 'Draft', 0, 'Very Poor', 'Reject', ?, ?)""",
         [
             pid,
+            user["uid"],
             payload.title.strip(),
             payload.website_name.strip(),
             payload.website_url.strip(),
@@ -73,19 +81,29 @@ async def create_project(payload: ProjectCreate, _: dict = Depends(verify_admin)
     return {"id": pid, "title": payload.title.strip()}
 
 @router.delete("/projects/{project_id}")
-async def delete_project(project_id: str, _: dict = Depends(verify_admin)):
-    await db_query("DELETE FROM topic_step_data WHERE project_id = ?", [project_id])
-    await db_query("DELETE FROM topic_projects WHERE id = ?", [project_id])
+async def delete_project(project_id: str, user: dict = Depends(verify_user)):
+    await ensure_tenant_schema()
+    uid = user["uid"]
+    await db_query("DELETE FROM topic_step_data WHERE project_id = ? AND user_id = ?", [project_id, uid])
+    await db_query("DELETE FROM topic_projects WHERE id = ? AND user_id = ?", [project_id, uid])
     return {"deleted": True}
 
 @router.get("/projects/{project_id}")
-async def get_project_detail(project_id: str, _: dict = Depends(verify_admin)):
-    proj_rows = await db_query("SELECT * FROM topic_projects WHERE id = ?", [project_id])
+async def get_project_detail(project_id: str, user: dict = Depends(verify_user)):
+    await ensure_tenant_schema()
+    uid = user["uid"]
+    proj_rows = await db_query(
+        "SELECT * FROM topic_projects WHERE id = ? AND user_id = ?",
+        [project_id, uid],
+    )
     if not proj_rows:
-        raise HTTPException(status_code=404, detail="প্রজেক্ট পাওয়া যায়নি")
+        raise HTTPException(status_code=404, detail="প্রজেক্ট পাওয়া যায়নি বা আপনার অ্যাক্সেস নেই।")
     project = proj_rows[0]
 
-    step_rows = await db_query("SELECT * FROM topic_step_data WHERE project_id = ?", [project_id])
+    step_rows = await db_query(
+        "SELECT * FROM topic_step_data WHERE project_id = ? AND user_id = ?",
+        [project_id, uid],
+    )
     steps_map: Dict[int, Dict[str, Any]] = {}
     for r in step_rows:
         snum = int(r["step_num"])
@@ -101,9 +119,18 @@ async def get_project_detail(project_id: str, _: dict = Depends(verify_admin)):
     return {"project": project, "steps": steps_map, "report": report}
 
 @router.post("/projects/{project_id}/steps/{step_num}")
-async def save_step(project_id: str, step_num: int, payload: StepSavePayload, _: dict = Depends(verify_admin)):
+async def save_step(project_id: str, step_num: int, payload: StepSavePayload, user: dict = Depends(verify_user)):
+    await ensure_tenant_schema()
     if step_num not in STEPS_BY_NUM:
         raise HTTPException(status_code=400, detail="সঠিক ধাপ নম্বর দিন (১-১০)।")
+
+    uid = user["uid"]
+    proj_rows = await db_query(
+        "SELECT website_name, website_url, main_niche FROM topic_projects WHERE id = ? AND user_id = ?",
+        [project_id, uid],
+    )
+    if not proj_rows:
+        raise HTTPException(status_code=404, detail="প্রজেক্ট পাওয়া যায়নি বা আপনার অ্যাক্সেস নেই।")
 
     eval_result = evaluate_step_algorithmically(step_num, payload.form_data)
     scores = eval_result["suggested_scores"] if payload.auto_score or not payload.scores else {
@@ -114,38 +141,40 @@ async def save_step(project_id: str, step_num: int, payload: StepSavePayload, _:
     notes = f"সম্পূর্ণতা: {eval_result['completeness_pct']}% | বাকি ফিল্ড: {eval_result['missing_count']}"
 
     await db_query(
-        """INSERT INTO topic_step_data (project_id, step_num, form_data, scores, step_score, engine_notes, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?)
+        """INSERT INTO topic_step_data (project_id, step_num, user_id, form_data, scores, step_score, engine_notes, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(project_id, step_num) DO UPDATE SET
+               user_id=excluded.user_id,
                form_data=excluded.form_data,
                scores=excluded.scores,
                step_score=excluded.step_score,
                engine_notes=excluded.engine_notes,
                updated_at=excluded.updated_at""",
-        [project_id, step_num, json.dumps(payload.form_data, ensure_ascii=False), json.dumps(scores), step_score, notes, now],
+        [project_id, step_num, uid, json.dumps(payload.form_data, ensure_ascii=False), json.dumps(scores), step_score, notes, now],
     )
 
     w_name = str(payload.form_data.get("website_name", "")).strip()
     w_url = str(payload.form_data.get("website_url", "")).strip()
     m_niche = str(payload.form_data.get("main_niche", "")).strip()
     if w_name or w_url or m_niche:
-        proj_rows = await db_query("SELECT website_name, website_url, main_niche FROM topic_projects WHERE id = ?", [project_id])
-        if proj_rows:
-            cur = proj_rows[0]
-            await db_query(
-                "UPDATE topic_projects SET website_name = ?, website_url = ?, main_niche = ? WHERE id = ?",
-                [w_name or cur.get("website_name", ""), w_url or cur.get("website_url", ""), m_niche or cur.get("main_niche", ""), project_id],
-            )
+        cur = proj_rows[0]
+        await db_query(
+            "UPDATE topic_projects SET website_name = ?, website_url = ?, main_niche = ? WHERE id = ? AND user_id = ?",
+            [w_name or cur.get("website_name", ""), w_url or cur.get("website_url", ""), m_niche or cur.get("main_niche", ""), project_id, uid],
+        )
 
-    all_steps = await db_query("SELECT step_num, step_score FROM topic_step_data WHERE project_id = ?", [project_id])
+    all_steps = await db_query(
+        "SELECT step_num, step_score FROM topic_step_data WHERE project_id = ? AND user_id = ?",
+        [project_id, uid],
+    )
     total_score = sum(float(r["step_score"] or 0) for r in all_steps)
     rating, decision, status = classify_total_score(total_score)
 
     await db_query(
         """UPDATE topic_projects
            SET total_score = ?, rating = ?, decision = ?, status = ?, updated_at = ?
-           WHERE id = ?""",
-        [total_score, rating, decision, status, now, project_id],
+           WHERE id = ? AND user_id = ?""",
+        [total_score, rating, decision, status, now, project_id, uid],
     )
 
     return {
@@ -161,7 +190,7 @@ async def save_step(project_id: str, step_num: int, payload: StepSavePayload, _:
     }
 
 @router.post("/live-serp-search")
-async def live_serp_search(payload: SerpSearchPayload, _: dict = Depends(verify_admin)):
+async def live_serp_search(payload: SerpSearchPayload, _: dict = Depends(verify_user)):
     q = payload.query.strip()
     if not q:
         raise HTTPException(status_code=400, detail="সার্চ কিওয়ার্ড লিখুন।")

@@ -29,10 +29,15 @@
                     <span class="sb-hide">{{ t.name }}</span>
                 </a>
                 {% endfor %}
+
+                <a href="/settings" class="nav-item {% if active_slug == 'settings' %}active{% endif %}" style="border-top:1px solid #222;margin-top:8px;">
+                    <span style="border:1px solid #444;padding:2px 6px;font-size:11px;">⚙</span>
+                    <span class="sb-hide">সেটিংস ও ডাটাবেস</span>
+                </a>
             </nav>
 
             <div style="padding:12px;border-top:1px solid #2b2b2b;">
-                <div id="adminBadge" class="sb-hide" style="font-size:11px;color:#888;margin-bottom:8px;">অ্যাডমিন: যাচাইকৃত</div>
+                <div id="adminBadge" class="sb-hide" style="font-size:11px;color:#888;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ইউজার যাচাই হচ্ছে...</div>
                 <button id="logoutBtn" class="sharp-btn" style="width:100%;padding:7px;">
                     <span class="sb-hide">লগআউট</span>
                 </button>
@@ -58,7 +63,9 @@
         });
 
         const session = await requireAdminSession();
-        document.getElementById("adminBadge").textContent = "অ্যাডমিন: যাচাইকৃত";
+        const badge = document.getElementById("adminBadge");
+        badge.textContent = session.user.displayName || session.user.email || "যাচাইকৃত ইউজার";
+        badge.title = session.user.email || "";
 
         document.getElementById("logoutBtn").addEventListener("click", async () => {
             await signOut(session.auth);
@@ -68,4 +75,3 @@
     {% block scripts %}{% endblock %}
 </body>
 </html>
-
