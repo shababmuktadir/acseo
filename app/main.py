@@ -38,20 +38,20 @@ async def check_email_gate(payload: EmailGateCheck):
     allowed = payload.email.strip().lower() == settings.ADMIN_EMAIL and bool(settings.ADMIN_EMAIL)
     return {"allowed": allowed}
 
-@app.get("/", response_class=HTMLResponse)
+@app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def root():
     return RedirectResponse(url="/tools/topic-selection")
 
 @app.get("/login", response_class=HTMLResponse)
 async def login_page(request: Request):
-    return templates.TemplateResponse("login.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="login.html")
 
 @app.get("/tools/topic-selection", response_class=HTMLResponse)
 async def topic_selection_page(request: Request):
     return templates.TemplateResponse(
-        "tools/topic_selection.html",
-        {
-            "request": request,
+        request=request,
+        name="tools/topic_selection.html",
+        context={
             "tools": TOOLS_REGISTRY,
             "active_slug": "topic-selection",
         },
