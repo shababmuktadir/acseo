@@ -163,7 +163,26 @@ async def _insert_or_merge_keyword(project_id: str, uid: str, raw: Dict[str, Any
 @router.get("/projects")
 async def list_kw_projects(user: dict = Depends(verify_user)):
     await ensure_tenant_schema()
-    return {"projects": await db_query("SELECT * FROM kw_projects WHERE user_id = ? ORDER BY updated_at DESC", [user["uid"]])}
+    uid = user["uid"]
+    is_admin = bool(settings.ADMIN_EMAIL and user.get("email", "").lower() == settings.ADMIN_EMAIL)
+    if is_admin:
+        # পুরোনো বা ভিন্ন UID-তে থাকা অ্যাডমিনের প্রজেক্টগুলো অটো-ক্লেইম করে দেখানো
+        try:
+            await db_query("UPDATE kw_projects SET user_id = ? WHERE user_id IS NULL OR user_id = '' OR user_id = ?", [uid, settings.ADMIN_UID])
+            await db_query("UPDATE kw_items SET user_id = ? WHERE user_id IS NULL OR user_id = '' OR user_id = ?", [uid, settings.ADMIN_UID])
+        except Exception:
+            pass
+    rows = await db_query("SELECT * FROM kw_projects WHERE user_id = ? ORDER BY updated_at DESC", [uid])
+    if is_admin and not rows:
+        all_rows = await db_query("SELECT * FROM kw_projects ORDER BY updated_at DESC")
+        if all_rows:
+            await db_query("UPDATE kw_projects SET user_id = ?", [uid])
+            await db_query("UPDATE kw_items SET user_id = ?", [uid])
+            rows = all_rows
+    return {
+        "projects": rows,
+        "storage": "cloudflare_d1" if settings.use_worker else "local_sqlite",
+    }
 
 @router.post("/projects")
 async def create_kw_project(payload: ProjectCreate, user: dict = Depends(verify_user)):
@@ -216,8 +235,7 @@ async def save_niche_form(project_id: str, payload: NicheFormSave, user: dict = 
 async def upload_keyword_files(
     project_id: str, trend_period: str = Form(default="Past 12 Months"),
     interest_over_time_files: List[UploadFile] = File(default=[]), interest_by_region_files: List[UploadFile] = File(default=[]),
-    related_topics_files: List[UploadFile] = File(default=[]), related_queries_files: List[UploadFile] = File(default=[]),
-    files: List[UploadFile] = File(default=[]), user: dict = Depends(verify_user),
+    related_topics_files: List[UploadFile] = File(default=[]), related_queries_files: List[UploadFile] = File(default=[]), trends_time_series_files: List[UploadFile] = File(default=[]), trends_by_region_files: List[UploadFile] = File(default=[]), files: List[UploadFile] = File(default=[]), user: dict = Depends(verify_user),
 ):
     await ensure_tenant_schema()
     uid = user["uid"]
@@ -227,7 +245,7 @@ async def upload_keyword_files(
     nf["trend_period"] = trend_period
     total, added, merged = 0, 0, 0
     agg = {k: set() for k in ("sub_niches", "topics", "countries", "regions", "languages", "audiences")}
-    for seg, flist in [("interest_over_time", interest_over_time_files), ("interest_by_region", interest_by_region_files), ("related_topics", related_topics_files), ("related_queries", related_queries_files), ("related_queries", files)]:
+    for seg, flist in [("interest_over_time", interest_over_time_files), ("interest_by_region", interest_by_region_files), ("related_topics", related_topics_files), ("related_queries", related_queries_files), ("trends_time_series", trends_time_series_files), ("trends_by_region", trends_by_region_files), ("related_queries", files)]:
         for f in flist:
             if not f or not f.filename: continue
             content = await f.read()
@@ -534,3 +552,4 @@ async def live_serp_search(payload: LiveSerpPayload, _: dict = Depends(verify_us
         results.append({"rank": len(results) + 1, "title": item.get("title", ""), "link": link, "domain": dom, "snippet": item.get("snippet", "")})
         if len(results) >= 10: break
     return {"results": results, "paa": [p.get("question", "") for p in data.get("related_questions", []) if p.get("question")]}
+

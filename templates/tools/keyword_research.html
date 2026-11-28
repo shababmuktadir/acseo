@@ -4,7 +4,7 @@
 {% block content %}
 <div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-left:3px solid #ef4444;">
     <div>
-        <div style="font-size:11px;color:#9ca3af;">18-INPUT MATRIX • 14 MATHEMATICAL FORMULAS • 100-POINT NORMALIZED SCORING</div>
+        <div style="font-size:11px;color:#9ca3af;">18-INPUT MATRIX • 14 MATHEMATICAL FORMULAS • 100-POINT NORMALIZED SCORING</div><div id="dbStorageBadge" style="font-size:10.5px;color:#a78bfa;margin-top:2px;">DB: Checking...</div>
         <h1 style="margin:2px 0 0;font-size:19px;" data-en="Keyword Research" data-bn="কিওয়ার্ড রিসার্চ (Keyword Research)">কিওয়ার্ড রিসার্চ (Keyword Research)</h1>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
@@ -29,8 +29,8 @@
     <div class="sketch-box" style="padding:16px;margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
             <div>
-                <div style="font-size:11px;color:#a78bfa;font-weight:700;">4-SEGMENT GOOGLE TRENDS UPLOADER (.CSV / .XLSX / .TXT)</div>
-                <h2 style="margin:2px 0 0;font-size:15.5px;">Google Trends-এর ৪টি সেগমেন্ট ফাইল আপলোড করুন</h2>
+                <div style="font-size:11px;color:#a78bfa;font-weight:700;">6-SEGMENT GOOGLE TRENDS UPLOADER (.CSV / .XLSX / .TXT)</div>
+                <h2 style="margin:2px 0 0;font-size:15.5px;">Google Trends-এর ৬টি সেগমেন্ট ফাইল আপলোড করুন (Classic + New Explore)</h2>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
                 <label style="font-size:12px;color:#9ca3af;">Trend Period:</label>
@@ -42,6 +42,8 @@
             <div class="dropzone-card" data-input="segRegionInput"><input id="segRegionInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" /><div style="font-weight:700;font-size:12.5px;">02. Interest by Region (geoMap.csv)</div><div class="dropzone-file-pill" id="pill-segRegionInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div></div>
             <div class="dropzone-card" data-input="segTopicsInput"><input id="segTopicsInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" /><div style="font-weight:700;font-size:12.5px;">03. Related Topics (relatedEntities.csv)</div><div class="dropzone-file-pill" id="pill-segTopicsInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div></div>
             <div class="dropzone-card" data-input="segQueriesInput"><input id="segQueriesInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" /><div style="font-weight:700;font-size:12.5px;">04. Related Queries / SEO Sheet</div><div class="dropzone-file-pill" id="pill-segQueriesInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div></div>
+            <div class="dropzone-card" data-input="segTimeSeriesInput"><input id="segTimeSeriesInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" /><div style="font-weight:700;font-size:12.5px;">05. Trends Time Series (time_series_*.csv)</div><div style="font-size:10.5px;color:#9ca3af;margin-top:2px;">Auto: Avg, Current, Previous, Growth % & StdDev</div><div class="dropzone-file-pill" id="pill-segTimeSeriesInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div></div>
+            <div class="dropzone-card" data-input="segByRegionInput"><input id="segByRegionInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" /><div style="font-weight:700;font-size:12.5px;">06. Trends By Region (by_region_*.csv)</div><div style="font-size:10.5px;color:#9ca3af;margin-top:2px;">Auto: Regional Interest, Peak & Top Regions</div><div class="dropzone-file-pill" id="pill-segByRegionInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div></div>
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
             <span id="krUploadStatus" style="font-size:12px;color:#a78bfa;"></span>
@@ -287,6 +289,7 @@
 
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script type="module" src="/static/js/keyword_research.js?v=17"></script>
+<script type="module" src="/static/js/keyword_research.js?v=18"></script>
 {% endblock %}
+
 

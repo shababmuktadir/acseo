@@ -1,5 +1,6 @@
 import csv
 import io
+import math
 import re
 from typing import Any, Dict, List, Tuple
 from openpyxl import load_workbook
@@ -25,14 +26,18 @@ SEGMENT_LABELS = {
     "interest_by_region": "Interest by Region",
     "related_topics": "Related Topics",
     "related_queries": "Related Queries",
+    "trends_time_series": "Trends Time Series",
+    "trends_by_region": "Trends By Region",
 }
 
 def _parse_number(val: Any) -> float | None:
     if val is None:
         return None
     s = str(val).strip()
-    if not s or s.lower() in ("n/a", "none", "-", "unavailable", "null", "<1"):
-        return 0.5 if s == "<1" else None
+    if not s or s.lower() in ("n/a", "none", "-", "unavailable", "null"):
+        return None
+    if s == "<1":
+        return 0.5
     if "breakout" in s.lower():
         return 5000.0
     s = s.replace(",", "").replace("$", "").replace("%", "").replace("+", "").strip()
@@ -96,20 +101,18 @@ def parse_uploaded_file(filename: str, content: bytes, segment: str = "related_q
         "detected_languages": set(),
         "detected_audiences": set(),
         "min_growth": None,
-        "timeline_interest": None,
-        "timeline_growth": None,
         "sheets": [],
     }
 
     for sheet_name, rows in _read_all_sheets(filename, content):
         meta["sheets"].append(sheet_name)
 
-        # ১) Interest Over Time (Date vs Keyword Columns)
-        if segment == "interest_over_time":
+        # ১) Interest Over Time & ৫) Trends Time Series (time_series_*.csv -> "Time","keyword")
+        if segment in ("interest_over_time", "trends_time_series"):
             header_idx = -1
             headers: List[str] = []
             for idx, r in enumerate(rows[:10]):
-                if len(r) >= 2 and any(k in r[0].lower() for k in ("day", "week", "month", "date", "time")):
+                if len(r) >= 2 and any(k in r[0].lower() for k in ("time", "day", "week", "month", "date")):
                     header_idx = idx
                     headers = r
                     break
@@ -126,59 +129,82 @@ def parse_uploaded_file(filename: str, content: bytes, segment: str = "related_q
                     raw_kw = re.sub(r":\s*\([^)]+\)\s*$", "", headers[i]).strip()
                     if not raw_kw:
                         continue
-                    avg_int = round(sum(vals) / len(vals))
-                    first_v = vals[0] if vals[0] > 0 else 1.0
-                    growth_pct = round(((vals[-1] - first_v) / first_v) * 100.0, 1)
-                    meta["timeline_interest"] = avg_int
-                    meta["timeline_growth"] = growth_pct
+                    n = len(vals)
+                    mean_v = sum(vals) / n
+                    mid = max(1, n // 2)
+                    prev_avg = round(sum(vals[:mid]) / len(vals[:mid]), 2)
+                    curr_avg = round(sum(vals[mid:]) / len(vals[mid:]), 2) if n > 1 else prev_avg
+                    growth_pct = round(((curr_avg - prev_avg) / prev_avg) * 100.0, 2) if prev_avg > 0 else None
+                    variance = sum((x - mean_v) ** 2 for x in vals) / n
+                    std_dev = round(math.sqrt(variance), 2)
+
                     meta["detected_languages"].add(_detect_language(raw_kw))
-                    tcat = "Breakout" if growth_pct >= 500 else ("Rising" if growth_pct > 20 else ("Declining" if growth_pct < -15 else "Stable"))
+                    tcat = "Breakout" if (growth_pct is not None and growth_pct >= 500) else (
+                        "Rising" if (growth_pct is not None and growth_pct > 15) else (
+                            "Declining" if (growth_pct is not None and growth_pct < -15) else "Stable"
+                        )
+                    )
                     extracted.append({
                         "keyword": raw_kw,
-                        "trends_interest": int(avg_int),
+                        "trends_interest": round(mean_v),
+                        "trends_current": curr_avg,
+                        "trends_previous": prev_avg,
                         "trend_growth": growth_pct,
+                        "trends_std_dev": std_dev,
                         "trend_category": tcat,
                         "target_language": _detect_language(raw_kw),
                         "source_file": f"[{seg_label}] {filename} ({sheet_name})",
                         "source_column": headers[i],
-                        "original_value": f"Avg:{avg_int}/100, Start:{vals[0]}, End:{vals[-1]}",
+                        "original_value": f"Avg:{round(mean_v,2)} | Prev:{prev_avg} | Cur:{curr_avg} | Std:{std_dev}",
                     })
                 continue
 
-        # ২) Interest by Region / Country
-        if segment == "interest_by_region":
+        # ২) Interest by Region & ৬) Trends By Region (by_region_*.csv -> "Region","keyword")
+        if segment in ("interest_by_region", "trends_by_region"):
             header_idx = -1
             headers = []
             for idx, r in enumerate(rows[:10]):
-                if len(r) >= 2 and any(k in r[0].lower() for k in ("country", "region", "subregion", "city", "metro", "dma")):
+                if len(r) >= 2 and any(k in r[0].lower() for k in ("region", "country", "subregion", "city", "metro", "dma")):
                     header_idx = idx
                     headers = r
                     break
             start_at = header_idx + 1 if header_idx >= 0 else 0
+            col_regions: Dict[int, List[Tuple[str, float]]] = {i: [] for i in range(1, max(2, len(headers)))}
+
             for r in rows[start_at:]:
-                if len(r) >= 2 and r[0]:
-                    val = _parse_number(r[1])
+                if len(r) < 2 or not r[0]:
+                    continue
+                reg_name = r[0].strip()
+                for i in range(1, min(len(r), max(2, len(headers)))):
+                    val = _parse_number(r[i])
                     if val is not None and val > 0:
+                        col_regions[i].append((reg_name, val))
+                        meta["detected_regions"].add(reg_name)
                         if header_idx >= 0 and "country" in headers[0].lower():
-                            meta["detected_countries"].add(r[0])
-                        else:
-                            meta["detected_regions"].add(r[0])
-            # Extract seed keyword from header if present
-            if len(headers) >= 2:
-                seed_kw = re.sub(r":\s*\([^)]+\)\s*$", "", headers[1]).strip()
-                if seed_kw and len(seed_kw) >= 2:
-                    top_geo = ", ".join(sorted(meta["detected_countries"] or meta["detected_regions"])[:5])
-                    extracted.append({
-                        "keyword": seed_kw,
-                        "target_country": top_geo,
-                        "target_language": _detect_language(seed_kw),
-                        "source_file": f"[{seg_label}] {filename} ({sheet_name})",
-                        "source_column": headers[1],
-                        "original_value": f"Top Regions: {top_geo}",
-                    })
+                            meta["detected_countries"].add(reg_name)
+
+            for i, reg_pairs in col_regions.items():
+                if not headers or i >= len(headers):
+                    continue
+                seed_kw = re.sub(r":\s*\([^)]+\)\s*$", "", headers[i]).strip()
+                if not seed_kw or len(seed_kw) < 2:
+                    continue
+                reg_pairs.sort(key=lambda x: x[1], reverse=True)
+                top_names = ", ".join(x[0] for x in reg_pairs[:6])
+                top_score = round(reg_pairs[0][1], 2) if reg_pairs else None
+                avg_active = round(sum(x[1] for x in reg_pairs) / len(reg_pairs), 2) if reg_pairs else None
+                extracted.append({
+                    "keyword": seed_kw,
+                    "regional_interest": top_score,
+                    "target_country": top_names,
+                    "target_language": _detect_language(seed_kw),
+                    "source_file": f"[{seg_label}] {filename} ({sheet_name})",
+                    "source_column": headers[i],
+                    "original_value": f"Top:{top_names} (Peak:{top_score}, ActiveAvg:{avg_active})",
+                })
             continue
 
-        # ৩) Related Topics ও ৪) Related Queries (এবং সাধারণ CSV/XLSX)
+        # ৩) Related Topics ও ৪) Related Queries / General SEO CSV
         current_section = "Top"
         col_map: Dict[str, int] = {}
         header_row_values: List[str] = []
@@ -191,11 +217,9 @@ def parse_uploaded_file(filename: str, content: bytes, segment: str = "related_q
 
             if len(non_empty) == 1:
                 if "rising" in joined_low:
-                    current_section = "Rising"
-                    continue
+                    current_section = "Rising"; continue
                 if "top" in joined_low:
-                    current_section = "Top"
-                    continue
+                    current_section = "Top"; continue
                 if "geography:" in joined_low:
                     g = non_empty[0].split(":", 1)[-1].strip()
                     if g: meta["detected_countries"].add(g)
@@ -241,8 +265,7 @@ def parse_uploaded_file(filename: str, content: bytes, segment: str = "related_q
 
             if segment == "related_topics":
                 meta["detected_topics"].add(kw)
-                if not sub_n:
-                    meta["detected_sub_niches"].add(kw)
+                if not sub_n: meta["detected_sub_niches"].add(kw)
             if sub_n: meta["detected_sub_niches"].add(sub_n)
             if ptopic: meta["detected_topics"].add(ptopic)
             if ctry: meta["detected_countries"].add(ctry)
@@ -285,8 +308,6 @@ def parse_uploaded_file(filename: str, content: bytes, segment: str = "related_q
         "detected_languages": sorted(meta["detected_languages"]),
         "detected_audiences": sorted(meta["detected_audiences"]),
         "min_growth": meta["min_growth"],
-        "timeline_interest": meta["timeline_interest"],
-        "timeline_growth": meta["timeline_growth"],
         "sheets": meta["sheets"],
     }
 

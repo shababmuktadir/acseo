@@ -144,6 +144,14 @@ async function loadProjects() {
         mountDd("kgrProjectSelectWrap", { options: [], placeholder: "Load failed (Click Refresh)" });
         return;
     }
+        const dbBadge = $("dbStorageBadge");
+    if (dbBadge) {
+        const isD1 = out.data.storage === "cloudflare_d1";
+        dbBadge.style.color = isD1 ? "#22c55e" : "#f59e0b";
+        dbBadge.textContent = isD1
+            ? "DB: Cloudflare D1 Connected (Permanent)"
+            : "DB: Local SQLite (Render Deploy-এ মুছে যায় — Render-এ CLOUDFLARE_WORKER_URL ও SECRET চেক করুন)";
+    }
     PROJECTS = out.data.projects || [];
     if (!PROJECTS.length) {
         mountDd("krProjectSelectWrap", { options: [], placeholder: "No projects" });
@@ -464,14 +472,14 @@ function bindEvents() {
         if (!CURRENT_PID) return;
         const fd = new FormData(); fd.append("trend_period", $("uploadTrendPeriod")?.value || "Past 12 Months");
         let cnt = 0;
-        [["interest_over_time_files", "segTimelineInput"], ["interest_by_region_files", "segRegionInput"], ["related_topics_files", "segTopicsInput"], ["related_queries_files", "segQueriesInput"]].forEach(([k, id]) => {
+        [["interest_over_time_files", "segTimelineInput"], ["interest_by_region_files", "segRegionInput"], ["related_topics_files", "segTopicsInput"], ["related_queries_files", "segQueriesInput"], ["trends_time_series_files", "segTimeSeriesInput"], ["trends_by_region_files", "segByRegionInput"]].forEach(([k, id]) => {
             for (const f of $(id).files) { fd.append(k, f); cnt++; }
         });
         if (!cnt) return alert("অন্তত ১টি ফাইল সিলেক্ট করুন।");
         const token = await (await initFirebaseAuth()).currentUser.getIdToken();
         const out = await (await fetch(`/api/keyword-research/projects/${CURRENT_PID}/upload`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: fd })).json();
         $("krUploadStatus").textContent = `Done! Extracted: ${out.total_extracted} | Added: ${out.added} | Merged: ${out.merged_duplicates}`;
-        ["segTimelineInput", "segRegionInput", "segTopicsInput", "segQueriesInput"].forEach((id) => ($(id).value = ""));
+        ["segTimelineInput", "segRegionInput", "segTopicsInput", "segQueriesInput", "segTimeSeriesInput", "segByRegionInput"].forEach((id) => ($(id).value = ""));
         document.querySelectorAll(".dropzone-card").forEach((c) => c._reset?.());
         await loadProjectDetail(CURRENT_PID);
     };
@@ -559,4 +567,5 @@ function bindEvents() {
     await loadProjects();
     window.refreshIcons?.();
 })();
+
 
