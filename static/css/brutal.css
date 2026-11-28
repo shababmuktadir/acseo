@@ -1026,3 +1026,79 @@ body, input, textarea, select, button, .sharp-input, .sharp-textarea, .sharp-btn
     0%, 100% { height: 5px; opacity: 0.45; }
     50% { height: 22px; opacity: 1; }
 }
+/* Global Compact Evil Smile SVG + Music Beat Loader */
+#globalEvilLoader {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(0, 0, 0, 0.96);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.25s ease;
+}
+
+.evil-loader-card {
+    width: 230px;
+    border: 1px solid #2b2b2b;
+    background: #000000;
+    padding: 18px 16px 14px;
+    text-align: center;
+    box-shadow: 0 0 28px rgba(0, 255, 102, 0.08);
+}
+
+.evil-svg-icon {
+    width: 56px;
+    height: 56px;
+    display: block;
+    margin: 0 auto 10px;
+    animation: evilPulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes evilPulse {
+    0% { transform: scale(0.96); filter: drop-shadow(0 0 3px rgba(0, 255, 102, 0.45)); }
+    100% { transform: scale(1.05); filter: drop-shadow(0 0 10px rgba(0, 255, 102, 0.9)); }
+}
+
+.evil-symbols-line {
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 10px;
+    color: #00ff66;
+    letter-spacing: 0.16em;
+    margin-bottom: 10px;
+    opacity: 0.85;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.music-beat-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    height: 22px;
+    margin: 0 auto 8px;
+}
+
+.music-beat-bars span {
+    width: 4px;
+    height: 6px;
+    background: #00ff66;
+    display: inline-block;
+    animation: beatBounce 0.65s ease-in-out infinite;
+}
+
+.music-beat-bars span:nth-child(1) { animation-delay: 0.00s; }
+.music-beat-bars span:nth-child(2) { animation-delay: 0.12s; }
+.music-beat-bars span:nth-child(3) { animation-delay: 0.24s; }
+.music-beat-bars span:nth-child(4) { animation-delay: 0.08s; }
+.music-beat-bars span:nth-child(5) { animation-delay: 0.30s; }
+.music-beat-bars span:nth-child(6) { animation-delay: 0.16s; }
+.music-beat-bars span:nth-child(7) { animation-delay: 0.05s; }
+.music-beat-bars span:nth-child(8) { animation-delay: 0.22s; }
+.music-beat-bars span:nth-child(9) { animation-delay: 0.10s; }
+
+@keyframes beatBounce {
+    0%, 100% { height: 5px; opacity: 0.45; }
+    50% { height: 22px; opacity: 1; }
+}
