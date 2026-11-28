@@ -7,9 +7,12 @@ let CURRENT_PID = null;
 let CURRENT_DATA = { project: null, niche_form: {}, keywords: [], has_serpapi: false };
 let CHART_CAT = null;
 let CHART_SCORE = null;
+let MAPPED_HEADER_IDX = 0;
+let MAPPED_SHEET_NAME = "";
 
-// Modal custom dropdown refs
-let npNicheDd, npCountryDd, npLangDd;
+let npNicheDd = null;
+let npCountryDd = null;
+let npLangDd = null;
 
 const NICHE_FIELDS = [
     { key: "website_name", label: "Website Name (Config)" },
@@ -32,6 +35,28 @@ const NICHE_FIELDS = [
     { key: "max_kd", label: "Maximum Keyword Difficulty" },
     { key: "min_growth", label: "Minimum Trend Growth %" },
     { key: "max_allintitle", label: "Maximum Allintitle Competition" },
+];
+
+const EXPORT_COLS = [
+    ["sl", "SL", true],
+    ["keyword", "Keyword", true],
+    ["kw_category", "Category", true],
+    ["search_volume", "Volume", true],
+    ["kd", "KD", true],
+    ["allintitle", "Allintitle", true],
+    ["kgr", "KGR (Golden Ratio)", true],
+    ["kgr_status", "KGR Status", true],
+    ["opportunity_score", "Score", true],
+    ["usage_count", "Use Count", true],
+    ["assigned_topic", "Topic", true],
+    ["source_link", "Source Link", true],
+    ["cpc", "CPC", false],
+    ["trends_interest", "Trends Index", true],
+    ["trend_growth", "Trend Growth %", true],
+    ["target_country", "Country", true],
+    ["target_language", "Language", true],
+    ["target_audience", "Audience", true],
+    ["recommendation", "Recommendation", true],
 ];
 
 function showCopyToast(text) {
@@ -88,205 +113,190 @@ function attachKeywordCopy(el, kw) {
         showCopyToast(`Copied: ${aitText}`);
     });
 }
+
 function switchTab(tab) {
     document.querySelectorAll(".mode-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
     ["upload", "niche", "kgr", "dashboard", "master"].forEach((t) => {
-        document.getElementById(`tab-${t}`).style.display = t === tab ? "block" : "none";
+        const el = document.getElementById(`tab-${t}`);
+        if (el) el.style.display = t === tab ? "block" : "none";
     });
+    if (tab === "kgr") renderKgrTab();
     if (tab === "dashboard") renderDashboard();
     if (tab === "master") renderMasterTable();
 }
 
 function mountStaticDropdowns() {
-    document.getElementById("uploadTrendPeriodWrap").appendChild(
-        createCustomDropdown({
-            options: ["Past 24 Hours", "Past 7 Days", "Past 6 Months", "Past 12 Months", "Custom Date Range"],
-            value: "Past 12 Months",
-            searchable: false,
-            inputId: "uploadTrendPeriod",
-        })
-    );
+    const mount = (id, cfg) => {
+        const host = document.getElementById(id);
+        if (!host) return null;
+        host.innerHTML = "";
+        const dd = createCustomDropdown(cfg);
+        host.appendChild(dd);
+        return dd;
+    };
 
-    document.getElementById("discCategoryWrap").appendChild(
-        createCustomDropdown({
-            options: [
-                { value: "AUTO", label: "Auto Category" },
-                { value: "PK", label: "PK (Primary)" },
-                { value: "SPK", label: "SPK (Secondary)" },
-                { value: "GUK", label: "GUK (General)" },
-                { value: "WK", label: "WK (WH Question)" },
-                { value: "Commercial", label: "Commercial" },
-            ],
-            value: "AUTO",
-            searchable: false,
-            inputId: "discCategory",
-        })
-    );
+    mount("uploadTrendPeriodWrap", {
+        options: ["Past 24 Hours", "Past 7 Days", "Past 6 Months", "Past 12 Months", "Custom Date Range"],
+        value: "Past 12 Months",
+        searchable: false,
+        inputId: "uploadTrendPeriod",
+    });
 
-    const lmHost = document.getElementById("discLangModeWrap");
-    if (lmHost) {
-        lmHost.appendChild(
-            createCustomDropdown({
-                options: [
-                    { value: "bn_to_en", label: "BN → EN (বাংলা থেকে ইংরেজি)" },
-                    { value: "en_to_bn", label: "EN → BN (ইংরেজি থেকে বাংলা)" },
-                    { value: "bilingual", label: "Both (BN + EN একসাথে)" },
-                    { value: "same", label: "Same Language Only" },
-                ],
-                value: "bn_to_en",
-                searchable: false,
-                inputId: "discLangMode",
-            })
-        );
-    }
+    mount("discCategoryWrap", {
+        options: [
+            { value: "AUTO", label: "Auto Category" },
+            { value: "PK", label: "PK (Primary)" },
+            { value: "SPK", label: "SPK (Secondary)" },
+            { value: "GUK", label: "GUK (General)" },
+            { value: "WK", label: "WK (WH Question)" },
+            { value: "Commercial", label: "Commercial" },
+            { value: "Golden Ratio", label: "Golden Ratio (KGR)" },
+        ],
+        value: "AUTO",
+        searchable: false,
+        inputId: "discCategory",
+    });
 
-    document.getElementById("manCategoryWrap").appendChild(
-        createCustomDropdown({
-            options: [
-                { value: "PK", label: "PK (Primary)" },
-                { value: "SPK", label: "SPK (Secondary)" },
-                { value: "GUK", label: "GUK (General)" },
-                { value: "WK", label: "WK (WH Question)" },
-                { value: "Commercial", label: "Commercial" },
-                { value: "Golden Ratio", label: "Golden Ratio (KGR)" },
-            ],
-            value: "GUK",
-            searchable: false,
-            inputId: "manCategory",
-        })
-    );
+    mount("discLangModeWrap", {
+        options: [
+            { value: "bn_to_en", label: "BN → EN (বাংলা থেকে ইংরেজি)" },
+            { value: "en_to_bn", label: "EN → BN (ইংরেজি থেকে বাংলা)" },
+            { value: "bilingual", label: "Both (BN + EN একসাথে)" },
+            { value: "same", label: "Same Language Only" },
+        ],
+        value: "bn_to_en",
+        searchable: false,
+        inputId: "discLangMode",
+    });
 
-    document.getElementById("manSeparatorWrap").appendChild(
-        createCustomDropdown({
-            options: [
-                { value: "auto", label: "Auto (Comma/Tab/Line)" },
-                { value: "comma", label: "Comma Separated" },
-                { value: "tab", label: "Tab Separated" },
-                { value: "space", label: "Space Separated" },
-            ],
-            value: "auto",
-            searchable: false,
-            inputId: "manSeparator",
-        })
-    );
+    mount("manCategoryWrap", {
+        options: [
+            { value: "PK", label: "PK (Primary)" },
+            { value: "SPK", label: "SPK (Secondary)" },
+            { value: "GUK", label: "GUK (General)" },
+            { value: "WK", label: "WK (WH Question)" },
+            { value: "Commercial", label: "Commercial" },
+            { value: "Golden Ratio", label: "Golden Ratio (KGR)" },
+        ],
+        value: "GUK",
+        searchable: false,
+        inputId: "manCategory",
+    });
 
-    document.getElementById("masterCatFilterWrap").appendChild(
-        createCustomDropdown({
-            options: [
-                { value: "ALL", label: "All Categories" },
-                { value: "PK", label: "PK (Primary)" },
-                { value: "SPK", label: "SPK (Secondary)" },
-                { value: "GUK", label: "GUK (General)" },
-                { value: "WK", label: "WK (WH Question)" },
-                { value: "Commercial", label: "Commercial" },
-                { value: "Golden Ratio", label: "Golden Ratio (KGR)" },
-            ],
-            value: "ALL",
-            searchable: false,
-            inputId: "masterCatFilter",
-            onChange: () => renderMasterTable(),
-        })
-    );
+    mount("manSeparatorWrap", {
+        options: [
+            { value: "auto", label: "Auto (Comma/Tab/Line)" },
+            { value: "comma", label: "Comma Separated" },
+            { value: "tab", label: "Tab Separated" },
+            { value: "space", label: "Space Separated" },
+        ],
+        value: "auto",
+        searchable: false,
+        inputId: "manSeparator",
+    });
 
-    const kfHost = document.getElementById("kgrStatusFilterWrap");
-    if (kfHost) {
-        kfHost.appendChild(
-            createCustomDropdown({
-                options: [
-                    { value: "ALL", label: "All KGR Status" },
-                    { value: "GOLDEN", label: "Golden Ratio (<=0.25 & Vol<=250)" },
-                    { value: "LOW", label: "Low KGR (<=0.25)" },
-                    { value: "MOD", label: "Moderate (0.25 - 1.0)" },
-                    { value: "HIGH", label: "High Competition (>1.0)" },
-                    { value: "MISSING", label: "Missing Vol / Allintitle" },
-                ],
-                value: "ALL",
-                searchable: false,
-                inputId: "kgrStatusFilter",
-                onChange: () => renderKgrTab(),
-            })
-        );
-    }
+    mount("masterCatFilterWrap", {
+        options: [
+            { value: "ALL", label: "All Categories" },
+            { value: "PK", label: "PK (Primary)" },
+            { value: "SPK", label: "SPK (Secondary)" },
+            { value: "GUK", label: "GUK (General)" },
+            { value: "WK", label: "WK (WH Question)" },
+            { value: "Commercial", label: "Commercial" },
+            { value: "Golden Ratio", label: "Golden Ratio (KGR)" },
+        ],
+        value: "ALL",
+        searchable: false,
+        inputId: "masterCatFilter",
+        onChange: () => renderMasterTable(),
+    });
 
-    const btHost = document.getElementById("bulkTargetCatWrap");
-    if (btHost) {
-        btHost.appendChild(
-            createCustomDropdown({
-                options: [
-                    { value: "SELECTED", label: "Checked Rows Only" },
-                    { value: "PK", label: "Category: PK (Primary)" },
-                    { value: "SPK", label: "Category: SPK (Secondary)" },
-                    { value: "GUK", label: "Category: GUK (General)" },
-                    { value: "WK", label: "Category: WK (Question)" },
-                    { value: "Commercial", label: "Category: Commercial" },
-                    { value: "Golden Ratio", label: "Category: Golden Ratio" },
-                    { value: "ALL", label: "All Project Keywords" },
-                ],
-                value: "PK",
-                searchable: false,
-                inputId: "bulkTargetCat",
-            })
-        );
-    }
+    mount("kgrStatusFilterWrap", {
+        options: [
+            { value: "ALL", label: "All KGR Status" },
+            { value: "GOLDEN", label: "Golden Ratio (<=0.25 & Vol<=250)" },
+            { value: "LOW", label: "Low KGR (<=0.25)" },
+            { value: "MOD", label: "Moderate (0.25 - 1.0)" },
+            { value: "HIGH", label: "High Competition (>1.0)" },
+            { value: "MISSING", label: "Missing Vol / Allintitle" },
+        ],
+        value: "ALL",
+        searchable: false,
+        inputId: "kgrStatusFilter",
+        onChange: () => renderKgrTab(),
+    });
 
-    // New Project Modal dropdowns
+    mount("bulkTargetCatWrap", {
+        options: [
+            { value: "SELECTED", label: "Checked Rows Only" },
+            { value: "PK", label: "Category: PK (Primary)" },
+            { value: "SPK", label: "Category: SPK (Secondary)" },
+            { value: "GUK", label: "Category: GUK (General)" },
+            { value: "WK", label: "Category: WK (Question)" },
+            { value: "Commercial", label: "Category: Commercial" },
+            { value: "Golden Ratio", label: "Category: Golden Ratio" },
+            { value: "ALL", label: "All Project Keywords" },
+        ],
+        value: "PK",
+        searchable: false,
+        inputId: "bulkTargetCat",
+    });
+
     attachDomainAutoFormat(document.getElementById("krNpUrl"));
-    npNicheDd = createCustomDropdown({ options: NICHES, multi: true, allowCustom: true, inputId: "krNpNiche", placeholder: "Select multiple niches..." });
-    document.getElementById("krNpNicheWrap").appendChild(npNicheDd);
-
-    npCountryDd = createCustomDropdown({ options: COUNTRIES, multi: true, inputId: "krNpCountry", placeholder: "Select target countries..." });
-    document.getElementById("krNpCountryWrap").appendChild(npCountryDd);
-
-    npLangDd = createCustomDropdown({ options: LANGUAGES, multi: true, inputId: "krNpLang", placeholder: "Select target languages..." });
-    document.getElementById("krNpLangWrap").appendChild(npLangDd);
+    npNicheDd = mount("krNpNicheWrap", { options: NICHES, multi: true, allowCustom: true, inputId: "krNpNiche", placeholder: "Select multiple niches..." });
+    npCountryDd = mount("krNpCountryWrap", { options: COUNTRIES, multi: true, inputId: "krNpCountry", placeholder: "Select target countries..." });
+    npLangDd = mount("krNpLangWrap", { options: LANGUAGES, multi: true, inputId: "krNpLang", placeholder: "Select target languages..." });
 }
 
 async function loadWebsites() {
     const res = await apiFetch("/api/settings/websites");
     const data = await res.json();
     WEBSITES = data.websites || [];
-
     const opts = WEBSITES.map((w) => ({ value: w.id, label: `${w.website_name} (${w.target_country || "Global"})` }));
 
     const mHost = document.getElementById("krModalSitePickerWrap");
-    mHost.innerHTML = "";
-    mHost.appendChild(
-        createCustomDropdown({
-            options: opts,
-            placeholder: "Auto-fill from saved website...",
-            onChange: (wid) => {
-                const w = WEBSITES.find((x) => x.id === wid);
-                if (!w) return;
-                document.getElementById("krNpWebsite").value = w.website_name || "";
-                document.getElementById("krNpUrl").value = formatDomainUrl(w.website_url || "");
-                npNicheDd.setValue(w.main_niche || "");
-                npCountryDd.setValue(w.target_country || "");
-                npLangDd.setValue(w.target_language || "");
-            },
-        })
-    );
+    if (mHost) {
+        mHost.innerHTML = "";
+        mHost.appendChild(
+            createCustomDropdown({
+                options: opts,
+                placeholder: "Auto-fill from saved website...",
+                onChange: (wid) => {
+                    const w = WEBSITES.find((x) => x.id === wid);
+                    if (!w) return;
+                    document.getElementById("krNpWebsite").value = w.website_name || "";
+                    document.getElementById("krNpUrl").value = formatDomainUrl(w.website_url || "");
+                    if (npNicheDd) npNicheDd.setValue(w.main_niche || "");
+                    if (npCountryDd) npCountryDd.setValue(w.target_country || "");
+                    if (npLangDd) npLangDd.setValue(w.target_language || "");
+                },
+            })
+        );
+    }
 
     const nHost = document.getElementById("krWebsiteConfigPickerWrap");
-    nHost.innerHTML = "";
-    nHost.appendChild(
-        createCustomDropdown({
-            options: opts,
-            placeholder: "Load website config...",
-            onChange: (wid) => {
-                const w = WEBSITES.find((x) => x.id === wid);
-                if (!w) return;
-                const nf = { ...(CURRENT_DATA.niche_form || {}) };
-                nf.website_name = w.website_name || "";
-                nf.website_url = formatDomainUrl(w.website_url || "");
-                nf.main_niche = w.main_niche || "";
-                nf.target_country = w.target_country || "";
-                nf.target_language = w.target_language || "";
-                nf.audience_location = w.target_country || "";
-                CURRENT_DATA.niche_form = nf;
-                renderNicheForm();
-            },
-        })
-    );
+    if (nHost) {
+        nHost.innerHTML = "";
+        nHost.appendChild(
+            createCustomDropdown({
+                options: opts,
+                placeholder: "Load website config...",
+                onChange: (wid) => {
+                    const w = WEBSITES.find((x) => x.id === wid);
+                    if (!w) return;
+                    const nf = { ...(CURRENT_DATA.niche_form || {}) };
+                    nf.website_name = w.website_name || "";
+                    nf.website_url = formatDomainUrl(w.website_url || "");
+                    nf.main_niche = w.main_niche || "";
+                    nf.target_country = w.target_country || "";
+                    nf.target_language = w.target_language || "";
+                    nf.audience_location = w.target_country || "";
+                    CURRENT_DATA.niche_form = nf;
+                    renderNicheForm();
+                },
+            })
+        );
+    }
 }
 
 async function loadProjects() {
@@ -305,7 +315,8 @@ async function loadProjects() {
     if (!PROJECTS.length) {
         mountEmpty(headerHost);
         mountEmpty(kgrHost);
-        document.getElementById("krNewProjModal").classList.add("open");
+        const modal = document.getElementById("krNewProjModal");
+        if (modal) modal.classList.add("open");
         return;
     }
     if (!CURRENT_PID || !PROJECTS.some((p) => p.id === CURRENT_PID)) {
@@ -347,16 +358,13 @@ async function loadProjects() {
     }
 
     await loadProjectDetail(CURRENT_PID);
-},
-        })
-    );
-    await loadProjectDetail(CURRENT_PID);
 }
 
 async function loadProjectDetail(pid) {
     const res = await apiFetch(`/api/keyword-research/projects/${pid}`);
     CURRENT_DATA = await res.json();
-    document.getElementById("kwTotalBadge").textContent = (CURRENT_DATA.keywords || []).length;
+    const badge = document.getElementById("kwTotalBadge");
+    if (badge) badge.textContent = (CURRENT_DATA.keywords || []).length;
     renderNicheForm();
     renderKgrTab();
     renderMasterTable();
@@ -365,6 +373,7 @@ async function loadProjectDetail(pid) {
 
 function renderNicheForm() {
     const grid = document.getElementById("nicheFormGrid");
+    if (!grid) return;
     const nf = CURRENT_DATA.niche_form || {};
     grid.innerHTML = "";
     NICHE_FIELDS.forEach((f) => {
@@ -409,6 +418,138 @@ function renderNicheForm() {
     if (window.refreshIcons) window.refreshIcons();
 }
 
+function computeLiveKgr(ait, vol) {
+    if (ait === null || vol === null || isNaN(ait) || isNaN(vol) || vol <= 0) {
+        return { val: null, label: "Data Unavailable", color: "#9ca3af", bucket: "MISSING" };
+    }
+    const kgr = Math.round((ait / vol) * 10000) / 10000;
+    if (vol <= 250 && kgr <= 0.25) return { val: kgr, label: "Golden Ratio (<=0.25)", color: "#22c55e", bucket: "GOLDEN" };
+    if (kgr <= 0.25) return { val: kgr, label: "Ultra Low Comp (<=0.25)", color: "#a78bfa", bucket: "LOW" };
+    if (kgr <= 1.0) return { val: kgr, label: "Moderate (0.25-1.0)", color: "#f59e0b", bucket: "MOD" };
+    return { val: kgr, label: "High Competition (>1.0)", color: "#ef4444", bucket: "HIGH" };
+}
+
+function renderKgrTab() {
+    const kws = CURRENT_DATA.keywords || [];
+    let cGolden = 0, cLow = 0, cMod = 0, cHigh = 0, cMiss = 0;
+
+    kws.forEach((k) => {
+        const res = computeLiveKgr(k.allintitle, k.search_volume);
+        if (res.bucket === "GOLDEN") cGolden++;
+        else if (res.bucket === "LOW") cLow++;
+        else if (res.bucket === "MOD") cMod++;
+        else if (res.bucket === "HIGH") cHigh++;
+        else cMiss++;
+    });
+
+    const badge = document.getElementById("kgrGoldenBadge");
+    if (badge) badge.textContent = cGolden;
+
+    const sumGrid = document.getElementById("kgrSummaryGrid");
+    if (sumGrid) {
+        sumGrid.innerHTML = [
+            ["Total Keywords", kws.length, "#f3f4f6"],
+            ["Golden Ratio (<=0.25)", cGolden, "#22c55e"],
+            ["Ultra Low (<=0.25)", cLow, "#a78bfa"],
+            ["Moderate (0.25-1.0)", cMod, "#f59e0b"],
+            ["High (>1.0)", cHigh, "#ef4444"],
+            ["Missing Data", cMiss, "#9ca3af"],
+        ].map(([l, v, col]) => `<div class="sketch-box" style="padding:10px 12px;border-top:2px solid ${col};"><div style="font-size:11px;color:#9ca3af;">${l}</div><div style="font-size:19px;font-weight:700;color:${col};">${v}</div></div>`).join("");
+    }
+
+    const tbody = document.getElementById("kgrTableBody");
+    if (!tbody) return;
+    const q = (document.getElementById("kgrSearchInput")?.value || "").trim().toLowerCase();
+    const fVal = document.getElementById("kgrStatusFilter")?.value || "ALL";
+
+    const filtered = kws.filter((k) => {
+        if (q && !k.keyword.toLowerCase().includes(q)) return false;
+        const b = computeLiveKgr(k.allintitle, k.search_volume).bucket;
+        if (fVal !== "ALL" && b !== fVal) return false;
+        return true;
+    });
+
+    if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="padding:18px;text-align:center;color:#9ca3af;">কোনো কিওয়ার্ড নেই। উপরে CSV/Excel আপলোড করুন অথবা ট্যাব ০১ থেকে কিওয়ার্ড যোগ করুন।</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = "";
+    filtered.forEach((k, idx) => {
+        const tr = document.createElement("tr");
+        tr.dataset.kid = k.id;
+        tr.style.borderBottom = "1px solid #272b36";
+
+        const live = computeLiveKgr(k.allintitle, k.search_volume);
+        const gAit = `https://www.google.com/search?q=${encodeURIComponent('allintitle:"' + k.keyword + '"')}`;
+        const mCls = (v) => (v === null || v === undefined || String(v).trim() === "" ? "needs-manual" : "");
+
+        tr.innerHTML = `
+            <td style="padding:6px;border:1px solid #272b36;">${idx + 1}</td>
+            <td style="padding:6px;border:1px solid #272b36;">
+                <div class="kw-copy-target" style="font-weight:700;color:#f3f4f6;">${k.keyword}</div>
+                <div style="font-size:10.5px;color:#a78bfa;">${k.kw_category} | Score: ${k.opportunity_score}/100</div>
+            </td>
+            <td style="padding:6px;border:1px solid #272b36;"><input type="number" class="sharp-input kgr-vol ${mCls(k.search_volume)}" style="padding:5px;" value="${k.search_volume ?? ""}" placeholder="Volume" /></td>
+            <td style="padding:6px;border:1px solid #272b36;"><input type="number" step="0.1" class="sharp-input kgr-kd ${mCls(k.kd)}" style="padding:5px;" value="${k.kd ?? ""}" placeholder="KD" /></td>
+            <td style="padding:6px;border:1px solid #272b36;"><input type="number" class="sharp-input kgr-ait ${mCls(k.allintitle)}" style="padding:5px;" value="${k.allintitle ?? ""}" placeholder="Allintitle" /></td>
+            <td style="padding:6px;border:1px solid #272b36;white-space:nowrap;">
+                <a href="${gAit}" target="_blank" rel="noopener" class="sharp-btn" style="padding:4px 8px;font-size:11px;" title="Google allintitle সার্চ">G-AIT</a>
+                <button type="button" class="sharp-btn kgr-serp-btn" style="padding:4px 8px;font-size:11px;" title="SerpApi অটো Allintitle"><i data-lucide="zap" class="lucide" style="width:12px;height:12px;"></i></button>
+            </td>
+            <td style="padding:6px;border:1px solid #272b36;font-weight:700;font-size:13px;" class="kgr-val-cell"><span style="color:${live.color};">${live.val !== null ? live.val : "N/A"}</span></td>
+            <td style="padding:6px;border:1px solid #272b36;font-size:11.5px;" class="kgr-status-cell"><span style="color:${live.color};">${live.label}</span></td>
+            <td style="padding:6px;border:1px solid #272b36;">
+                <button type="button" class="sharp-btn sharp-btn-primary kgr-row-save" style="padding:4px 9px;font-size:11px;"><i data-lucide="save" class="lucide" style="width:12px;height:12px;"></i></button>
+            </td>
+        `;
+
+        attachKeywordCopy(tr.querySelector(".kw-copy-target"), k.keyword);
+
+        const volInp = tr.querySelector(".kgr-vol");
+        const kdInp = tr.querySelector(".kgr-kd");
+        const aitInp = tr.querySelector(".kgr-ait");
+        const valCell = tr.querySelector(".kgr-val-cell");
+        const stCell = tr.querySelector(".kgr-status-cell");
+
+        function updateLiveRow() {
+            const v = volInp.value.trim() === "" ? null : Number(volInp.value);
+            const a = aitInp.value.trim() === "" ? null : Number(aitInp.value);
+            volInp.classList.toggle("needs-manual", v === null);
+            kdInp.classList.toggle("needs-manual", kdInp.value.trim() === "");
+            aitInp.classList.toggle("needs-manual", a === null);
+            const c = computeLiveKgr(a, v);
+            valCell.innerHTML = `<span style="color:${c.color};">${c.val !== null ? c.val : "N/A"}</span>`;
+            stCell.innerHTML = `<span style="color:${c.color};">${c.label}</span>`;
+        }
+
+        volInp.addEventListener("input", updateLiveRow);
+        kdInp.addEventListener("input", updateLiveRow);
+        aitInp.addEventListener("input", updateLiveRow);
+
+        tr.querySelector(".kgr-row-save").onclick = async () => {
+            const toNum = (el) => (el.value.trim() === "" ? null : Number(el.value));
+            await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/keywords/${k.id}`, {
+                method: "PATCH",
+                body: JSON.stringify({ search_volume: toNum(volInp), kd: toNum(kdInp), allintitle: toNum(aitInp) }),
+            });
+            await loadProjectDetail(CURRENT_PID);
+        };
+
+        tr.querySelector(".kgr-serp-btn").onclick = async () => {
+            const r = await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/keywords/${k.id}/serp-allintitle`, { method: "POST" });
+            if (!r.ok) {
+                const err = await r.json();
+                alert(err.detail || "Allintitle fetch failed");
+            }
+            await loadProjectDetail(CURRENT_PID);
+        };
+
+        tbody.appendChild(tr);
+    });
+    if (window.refreshIcons) window.refreshIcons();
+}
+
 function renderDashboard() {
     const kws = CURRENT_DATA.keywords || [];
     const rising = kws.filter((k) => k.trend_category === "Rising").length;
@@ -419,26 +560,33 @@ function renderDashboard() {
     const bestOpp = kws.filter((k) => k.opportunity_score >= 80).length;
 
     const kpis = [
-        ["Total Unique Keywords", kws.length, "#c92027"],
-        ["Golden Ratio (KGR)", golden, "#dc2626"],
-        ["Breakout Keywords", breakout, "#7c3aed"],
-        ["Rising Keywords", rising, "#dc2626"],
-        ["Low KD (<=25)", lowKd, "#475569"],
-        ["High Volume (>=1k)", highVol, "#475569"],
-        ["Best Opportunity (80+)", bestOpp, "#7c3aed"],
+        ["Total Unique Keywords", kws.length, "#ef4444"],
+        ["Golden Ratio (KGR)", golden, "#22c55e"],
+        ["Breakout Keywords", breakout, "#a78bfa"],
+        ["Rising Keywords", rising, "#ef4444"],
+        ["Low KD (<=25)", lowKd, "#9ca3af"],
+        ["High Volume (>=1k)", highVol, "#9ca3af"],
+        ["Best Opportunity (80+)", bestOpp, "#a78bfa"],
     ];
-    document.getElementById("krKpiGrid").innerHTML = kpis
-        .map(([l, v, col]) => `<div class="sketch-box" style="padding:12px;border-top:2px solid ${col};"><div style="font-size:11px;color:#9ca3af;">${l}</div><div style="font-size:20px;font-weight:700;color:${col};">${v}</div></div>`)
-        .join("");
+    const kpiHost = document.getElementById("krKpiGrid");
+    if (kpiHost) {
+        kpiHost.innerHTML = kpis
+            .map(([l, v, col]) => `<div class="sketch-box" style="padding:12px;border-top:2px solid ${col};"><div style="font-size:11px;color:#9ca3af;">${l}</div><div style="font-size:20px;font-weight:700;color:${col};">${v}</div></div>`)
+            .join("");
+    }
 
     if (typeof Chart === "undefined") return;
+    const catCanvas = document.getElementById("chartCategory");
+    const scCanvas = document.getElementById("chartScore");
+    if (!catCanvas || !scCanvas) return;
+
     const cats = ["PK", "SPK", "GUK", "WK", "Commercial", "Golden Ratio"];
     const catCounts = cats.map((c) => kws.filter((k) => k.kw_category === c).length);
     if (CHART_CAT) CHART_CAT.destroy();
-    CHART_CAT = new Chart(document.getElementById("chartCategory"), {
+    CHART_CAT = new Chart(catCanvas, {
         type: "bar",
-        data: { labels: cats, datasets: [{ label: "Keywords", data: catCounts, backgroundColor: "#8b5cf6" }] },
-        options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#b4bac6" } }, y: { ticks: { color: "#b4bac6" } } } },
+        data: { labels: cats, datasets: [{ label: "Keywords", data: catCounts, backgroundColor: "#7c3aed" }] },
+        options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#9ca3af" } }, y: { ticks: { color: "#9ca3af" } } } },
     });
 
     const buckets = [0, 0, 0, 0, 0];
@@ -451,10 +599,10 @@ function renderDashboard() {
         else buckets[0]++;
     });
     if (CHART_SCORE) CHART_SCORE.destroy();
-    CHART_SCORE = new Chart(document.getElementById("chartScore"), {
+    CHART_SCORE = new Chart(scCanvas, {
         type: "bar",
-        data: { labels: ["0-19", "20-39", "40-59", "60-79", "80-100"], datasets: [{ label: "Count", data: buckets, backgroundColor: ["#4b5563", "#6b7280", "#73203b", "#8b5cf6", "#dc2626"] }] },
-        options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#b4bac6" } }, y: { ticks: { color: "#b4bac6" } } } },
+        data: { labels: ["0-19", "20-39", "40-59", "60-79", "80-100"], datasets: [{ label: "Count", data: buckets, backgroundColor: ["#4b5563", "#6b7280", "#991b1b", "#7c3aed", "#ef4444"] }] },
+        options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#9ca3af" } }, y: { ticks: { color: "#9ca3af" } } } },
     });
 }
 
@@ -546,9 +694,9 @@ function openKeywordDetails(k) {
 
 function renderMasterTable() {
     const tbody = document.getElementById("masterTableBody");
-    const q = (document.getElementById("masterSearchInput").value || "").trim().toLowerCase();
-    const catEl = document.getElementById("masterCatFilter");
-    const catF = catEl ? catEl.value : "ALL";
+    if (!tbody) return;
+    const q = (document.getElementById("masterSearchInput")?.value || "").trim().toLowerCase();
+    const catF = document.getElementById("masterCatFilter")?.value || "ALL";
 
     const list = (CURRENT_DATA.keywords || []).filter((k) => {
         if (catF !== "ALL" && k.kw_category !== catF) return false;
@@ -625,11 +773,12 @@ function renderMasterTable() {
             </td>
         `;
 
+        attachKeywordCopy(tr.querySelector(".kw-copy-target"), k.keyword);
+
         tr.querySelectorAll("input.needs-manual").forEach((inp) => {
             inp.addEventListener("input", () => inp.classList.toggle("needs-manual", inp.value.trim() === ""));
         });
 
-        attachKeywordCopy(tr.querySelector(".kw-copy-target"), k.keyword);
         tr.querySelector(".tbl-details").onclick = () => openKeywordDetails(k);
 
         tr.querySelector(".tbl-save").onclick = async () => {
@@ -682,7 +831,7 @@ function initDropzones() {
             card.classList.toggle("has-files", count > 0);
             if (count > 0) {
                 const names = Array.from(inp.files).map((f) => f.name).join(", ");
-                pill.innerHTML = `<i data-lucide="check-circle-2" class="lucide" style="color:#ff6b2b;"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${count} file(s): ${names}</span>`;
+                pill.innerHTML = `<i data-lucide="check-circle-2" class="lucide" style="color:#ef4444;"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${count} file(s): ${names}</span>`;
             } else {
                 pill.innerHTML = `<i data-lucide="file-up" class="lucide"></i><span>Drag & drop or click to browse / ফাইল সিলেক্ট করুন</span>`;
             }
@@ -705,11 +854,21 @@ function initDropzones() {
     });
 }
 
+function initExportColCheckboxes() {
+    const host = document.getElementById("exportColsWrap");
+    if (!host) return;
+    host.innerHTML = EXPORT_COLS.map(
+        ([k, lbl, chk]) => `<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:#e5e7eb;"><input type="checkbox" class="exp-col-chk" value="${k}" ${chk ? "checked" : ""} /><span>${lbl}</span></label>`
+    ).join("");
+}
+
 async function downloadExport(fmt) {
     if (!CURRENT_PID) return;
     const auth = await initFirebaseAuth();
     const token = await auth.currentUser.getIdToken();
-    const res = await fetch(`/api/keyword-research/projects/${CURRENT_PID}/export/${fmt}`, {
+    const chosen = Array.from(document.querySelectorAll(".exp-col-chk:checked")).map((c) => c.value).join(",");
+    const qs = chosen ? `?cols=${encodeURIComponent(chosen)}` : "";
+    const res = await fetch(`/api/keyword-research/projects/${CURRENT_PID}/export/${fmt}${qs}`, {
         headers: { Authorization: `Bearer ${token}` },
     });
     const blob = await res.blob();
@@ -719,140 +878,171 @@ async function downloadExport(fmt) {
     a.click();
 }
 
+function initColumnMapper() {
+    const fileInp = document.getElementById("mapFileInput");
+    const previewBtn = document.getElementById("mapPreviewBtn");
+    const runBtn = document.getElementById("mapRunBtn");
+    if (!fileInp || !previewBtn || !runBtn) return;
 
-function computeLiveKgr(ait, vol) {
-    if (ait === null || vol === null || isNaN(ait) || isNaN(vol) || vol <= 0) {
-        return { val: null, label: "Data Unavailable", color: "#9ca3af", bucket: "MISSING" };
-    }
-    const kgr = Math.round((ait / vol) * 10000) / 10000;
-    if (vol <= 250 && kgr <= 0.25) return { val: kgr, label: "Golden Ratio (<=0.25)", color: "#22c55e", bucket: "GOLDEN" };
-    if (kgr <= 0.25) return { val: kgr, label: "Ultra Low Comp (<=0.25)", color: "#a78bfa", bucket: "LOW" };
-    if (kgr <= 1.0) return { val: kgr, label: "Moderate (0.25-1.0)", color: "#f59e0b", bucket: "MOD" };
-    return { val: kgr, label: "High Competition (>1.0)", color: "#ef4444", bucket: "HIGH" };
-}
-
-function renderKgrTab() {
-    const kws = CURRENT_DATA.keywords || [];
-    let cGolden = 0, cLow = 0, cMod = 0, cHigh = 0, cMiss = 0;
-
-    kws.forEach((k) => {
-        const res = computeLiveKgr(k.allintitle, k.search_volume);
-        if (res.bucket === "GOLDEN") cGolden++;
-        else if (res.bucket === "LOW") cLow++;
-        else if (res.bucket === "MOD") cMod++;
-        else if (res.bucket === "HIGH") cHigh++;
-        else cMiss++;
-    });
-
-    const badge = document.getElementById("kgrGoldenBadge");
-    if (badge) badge.textContent = cGolden;
-
-    const sumGrid = document.getElementById("kgrSummaryGrid");
-    if (sumGrid) {
-        sumGrid.innerHTML = [
-            ["Total Keywords", kws.length, "#f3f4f6"],
-            ["Golden Ratio (<=0.25)", cGolden, "#22c55e"],
-            ["Ultra Low (<=0.25)", cLow, "#a78bfa"],
-            ["Moderate (0.25-1.0)", cMod, "#f59e0b"],
-            ["High (>1.0)", cHigh, "#ef4444"],
-            ["Missing Data", cMiss, "#9ca3af"],
-        ].map(([l, v, col]) => `<div class="sketch-box" style="padding:10px 12px;border-top:2px solid ${col};"><div style="font-size:11px;color:#9ca3af;">${l}</div><div style="font-size:19px;font-weight:700;color:${col};">${v}</div></div>`).join("");
+    function mountColDd(wrapId, inputId, headers, guessWords = []) {
+        const host = document.getElementById(wrapId);
+        if (!host) return;
+        host.innerHTML = "";
+        let defaultVal = "";
+        for (const h of headers) {
+            const low = h.toLowerCase();
+            if (guessWords.some((w) => low.includes(w))) { defaultVal = h; break; }
+        }
+        host.appendChild(
+            createCustomDropdown({
+                options: [{ value: "", label: "— Skip / None —" }, ...headers.map((h) => ({ value: h, label: h }))],
+                value: defaultVal,
+                searchable: true,
+                inputId,
+                placeholder: "Select column...",
+            })
+        );
     }
 
-    const tbody = document.getElementById("kgrTableBody");
-    if (!tbody) return;
-    const q = (document.getElementById("kgrSearchInput")?.value || "").trim().toLowerCase();
-    const fVal = document.getElementById("kgrStatusFilter")?.value || "ALL";
+    async function doPreview(selectedSheet = "") {
+        if (!CURRENT_PID) return alert("প্রথমে একটি প্রজেক্ট সিলেক্ট করুন।");
+        if (!fileInp.files.length) return alert("একটি CSV বা Excel ফাইল সিলেক্ট করুন।");
 
-    const filtered = kws.filter((k) => {
-        if (q && !k.keyword.toLowerCase().includes(q)) return false;
-        const b = computeLiveKgr(k.allintitle, k.search_volume).bucket;
-        if (fVal !== "ALL" && b !== fVal) return false;
-        return true;
-    });
+        const fd = new FormData();
+        fd.append("file", fileInp.files[0]);
+        if (selectedSheet) fd.append("sheet_name", selectedSheet);
 
-    if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="9" style="padding:18px;text-align:center;color:#9ca3af;">কোনো কিওয়ার্ড নেই। উপরে CSV/Excel আপলোড করুন অথবা ট্যাব ০১ থেকে কিওয়ার্ড যোগ করুন।</td></tr>`;
-        return;
-    }
+        const auth = await initFirebaseAuth();
+        const token = await auth.currentUser.getIdToken();
+        const res = await fetch(`/api/keyword-research/projects/${CURRENT_PID}/preview-columns`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+            body: fd,
+        });
+        const out = await res.json();
+        if (!res.ok) return alert(out.detail || "কলাম ডিটেক্ট ব্যর্থ হয়েছে।");
 
-    tbody.innerHTML = "";
-    filtered.forEach((k, idx) => {
-        const tr = document.createElement("tr");
-        tr.dataset.kid = k.id;
-        tr.style.borderBottom = "1px solid #272b36";
+        MAPPED_HEADER_IDX = out.header_row_index || 0;
+        MAPPED_SHEET_NAME = out.selected_sheet || "";
+        const headers = out.headers || [];
+        document.getElementById("mapControlsWrap").style.display = "block";
 
-        const live = computeLiveKgr(k.allintitle, k.search_volume);
-        const gAit = `https://www.google.com/search?q=${encodeURIComponent('allintitle:"' + k.keyword + '"')}`;
-        const mCls = (v) => (v === null || v === undefined || String(v).trim() === "" ? "needs-manual" : "");
+        const shHost = document.getElementById("mapSheetWrap");
+        if (shHost) {
+            shHost.innerHTML = "";
+            shHost.appendChild(
+                createCustomDropdown({
+                    options: (out.sheets || [MAPPED_SHEET_NAME]).map((s) => ({ value: s, label: s })),
+                    value: MAPPED_SHEET_NAME,
+                    searchable: false,
+                    inputId: "mapSheetSelect",
+                    onChange: (newSheet) => {
+                        if (newSheet && newSheet !== MAPPED_SHEET_NAME) doPreview(newSheet);
+                    },
+                })
+            );
+        }
+        const shInfo = document.getElementById("mapSheetInfo");
+        if (shInfo) shInfo.textContent = `Sheet: "${MAPPED_SHEET_NAME}" | মোট শিট: ${(out.sheets || []).length} | কলাম: ${headers.length} | রো: ${out.total_rows}`;
 
-        tr.innerHTML = `
-            <td style="padding:6px;border:1px solid #272b36;">${idx + 1}</td>
-            <td style="padding:6px;border:1px solid #272b36;">
-                <div class="kw-copy-target" style="font-weight:700;color:#f3f4f6;">${k.keyword}</div>
-                <div style="font-size:10.5px;color:#a78bfa;">${k.kw_category} | Score: ${k.opportunity_score}/100</div>
-            </td>
-            <td style="padding:6px;border:1px solid #272b36;"><input type="number" class="sharp-input kgr-vol ${mCls(k.search_volume)}" style="padding:5px;" value="${k.search_volume ?? ""}" placeholder="Volume" /></td>
-            <td style="padding:6px;border:1px solid #272b36;"><input type="number" step="0.1" class="sharp-input kgr-kd ${mCls(k.kd)}" style="padding:5px;" value="${k.kd ?? ""}" placeholder="KD" /></td>
-            <td style="padding:6px;border:1px solid #272b36;"><input type="number" class="sharp-input kgr-ait ${mCls(k.allintitle)}" style="padding:5px;" value="${k.allintitle ?? ""}" placeholder="Allintitle" /></td>
-            <td style="padding:6px;border:1px solid #272b36;white-space:nowrap;">
-                <a href="${gAit}" target="_blank" rel="noopener" class="sharp-btn" style="padding:4px 8px;font-size:11px;" title="Google allintitle সার্চ">G-AIT</a>
-                <button type="button" class="sharp-btn kgr-serp-btn" style="padding:4px 8px;font-size:11px;" title="SerpApi অটো Allintitle"><i data-lucide="zap" class="lucide" style="width:12px;height:12px;"></i></button>
-            </td>
-            <td style="padding:6px;border:1px solid #272b36;font-weight:700;font-size:13px;" class="kgr-val-cell"><span style="color:${live.color};">${live.val !== null ? live.val : "N/A"}</span></td>
-            <td style="padding:6px;border:1px solid #272b36;font-size:11.5px;" class="kgr-status-cell"><span style="color:${live.color};">${live.label}</span></td>
-            <td style="padding:6px;border:1px solid #272b36;">
-                <button type="button" class="sharp-btn sharp-btn-primary kgr-row-save" style="padding:4px 9px;font-size:11px;"><i data-lucide="save" class="lucide" style="width:12px;height:12px;"></i></button>
-            </td>
-        `;
+        mountColDd("mapColKeywordWrap", "mapColKeyword", headers, ["keyword", "query", "term"]);
+        mountColDd("mapColVolumeWrap", "mapColVolume", headers, ["volume", "search", "msv"]);
+        mountColDd("mapColKdWrap", "mapColKd", headers, ["kd", "difficulty", "sd"]);
+        mountColDd("mapColAitWrap", "mapColAit", headers, ["allintitle", "intitle"]);
+        mountColDd("mapColCpcWrap", "mapColCpc", headers, ["cpc", "bid"]);
+        mountColDd("mapColCatWrap", "mapColCat", headers, ["category", "cat", "type"]);
+        mountColDd("mapColInterestWrap", "mapColInterest", headers, ["interest", "index", "score"]);
+        mountColDd("mapColGrowthWrap", "mapColGrowth", headers, ["growth", "increase", "%"]);
+        mountColDd("mapColTopicWrap", "mapColTopic", headers, ["topic", "cluster"]);
+        mountColDd("mapColUseWrap", "mapColUse", headers, ["use", "count", "freq", "times", "কত"]);
+        mountColDd("mapColLinkWrap", "mapColLink", headers, ["link", "url", "source"]);
 
-        attachKeywordCopy(tr.querySelector(".kw-copy-target"), k.keyword);
-        const volInp = tr.querySelector(".kgr-vol");
-        const kdInp = tr.querySelector(".kgr-kd");
-        const aitInp = tr.querySelector(".kgr-ait");
-        const valCell = tr.querySelector(".kgr-val-cell");
-        const stCell = tr.querySelector(".kgr-status-cell");
-
-        function updateLiveRow() {
-            const v = volInp.value.trim() === "" ? null : Number(volInp.value);
-            const a = aitInp.value.trim() === "" ? null : Number(aitInp.value);
-            volInp.classList.toggle("needs-manual", v === null);
-            kdInp.classList.toggle("needs-manual", kdInp.value.trim() === "");
-            aitInp.classList.toggle("needs-manual", a === null);
-            const c = computeLiveKgr(a, v);
-            valCell.innerHTML = `<span style="color:${c.color};">${c.val !== null ? c.val : "N/A"}</span>`;
-            stCell.innerHTML = `<span style="color:${c.color};">${c.label}</span>`;
+        const dcHost = document.getElementById("mapDefCatWrap");
+        if (dcHost) {
+            dcHost.innerHTML = "";
+            dcHost.appendChild(
+                createCustomDropdown({
+                    options: [
+                        { value: "", label: "Auto Detect" },
+                        { value: "PK", label: "PK (Primary)" },
+                        { value: "SPK", label: "SPK (Secondary)" },
+                        { value: "GUK", label: "GUK (General)" },
+                        { value: "WK", label: "WK (WH Question)" },
+                        { value: "Commercial", label: "Commercial" },
+                        { value: "Golden Ratio", label: "Golden Ratio (KGR)" },
+                    ],
+                    value: "",
+                    searchable: false,
+                    inputId: "mapDefCat",
+                })
+            );
         }
 
-        volInp.addEventListener("input", updateLiveRow);
-        kdInp.addEventListener("input", updateLiveRow);
-        aitInp.addEventListener("input", updateLiveRow);
+        const mdHost = document.getElementById("mapModeWrap");
+        if (mdHost) {
+            mdHost.innerHTML = "";
+            mdHost.appendChild(
+                createCustomDropdown({
+                    options: [
+                        { value: "enrich_manual_only", label: "Match My Manual Keywords Only" },
+                        { value: "import_and_enrich", label: "Import All + Update Existing" },
+                    ],
+                    value: "import_and_enrich",
+                    searchable: false,
+                    inputId: "mapMode",
+                })
+            );
+        }
 
-        tr.querySelector(".kgr-row-save").onclick = async () => {
-            const toNum = (el) => (el.value.trim() === "" ? null : Number(el.value));
-            await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/keywords/${k.id}`, {
-                method: "PATCH",
-                body: JSON.stringify({
-                    search_volume: toNum(volInp),
-                    kd: toNum(kdInp),
-                    allintitle: toNum(aitInp),
-                }),
-            });
-            await loadProjectDetail(CURRENT_PID);
+        document.getElementById("mapStatusMsg").textContent = `ডিটেক্ট হয়েছে: ${headers.length}টি কলাম, ${out.total_rows}টি রো। কলাম মিলিয়ে রান করুন।`;
+        if (window.refreshIcons) window.refreshIcons();
+    }
+
+    previewBtn.onclick = () => doPreview("");
+    fileInp.addEventListener("change", () => { if (fileInp.files.length) doPreview(""); });
+
+    runBtn.onclick = async () => {
+        if (!CURRENT_PID || !fileInp.files.length) return;
+        const kwCol = document.getElementById("mapColKeyword")?.value || "";
+        if (!kwCol) return alert("অবশ্যই একটি Keyword Column সিলেক্ট করুন।");
+
+        const mapping = {
+            header_row_index: MAPPED_HEADER_IDX,
+            sheet_name: MAPPED_SHEET_NAME,
+            keyword_col: kwCol,
+            volume_col: document.getElementById("mapColVolume")?.value || "",
+            kd_col: document.getElementById("mapColKd")?.value || "",
+            allintitle_col: document.getElementById("mapColAit")?.value || "",
+            cpc_col: document.getElementById("mapColCpc")?.value || "",
+            category_col: document.getElementById("mapColCat")?.value || "",
+            default_category: document.getElementById("mapDefCat")?.value || "",
+            interest_col: document.getElementById("mapColInterest")?.value || "",
+            growth_col: document.getElementById("mapColGrowth")?.value || "",
+            topic_col: document.getElementById("mapColTopic")?.value || "",
+            usage_count_col: document.getElementById("mapColUse")?.value || "",
+            source_link_col: document.getElementById("mapColLink")?.value || "",
+            mode: document.getElementById("mapMode")?.value || "import_and_enrich",
         };
 
-        tr.querySelector(".kgr-serp-btn").onclick = async () => {
-            const r = await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/keywords/${k.id}/serp-allintitle`, { method: "POST" });
-            if (!r.ok) {
-                const err = await r.json();
-                alert(err.detail || "Allintitle fetch failed");
-            }
-            await loadProjectDetail(CURRENT_PID);
-        };
+        const msg = document.getElementById("mapStatusMsg");
+        msg.textContent = "কলাম অনুযায়ী ডেটা অ্যানালাইসিস ও KGR হিসাব হচ্ছে...";
 
-        tbody.appendChild(tr);
-    });
-    if (window.refreshIcons) window.refreshIcons();
+        const fd = new FormData();
+        fd.append("file", fileInp.files[0]);
+        fd.append("mapping_json", JSON.stringify(mapping));
+        const auth = await initFirebaseAuth();
+        const token = await auth.currentUser.getIdToken();
+        const res = await fetch(`/api/keyword-research/projects/${CURRENT_PID}/import-mapped`, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+            body: fd,
+        });
+        const out = await res.json();
+        msg.textContent = res.ok
+            ? `সম্পন্ন! নতুন অ্যাড: ${out.added} | আপডেট: ${out.updated} | স্কিপড: ${out.skipped}`
+            : (out.detail || "অ্যানালাইসিস ব্যর্থ হয়েছে।");
+        await loadProjectDetail(CURRENT_PID);
+    };
 }
 
 function initKgrTabControls() {
@@ -889,7 +1079,6 @@ function initKgrTabControls() {
         };
     }
 
-    // KGR Tab CSV/XLSX Mapper
     const fileInp = document.getElementById("kgrFileInput");
     const detBtn = document.getElementById("kgrDetectColsBtn");
     const runBtn = document.getElementById("kgrRunImportBtn");
@@ -1010,143 +1199,199 @@ function initKgrTabControls() {
         await loadProjectDetail(CURRENT_PID);
     };
 }
+
 function bindEvents() {
-    initKgrTabControls();
     mountStaticDropdowns();
     initDropzones();
+    initExportColCheckboxes();
+    initColumnMapper();
+    initKgrTabControls();
 
-    document.querySelectorAll(".mode-tab").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
-    document.getElementById("krNewProjectBtn").onclick = () => document.getElementById("krNewProjModal").classList.add("open");
-    document.getElementById("krCancelProjBtn").onclick = () => document.getElementById("krNewProjModal").classList.remove("open");
+    document.querySelectorAll(".mode-tab").forEach((b) => {
+        b.onclick = () => switchTab(b.dataset.tab);
+    });
 
-    document.getElementById("krConfirmProjBtn").onclick = async () => {
-        const title = document.getElementById("krNpTitle").value.trim();
-        if (!title) return;
-        const urlFormatted = formatDomainUrl(document.getElementById("krNpUrl").value);
-        const res = await apiFetch("/api/keyword-research/projects", {
-            method: "POST",
-            body: JSON.stringify({
-                title,
-                website_name: document.getElementById("krNpWebsite").value.trim(),
-                website_url: urlFormatted,
-                main_niche: document.getElementById("krNpNiche").value.trim(),
-                target_country: document.getElementById("krNpCountry").value.trim(),
-                target_language: document.getElementById("krNpLang").value.trim(),
-            }),
-        });
-        const out = await res.json();
-        CURRENT_PID = out.id;
-        document.getElementById("krNpTitle").value = "";
-        document.getElementById("krNewProjModal").classList.remove("open");
-        await loadProjects();
-    };
+    const newBtn = document.getElementById("krNewProjectBtn");
+    const cancelBtn = document.getElementById("krCancelProjBtn");
+    const confirmBtn = document.getElementById("krConfirmProjBtn");
+    if (newBtn) newBtn.onclick = () => document.getElementById("krNewProjModal").classList.add("open");
+    if (cancelBtn) cancelBtn.onclick = () => document.getElementById("krNewProjModal").classList.remove("open");
 
-        document.getElementById("krDeleteProjectBtn").onclick = async () => {
-        if (!CURRENT_PID || !confirm("এই প্রজেক্ট ও ডাটাবেসে থাকা এর সব কিওয়ার্ড স্থায়ীভাবে ডিলিট করবেন?")) return;
-        const r = await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}`, { method: "DELETE" });
-        const out = await r.json();
-        CURRENT_PID = null;
-        if (r.ok) alert(`প্রজেক্ট ও ${out.deleted_keywords || 0}টি কিওয়ার্ড ডাটাবেস থেকে স্থায়ীভাবে ডিলিট করা হয়েছে।`);
-        await loadProjects();
-    };
+    if (confirmBtn) {
+        confirmBtn.onclick = async () => {
+            const title = document.getElementById("krNpTitle").value.trim();
+            if (!title) return;
+            const urlFormatted = formatDomainUrl(document.getElementById("krNpUrl").value);
+            const res = await apiFetch("/api/keyword-research/projects", {
+                method: "POST",
+                body: JSON.stringify({
+                    title,
+                    website_name: document.getElementById("krNpWebsite").value.trim(),
+                    website_url: urlFormatted,
+                    main_niche: document.getElementById("krNpNiche").value.trim(),
+                    target_country: document.getElementById("krNpCountry").value.trim(),
+                    target_language: document.getElementById("krNpLang").value.trim(),
+                }),
+            });
+            const out = await res.json();
+            CURRENT_PID = out.id;
+            document.getElementById("krNpTitle").value = "";
+            document.getElementById("krNewProjModal").classList.remove("open");
+            await loadProjects();
+        };
+    }
 
-    document.getElementById("krUploadBtn").onclick = async () => {
-        if (!CURRENT_PID) return alert("Select or create a project first.");
-        const segMap = [
-            ["interest_over_time_files", document.getElementById("segTimelineInput").files],
-            ["interest_by_region_files", document.getElementById("segRegionInput").files],
-            ["related_topics_files", document.getElementById("segTopicsInput").files],
-            ["related_queries_files", document.getElementById("segQueriesInput").files],
-        ];
-        const fd = new FormData();
-        fd.append("trend_period", document.getElementById("uploadTrendPeriod").value);
-        let fileCount = 0;
-        for (const [field, fileList] of segMap) {
-            for (const f of fileList) { fd.append(field, f); fileCount++; }
-        }
-        if (!fileCount) return alert("Select at least 1 file in any segment.");
+    const delProjBtn = document.getElementById("krDeleteProjectBtn");
+    if (delProjBtn) {
+        delProjBtn.onclick = async () => {
+            if (!CURRENT_PID || !confirm("এই প্রজেক্ট ও ডাটাবেসে থাকা এর সব কিওয়ার্ড স্থায়ীভাবে ডিলিট করবেন?")) return;
+            const r = await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}`, { method: "DELETE" });
+            const out = await r.json();
+            CURRENT_PID = null;
+            if (r.ok) alert(`প্রজেক্ট ও ${out.deleted_keywords || 0}টি কিওয়ার্ড ডাটাবেস থেকে স্থায়ীভাবে ডিলিট করা হয়েছে।`);
+            await loadProjects();
+        };
+    }
 
-        const status = document.getElementById("krUploadStatus");
-        status.textContent = `Analyzing ${fileCount} file(s)...`;
+    const uploadBtn = document.getElementById("krUploadBtn");
+    if (uploadBtn) {
+        uploadBtn.onclick = async () => {
+            if (!CURRENT_PID) return alert("Select or create a project first.");
+            const segMap = [
+                ["interest_over_time_files", document.getElementById("segTimelineInput").files],
+                ["interest_by_region_files", document.getElementById("segRegionInput").files],
+                ["related_topics_files", document.getElementById("segTopicsInput").files],
+                ["related_queries_files", document.getElementById("segQueriesInput").files],
+            ];
+            const fd = new FormData();
+            fd.append("trend_period", document.getElementById("uploadTrendPeriod")?.value || "Past 12 Months");
+            let fileCount = 0;
+            for (const [field, fileList] of segMap) {
+                for (const f of fileList) { fd.append(field, f); fileCount++; }
+            }
+            if (!fileCount) return alert("Select at least 1 file in any segment.");
 
-        const auth = await initFirebaseAuth();
-        const token = await auth.currentUser.getIdToken();
-        const res = await fetch(`/api/keyword-research/projects/${CURRENT_PID}/upload`, {
-            method: "POST",
-            headers: { Authorization: `Bearer ${token}` },
-            body: fd,
-        });
-        const out = await res.json();
-        status.textContent = `Done! Extracted: ${out.total_extracted} | Added: ${out.added} | Merged: ${out.merged_duplicates}`;
-        ["segTimelineInput", "segRegionInput", "segTopicsInput", "segQueriesInput"].forEach((id) => {
-            const el = document.getElementById(id);
-            if (el) el.value = "";
-        });
-        document.querySelectorAll(".dropzone-card").forEach((c) => c._resetPill && c._resetPill());
-        await loadProjectDetail(CURRENT_PID);
-    };
+            const status = document.getElementById("krUploadStatus");
+            status.textContent = `Analyzing ${fileCount} file(s)...`;
 
-        document.getElementById("krDiscoverBtn").onclick = async () => {
-        const seed = document.getElementById("discSeedInput").value.trim();
-        if (!CURRENT_PID || !seed) return alert("প্রথমে প্রজেক্ট সিলেক্ট করুন এবং সিড কিওয়ার্ড লিখুন।");
-        const st = document.getElementById("krDiscoverStatus");
-        st.textContent = "অটো ট্রান্সলেট ও ইউনিক কিওয়ার্ড জেনারেট হচ্ছে...";
-        const res = await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/auto-generate`, {
-            method: "POST",
-            body: JSON.stringify({
-                seed_keyword: seed,
-                category: (document.getElementById("discCategory") || {}).value || "AUTO",
-                lang_mode: (document.getElementById("discLangMode") || {}).value || "bn_to_en",
-                country_code: document.getElementById("discCountry").value.trim() || "BD",
-                max_keywords: Number((document.getElementById("discMaxCount") || {}).value) || 40,
-            }),
-        });
-        const out = await res.json();
-        if (!res.ok) {
-            st.textContent = out.detail || "জেনারেট ব্যর্থ হয়েছে।";
-            return;
-        }
-        st.textContent = `সফল (${out.category})! Translated: "${out.translated_seed}" | নতুন ইউনিক কিওয়ার্ড যোগ হয়েছে: ${out.added}`;
-        await loadProjectDetail(CURRENT_PID);
-    };
+            const auth = await initFirebaseAuth();
+            const token = await auth.currentUser.getIdToken();
+            const res = await fetch(`/api/keyword-research/projects/${CURRENT_PID}/upload`, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${token}` },
+                body: fd,
+            });
+            const out = await res.json();
+            status.textContent = `Done! Extracted: ${out.total_extracted} | Added: ${out.added} | Merged: ${out.merged_duplicates}`;
+            ["segTimelineInput", "segRegionInput", "segTopicsInput", "segQueriesInput"].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.value = "";
+            });
+            document.querySelectorAll(".dropzone-card").forEach((c) => c._resetPill && c._resetPill());
+            await loadProjectDetail(CURRENT_PID);
+        };
+    }
 
-    document.getElementById("manPasteBtn").onclick = async () => {
-        const raw = document.getElementById("manPasteArea").value.trim();
-        if (!CURRENT_PID || !raw) return;
-        const res = await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/manual-add`, {
-            method: "POST",
-            body: JSON.stringify({
-                raw_text: raw,
-                category: document.getElementById("manCategory").value,
-                separator: document.getElementById("manSeparator").value,
-                usage_count: Number(document.getElementById("manUsage").value) || 1,
-                assigned_topic: document.getElementById("manTopic").value.trim(),
-                source_link: document.getElementById("manSourceLink").value.trim(),
-            }),
-        });
-        const out = await res.json();
-        document.getElementById("manPasteStatus").textContent = `Added ${out.added} new keyword(s).`;
-        document.getElementById("manPasteArea").value = "";
-        await loadProjectDetail(CURRENT_PID);
-    };
+    const discBtn = document.getElementById("krDiscoverBtn");
+    if (discBtn) {
+        discBtn.onclick = async () => {
+            const seed = document.getElementById("discSeedInput").value.trim();
+            if (!CURRENT_PID || !seed) return alert("প্রথমে প্রজেক্ট সিলেক্ট করুন এবং সিড কিওয়ার্ড লিখুন।");
+            const st = document.getElementById("krDiscoverStatus");
+            st.textContent = "অটো ট্রান্সলেট ও ইউনিক কিওয়ার্ড জেনারেট হচ্ছে...";
+            const res = await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/auto-generate`, {
+                method: "POST",
+                body: JSON.stringify({
+                    seed_keyword: seed,
+                    category: document.getElementById("discCategory")?.value || "AUTO",
+                    lang_mode: document.getElementById("discLangMode")?.value || "bn_to_en",
+                    country_code: document.getElementById("discCountry").value.trim() || "BD",
+                    max_keywords: Number(document.getElementById("discMaxCount")?.value) || 40,
+                }),
+            });
+            const out = await res.json();
+            if (!res.ok) {
+                st.textContent = out.detail || "জেনারেট ব্যর্থ হয়েছে।";
+                return;
+            }
+            st.textContent = `সফল (${out.category})! Translated: "${out.translated_seed}" | নতুন ইউনিক কিওয়ার্ড যোগ হয়েছে: ${out.added}`;
+            await loadProjectDetail(CURRENT_PID);
+        };
+    }
 
-    document.getElementById("saveNicheFormBtn").onclick = async () => {
-        if (!CURRENT_PID) return;
-        const nf = {};
-        document.querySelectorAll("[data-nf]").forEach((el) => (nf[el.dataset.nf] = el.value));
-        await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/niche-form`, {
-            method: "POST",
-            body: JSON.stringify({ niche_form: nf }),
-        });
-        document.getElementById("nicheFormStatus").textContent = "Niche & Targeting form saved.";
-        await loadProjectDetail(CURRENT_PID);
-    };
+    const manBtn = document.getElementById("manPasteBtn");
+    if (manBtn) {
+        manBtn.onclick = async () => {
+            const statusEl = document.getElementById("manPasteStatus");
+            if (!CURRENT_PID) return alert("প্রথমে একটি প্রজেক্ট তৈরি বা সিলেক্ট করুন।");
+            const raw = document.getElementById("manPasteArea").value.trim();
+            if (!raw) {
+                statusEl.style.color = "#ef4444";
+                statusEl.textContent = "কমপক্ষে একটি কিওয়ার্ড লিখুন বা পেস্ট করুন।";
+                return;
+            }
+            const toNum = (id) => {
+                const el = document.getElementById(id);
+                return el && el.value.trim() !== "" ? Number(el.value) : null;
+            };
+            statusEl.style.color = "#a78bfa";
+            statusEl.textContent = "অ্যাড হচ্ছে...";
 
-    document.getElementById("masterSearchInput").oninput = renderMasterTable;
-    document.getElementById("expCsvBtn").onclick = () => downloadExport("csv");
-    document.getElementById("expXlsxBtn").onclick = () => downloadExport("xlsx");
-    document.getElementById("expJsonBtn").onclick = () => downloadExport("json");
-    document.getElementById("expPdfBtn").onclick = () => window.print();
+            const res = await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/manual-add`, {
+                method: "POST",
+                body: JSON.stringify({
+                    raw_text: raw,
+                    category: document.getElementById("manCategory")?.value || "GUK",
+                    separator: document.getElementById("manSeparator")?.value || "auto",
+                    usage_count: Number(document.getElementById("manUsage").value) || 1,
+                    assigned_topic: document.getElementById("manTopic").value.trim(),
+                    source_link: document.getElementById("manSourceLink").value.trim(),
+                    search_volume: toNum("manVolume"),
+                    kd: toNum("manKd"),
+                    allintitle: toNum("manAllintitle"),
+                }),
+            });
+            const out = await res.json();
+            if (!res.ok) {
+                statusEl.style.color = "#ef4444";
+                statusEl.textContent = out.detail || "কিওয়ার্ড অ্যাড ব্যর্থ হয়েছে।";
+                return;
+            }
+            statusEl.style.color = "#a78bfa";
+            statusEl.textContent = `সফল (${out.category})! নতুন অ্যাড: ${out.added} | আপডেট: ${out.updated}`;
+            document.getElementById("manPasteArea").value = "";
+            ["manVolume", "manKd", "manAllintitle"].forEach((id) => { const e = document.getElementById(id); if (e) e.value = ""; });
+            await loadProjectDetail(CURRENT_PID);
+        };
+    }
+
+    const saveNicheBtn = document.getElementById("saveNicheFormBtn");
+    if (saveNicheBtn) {
+        saveNicheBtn.onclick = async () => {
+            if (!CURRENT_PID) return;
+            const nf = {};
+            document.querySelectorAll("[data-nf]").forEach((el) => (nf[el.dataset.nf] = el.value));
+            await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/niche-form`, {
+                method: "POST",
+                body: JSON.stringify({ niche_form: nf }),
+            });
+            document.getElementById("nicheFormStatus").textContent = "Niche & Targeting form saved.";
+            await loadProjectDetail(CURRENT_PID);
+        };
+    }
+
+    const msInp = document.getElementById("masterSearchInput");
+    if (msInp) msInp.oninput = renderMasterTable;
+
+    const expCsv = document.getElementById("expCsvBtn");
+    const expXlsx = document.getElementById("expXlsxBtn");
+    const expJson = document.getElementById("expJsonBtn");
+    const expPdf = document.getElementById("expPdfBtn");
+    if (expCsv) expCsv.onclick = () => downloadExport("csv");
+    if (expXlsx) expXlsx.onclick = () => downloadExport("xlsx");
+    if (expJson) expJson.onclick = () => downloadExport("json");
+    if (expPdf) expPdf.onclick = () => window.print();
+
     const closeDet = document.getElementById("closeKwDetBtn");
     if (closeDet) closeDet.onclick = () => document.getElementById("kwDetailsModal").classList.remove("open");
 
@@ -1161,7 +1406,7 @@ function bindEvents() {
     if (bulkBtn) {
         bulkBtn.onclick = async () => {
             if (!CURRENT_PID) return;
-            const target = (document.getElementById("bulkTargetCat") || {}).value || "PK";
+            const target = document.getElementById("bulkTargetCat")?.value || "PK";
             const assigned_topic = document.getElementById("bulkTopicInput").value.trim();
             const source_link = document.getElementById("bulkSourceLinkInput").value.trim();
             const uRaw = document.getElementById("bulkUsageInput").value.trim();
@@ -1211,10 +1456,3 @@ async function boot() {
 }
 
 boot();
-
-
-
-
-
-
-
