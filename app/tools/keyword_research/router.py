@@ -1,3 +1,4 @@
+import asyncio
 import csv, io, json, uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, List
@@ -79,22 +80,27 @@ async def _recalc_project_math(project_id: str, uid: str):
         "max_std_dev": max([float(r["trends_std_dev"]) for r in rows if r.get("trends_std_dev") is not None and float(r["trends_std_dev"]) > 0], default=0),
     }
     now = _now()
-    for r in rows:
+    sem = asyncio.Semaphore(12)
+
+    async def _upd_one(r):
         sc = score_keyword(dict(r), ctx=ctx)
-        await db_query(
-            """UPDATE kw_items SET word_count=?, char_count=?, trend_growth=?, kgr=?, kgr_status=?, kw_efficiency=?,
-               math_opp_score=?, relative_demand=?, allintitle_ratio=?, serp_comp_ratio=?, long_tail_score=?,
-               cpc_value_score=?, content_opp_score=?, regional_demand_score=?, trend_stability_score=?,
-               serp_weakness_score=?, opportunity_score=?, score_rating=?, confidence_score=?,
-               score_breakdown_json=?, auto_class=?, recommendation=?, cluster_name=?, trend_direction=?, updated_at=?
-               WHERE id=? AND user_id=?""",
-            [sc["word_count"], sc["char_count"], sc["trend_growth_calc"], sc["kgr"], sc["kgr_status"], sc["kw_efficiency"],
-             sc["math_opp_score"], sc["relative_demand"], sc["allintitle_ratio"], sc["serp_comp_ratio"], sc["long_tail_score"],
-             sc["cpc_value_score"], sc["content_opp_score"], sc["regional_demand_score"], sc["trend_stability_score"],
-             sc["serp_weakness_score"], sc["opportunity_score"], sc["score_rating"], sc["confidence_score"],
-             json.dumps(sc["score_breakdown"], ensure_ascii=False), sc["auto_class"], sc["recommendation"],
-             sc["cluster_name"], sc["trend_direction"], now, r["id"], uid],
-        )
+        async with sem:
+            await db_query(
+                """UPDATE kw_items SET word_count=?, char_count=?, trend_growth=?, kgr=?, kgr_status=?, kw_efficiency=?,
+                   math_opp_score=?, relative_demand=?, allintitle_ratio=?, serp_comp_ratio=?, long_tail_score=?,
+                   cpc_value_score=?, content_opp_score=?, regional_demand_score=?, trend_stability_score=?,
+                   serp_weakness_score=?, opportunity_score=?, score_rating=?, confidence_score=?,
+                   score_breakdown_json=?, auto_class=?, recommendation=?, cluster_name=?, trend_direction=?, updated_at=?
+                   WHERE id=? AND user_id=?""",
+                [sc["word_count"], sc["char_count"], sc["trend_growth_calc"], sc["kgr"], sc["kgr_status"], sc["kw_efficiency"],
+                 sc["math_opp_score"], sc["relative_demand"], sc["allintitle_ratio"], sc["serp_comp_ratio"], sc["long_tail_score"],
+                 sc["cpc_value_score"], sc["content_opp_score"], sc["regional_demand_score"], sc["trend_stability_score"],
+                 sc["serp_weakness_score"], sc["opportunity_score"], sc["score_rating"], sc["confidence_score"],
+                 json.dumps(sc["score_breakdown"], ensure_ascii=False), sc["auto_class"], sc["recommendation"],
+                 sc["cluster_name"], sc["trend_direction"], now, r["id"], uid],
+            )
+
+    await asyncio.gather(*[_upd_one(r) for r in rows])
 
 async def _insert_or_merge_keyword(project_id: str, uid: str, raw: Dict[str, Any], defaults: Dict[str, Any], overwrite: bool = False) -> str:
     kw = raw["keyword"].strip()
@@ -235,7 +241,11 @@ async def save_niche_form(project_id: str, payload: NicheFormSave, user: dict = 
 async def upload_keyword_files(
     project_id: str, trend_period: str = Form(default="Past 12 Months"),
     interest_over_time_files: List[UploadFile] = File(default=[]), interest_by_region_files: List[UploadFile] = File(default=[]),
-    related_topics_files: List[UploadFile] = File(default=[]), related_queries_files: List[UploadFile] = File(default=[]), trends_time_series_files: List[UploadFile] = File(default=[]), trends_by_region_files: List[UploadFile] = File(default=[]), rising_topics_files: List[UploadFile] = File(default=[]), rising_queries_files: List[UploadFile] = File(default=[]), top_topics_files: List[UploadFile] = File(default=[]), top_queries_files: List[UploadFile] = File(default=[]), files: List[UploadFile] = File(default=[]), user: dict = Depends(verify_user),
+    related_topics_files: List[UploadFile] = File(default=[]), related_queries_files: List[UploadFile] = File(default=[]),
+    trends_time_series_files: List[UploadFile] = File(default=[]), trends_by_region_files: List[UploadFile] = File(default=[]),
+    rising_topics_files: List[UploadFile] = File(default=[]), rising_queries_files: List[UploadFile] = File(default=[]),
+    top_topics_files: List[UploadFile] = File(default=[]), top_queries_files: List[UploadFile] = File(default=[]),
+    files: List[UploadFile] = File(default=[]), user: dict = Depends(verify_user),
 ):
     await ensure_tenant_schema()
     uid = user["uid"]
@@ -243,9 +253,21 @@ async def upload_keyword_files(
     if not prows: raise HTTPException(status_code=404, detail="প্রজেক্ট পাওয়া যায়নি।")
     nf = json.loads(prows[0].get("niche_form_json") or "{}")
     nf["trend_period"] = trend_period
-    total, added, merged = 0, 0, 0
+
+    total = 0
     agg = {k: set() for k in ("sub_niches", "topics", "countries", "regions", "languages", "audiences")}
-    for seg, flist in [("interest_over_time", interest_over_time_files), ("interest_by_region", interest_by_region_files), ("related_topics", related_topics_files), ("related_queries", related_queries_files), ("trends_time_series", trends_time_series_files), ("trends_by_region", trends_by_region_files), ("rising_topics", rising_topics_files), ("rising_queries", rising_queries_files), ("top_topics", top_topics_files), ("top_queries", top_queries_files), ("related_queries", files)]:
+    merged_by_key: Dict[str, Dict[str, Any]] = {}
+
+    batches = [
+        ("interest_over_time", interest_over_time_files), ("interest_by_region", interest_by_region_files),
+        ("related_topics", related_topics_files), ("related_queries", related_queries_files),
+        ("trends_time_series", trends_time_series_files), ("trends_by_region", trends_by_region_files),
+        ("rising_topics", rising_topics_files), ("rising_queries", rising_queries_files),
+        ("top_topics", top_topics_files), ("top_queries", top_queries_files),
+        ("related_queries", files),
+    ]
+
+    for seg, flist in batches:
         for f in flist:
             if not f or not f.filename: continue
             content = await f.read()
@@ -256,14 +278,31 @@ async def upload_keyword_files(
                 agg[ak].update(meta.get(mk, []))
             for r in rows:
                 r["trend_period"] = trend_period
-                st = await _insert_or_merge_keyword(project_id, uid, r, nf, overwrite=False)
-                if st == "added": added += 1
-                else: merged += 1
+                kw_low = r["keyword"].strip().lower()
+                if kw_low not in merged_by_key:
+                    merged_by_key[kw_low] = dict(r)
+                else:
+                    cur = merged_by_key[kw_low]
+                    for k, v in r.items():
+                        if v is not None and v != "" and (cur.get(k) is None or cur.get(k) == ""):
+                            cur[k] = v
+
+    # প্যারালালভাবে সব ইউনিক কিওয়ার্ড ইনসার্ট/মার্জ করা
+    sem = asyncio.Semaphore(12)
+    async def _save_item(r):
+        async with sem:
+            return await _insert_or_merge_keyword(project_id, uid, r, nf, overwrite=False)
+
+    statuses = await asyncio.gather(*[_save_item(r) for r in merged_by_key.values()])
+    added = sum(1 for s in statuses if s == "added")
+    merged = sum(1 for s in statuses if s != "added")
+
     if agg["sub_niches"] and not nf.get("sub_niche"): nf["sub_niche"] = ", ".join(sorted(agg["sub_niches"])[:5])
     if agg["topics"] and not nf.get("parent_topic"): nf["parent_topic"] = sorted(agg["topics"])[0]
     if agg["countries"] and not nf.get("target_country"): nf["target_country"] = ", ".join(sorted(agg["countries"])[:5])
     if agg["regions"] and not nf.get("target_region"): nf["target_region"] = ", ".join(sorted(agg["regions"])[:5])
     if agg["languages"]: nf["target_language"] = sorted(agg["languages"])[0]
+
     await _recalc_project_math(project_id, uid)
     await db_query("UPDATE kw_projects SET niche_form_json = ?, updated_at = ? WHERE id = ? AND user_id = ?", [json.dumps(nf, ensure_ascii=False), _now(), project_id, uid])
     return {"total_extracted": total, "added": added, "merged_duplicates": merged, "niche_form": nf}
@@ -552,5 +591,6 @@ async def live_serp_search(payload: LiveSerpPayload, _: dict = Depends(verify_us
         results.append({"rank": len(results) + 1, "title": item.get("title", ""), "link": link, "domain": dom, "snippet": item.get("snippet", "")})
         if len(results) >= 10: break
     return {"results": results, "paa": [p.get("question", "") for p in data.get("related_questions", []) if p.get("question")]}
+
 
 

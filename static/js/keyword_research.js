@@ -472,8 +472,8 @@ function bindEvents() {
         await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}`, { method: "DELETE" }); CURRENT_PID = null; await loadProjects();
     };
 
-            $("krUploadBtn").onclick = async () => {
-        if (!CURRENT_PID) return;
+                $("krUploadBtn").onclick = async () => {
+        if (!CURRENT_PID) return alert("প্রথমে একটি প্রজেক্ট সিলেক্ট করুন।");
         const fd = new FormData();
         fd.append("trend_period", $("uploadTrendPeriod")?.value || "Past 12 Months");
         const segPairs = [
@@ -491,13 +491,39 @@ function bindEvents() {
             for (const f of el.files) { fd.append(k, f); cnt++; }
         });
         if (!cnt) return alert("অন্তত ১টি ফাইল সিলেক্ট করুন।");
-        $("krUploadStatus").textContent = `${cnt}টি ফাইল অ্যানালাইসিস হচ্ছে...`;
-        const token = await (await initFirebaseAuth()).currentUser.getIdToken();
-        const out = await (await fetch(`/api/keyword-research/projects/${CURRENT_PID}/upload`, { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: fd })).json();
-        $("krUploadStatus").textContent = `Done! Extracted: ${out.total_extracted} | Added: ${out.added} | Merged: ${out.merged_duplicates}`;
-        segPairs.forEach(([, id]) => { const el = $(id); if (el) el.value = ""; });
-        document.querySelectorAll(".dropzone-card").forEach((c) => c._reset?.());
-        await loadProjectDetail(CURRENT_PID);
+
+        const btn = $("krUploadBtn");
+        const st = $("krUploadStatus");
+        btn.disabled = true;
+        st.style.color = "#a78bfa";
+        st.textContent = `${cnt}টি ফাইল অ্যানালাইসিস হচ্ছে...`;
+
+        try {
+            const token = await (await initFirebaseAuth()).currentUser.getIdToken();
+            const res = await fetch(`/api/keyword-research/projects/${CURRENT_PID}/upload`, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${token}` },
+                body: fd,
+            });
+            const rawText = await res.text();
+            let out = {};
+            try { out = JSON.parse(rawText); } catch { out = { detail: `Server Error (${res.status})` }; }
+            if (!res.ok) {
+                st.style.color = "#ef4444";
+                st.textContent = `এরর: ${out.detail || res.status}`;
+                return;
+            }
+            st.style.color = "#22c55e";
+            st.textContent = `সম্পন্ন! Extracted: ${out.total_extracted} | Added: ${out.added} | Merged: ${out.merged_duplicates}`;
+            segPairs.forEach(([, id]) => { const el = $(id); if (el) el.value = ""; });
+            document.querySelectorAll(".dropzone-card").forEach((c) => c._reset?.());
+            await loadProjectDetail(CURRENT_PID);
+        } catch (err) {
+            st.style.color = "#ef4444";
+            st.textContent = `নেটওয়ার্ক/টাইমআউট এরর: ${err?.message || "আবার চেষ্টা করুন"}`;
+        } finally {
+            btn.disabled = false;
+        }
     };
 
     $("manPasteBtn").onclick = async () => {
@@ -583,6 +609,7 @@ function bindEvents() {
     await loadProjects();
     window.refreshIcons?.();
 })();
+
 
 
 
