@@ -951,7 +951,8 @@ body, input, textarea, select, button, .sharp-input, .sharp-textarea, .sharp-btn
     color: #fff;
 }
 
-/* Global Compact Evil Smile SVG + Time-Travel Warp + Crash Glitch Loader */
+
+/* Global Compact Evil Smile SVG + Time-Travel Warp + Hacking Glitch Loader */
 #globalEvilLoader {
     position: fixed;
     inset: 0;
@@ -961,94 +962,122 @@ body, input, textarea, select, button, .sharp-input, .sharp-textarea, .sharp-btn
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    transition: opacity 0.28s ease;
+    transition: opacity 0.32s ease;
 }
 
-/* Time-Travel Warp Tunnel Rings */
 .warp-bg {
     position: absolute;
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-    background: radial-gradient(circle at center, rgba(0, 255, 102, 0.08) 0%, #000000 72%);
+    background: radial-gradient(circle at center, rgba(0, 255, 102, 0.1) 0%, rgba(255, 0, 51, 0.04) 38%, #000000 75%);
 }
 
 .warp-ring {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 140px;
-    height: 140px;
-    border: 1px solid rgba(0, 255, 102, 0.45);
+    width: 130px;
+    height: 130px;
+    border: 1px solid rgba(0, 255, 102, 0.5);
     border-radius: 50%;
-    transform: translate(-50%, -50%) scale(0.15);
+    transform: translate(-50%, -50%) scale(0.12);
     opacity: 0;
-    animation: timeTravelWarp 1.35s cubic-bezier(0.15, 0.7, 0.35, 1) infinite;
+    animation: timeTravelWarp 1.25s cubic-bezier(0.15, 0.7, 0.35, 1) infinite;
 }
 
-.warp-ring:nth-child(2) { animation-delay: 0.27s; border-color: rgba(255, 255, 255, 0.28); }
-.warp-ring:nth-child(3) { animation-delay: 0.54s; border-color: rgba(0, 255, 102, 0.35); }
-.warp-ring:nth-child(4) { animation-delay: 0.81s; border-color: rgba(255, 51, 85, 0.32); }
-.warp-ring:nth-child(5) { animation-delay: 1.08s; border-color: rgba(0, 255, 102, 0.25); }
+.warp-ring:nth-child(2) { animation-delay: 0.25s; border-color: rgba(255, 0, 68, 0.45); }
+.warp-ring:nth-child(3) { animation-delay: 0.50s; border-color: rgba(0, 255, 102, 0.35); }
+.warp-ring:nth-child(4) { animation-delay: 0.75s; border-color: rgba(255, 255, 255, 0.28); }
+.warp-ring:nth-child(5) { animation-delay: 1.00s; border-color: rgba(255, 0, 68, 0.32); }
 
 @keyframes timeTravelWarp {
-    0%   { transform: translate(-50%, -50%) scale(0.12) rotate(0deg); opacity: 0; }
-    25%  { opacity: 0.85; }
-    100% { transform: translate(-50%, -50%) scale(9.5) rotate(25deg); opacity: 0; }
+    0%   { transform: translate(-50%, -50%) scale(0.10) rotate(0deg); opacity: 0; }
+    25%  { opacity: 0.9; }
+    100% { transform: translate(-50%, -50%) scale(10) rotate(32deg); opacity: 0; }
 }
 
-/* Background Crash / Glitch Flash Layer */
 .crash-glitch-layer {
     position: absolute;
     inset: 0;
     pointer-events: none;
     background: repeating-linear-gradient(
         0deg,
-        rgba(255, 255, 255, 0.03) 0px,
-        rgba(255, 255, 255, 0.03) 1px,
+        rgba(0, 255, 102, 0.04) 0px,
+        rgba(0, 255, 102, 0.04) 1px,
         transparent 1px,
         transparent 3px
     );
-    animation: crashShake 0.42s steps(2, end) infinite;
+    animation: crashShake 0.35s steps(2, end) infinite;
 }
 
 @keyframes crashShake {
     0%   { transform: translate(0, 0); opacity: 0.55; }
-    25%  { transform: translate(-3px, 2px); opacity: 0.85; }
-    50%  { transform: translate(3px, -2px); opacity: 0.4; }
-    75%  { transform: translate(-2px, -1px); opacity: 0.9; }
+    25%  { transform: translate(-4px, 2px); opacity: 0.9; }
+    50%  { transform: translate(4px, -2px); opacity: 0.45; }
+    75%  { transform: translate(-2px, -2px); opacity: 0.95; }
     100% { transform: translate(0, 0); opacity: 0.55; }
 }
 
 .evil-loader-card {
     position: relative;
     z-index: 2;
-    width: 210px;
+    width: 245px;
     border: 1px solid #00ff66;
-    background: rgba(0, 0, 0, 0.92);
+    background: rgba(2, 4, 2, 0.94);
     padding: 18px 16px 14px;
     text-align: center;
-    box-shadow: 0 0 32px rgba(0, 255, 102, 0.18), inset 0 0 18px rgba(0, 255, 102, 0.08);
-    animation: cardGlitchPop 0.9s steps(3, end) infinite;
+    overflow: hidden;
+    box-shadow: 0 0 36px rgba(0, 255, 102, 0.2), inset 0 0 22px rgba(0, 255, 102, 0.08);
+    animation: cardGlitchPop 0.75s steps(3, end) infinite;
+}
+
+/* Laser Scanline Sweep */
+.evil-loader-card::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #00ff66, #ff0044, transparent);
+    box-shadow: 0 0 10px #00ff66;
+    top: -10%;
+    animation: laserScan 1.1s linear infinite;
+}
+
+@keyframes laserScan {
+    0%   { top: -5%; opacity: 0.9; }
+    100% { top: 105%; opacity: 0.3; }
 }
 
 @keyframes cardGlitchPop {
-    0%, 92%, 100% { transform: translate(0, 0); }
-    94% { transform: translate(-2px, 1px); box-shadow: -3px 0 0 rgba(255, 0, 68, 0.65), 3px 0 0 rgba(0, 255, 102, 0.65); }
-    97% { transform: translate(2px, -1px); box-shadow: 3px 0 0 rgba(255, 0, 68, 0.65), -3px 0 0 rgba(0, 255, 102, 0.65); }
+    0%, 88%, 100% { transform: translate(0, 0); }
+    91% { transform: translate(-3px, 1px); box-shadow: -4px 0 0 rgba(255, 0, 68, 0.8), 4px 0 0 rgba(0, 255, 102, 0.8); }
+    95% { transform: translate(3px, -1px); box-shadow: 4px 0 0 rgba(255, 0, 68, 0.8), -4px 0 0 rgba(0, 255, 102, 0.8); }
 }
 
 .evil-svg-icon {
-    width: 62px;
-    height: 62px;
+    width: 66px;
+    height: 66px;
     display: block;
-    margin: 0 auto 12px;
-    animation: evilPulse 0.85s ease-in-out infinite alternate;
+    margin: 0 auto 10px;
+    animation: evilPulse 0.7s ease-in-out infinite alternate;
 }
 
 @keyframes evilPulse {
-    0%   { transform: scale(0.95); filter: drop-shadow(0 0 4px rgba(0, 255, 102, 0.5)); }
-    100% { transform: scale(1.06); filter: drop-shadow(0 0 12px rgba(0, 255, 102, 0.95)); }
+    0%   { transform: scale(0.94); filter: drop-shadow(-2px 0 4px rgba(255, 0, 68, 0.65)) drop-shadow(2px 0 6px rgba(0, 255, 102, 0.75)); }
+    100% { transform: scale(1.07); filter: drop-shadow(2px 0 8px rgba(255, 0, 68, 0.85)) drop-shadow(-2px 0 12px rgba(0, 255, 102, 1)); }
+}
+
+.hack-hex-stream {
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 9px;
+    color: #00cc55;
+    letter-spacing: 0.14em;
+    margin-bottom: 8px;
+    opacity: 0.85;
+    white-space: nowrap;
+    overflow: hidden;
 }
 
 .music-beat-bars {
@@ -1057,7 +1086,7 @@ body, input, textarea, select, button, .sharp-input, .sharp-textarea, .sharp-btn
     justify-content: center;
     gap: 4px;
     height: 22px;
-    margin: 0 auto 8px;
+    margin: 0 auto 10px;
 }
 
 .music-beat-bars span {
@@ -1065,20 +1094,45 @@ body, input, textarea, select, button, .sharp-input, .sharp-textarea, .sharp-btn
     height: 5px;
     background: #00ff66;
     display: inline-block;
-    animation: beatBounce 0.58s ease-in-out infinite;
+    animation: beatBounce 0.52s ease-in-out infinite;
 }
 
+.music-beat-bars span:nth-child(odd) { background: #00ff66; }
+.music-beat-bars span:nth-child(3n)  { background: #ff0044; }
 .music-beat-bars span:nth-child(1) { animation-delay: 0.00s; }
-.music-beat-bars span:nth-child(2) { animation-delay: 0.10s; }
-.music-beat-bars span:nth-child(3) { animation-delay: 0.20s; }
-.music-beat-bars span:nth-child(4) { animation-delay: 0.06s; }
-.music-beat-bars span:nth-child(5) { animation-delay: 0.26s; }
-.music-beat-bars span:nth-child(6) { animation-delay: 0.14s; }
-.music-beat-bars span:nth-child(7) { animation-delay: 0.04s; }
-.music-beat-bars span:nth-child(8) { animation-delay: 0.18s; }
-.music-beat-bars span:nth-child(9) { animation-delay: 0.08s; }
+.music-beat-bars span:nth-child(2) { animation-delay: 0.09s; }
+.music-beat-bars span:nth-child(3) { animation-delay: 0.18s; }
+.music-beat-bars span:nth-child(4) { animation-delay: 0.05s; }
+.music-beat-bars span:nth-child(5) { animation-delay: 0.24s; }
+.music-beat-bars span:nth-child(6) { animation-delay: 0.13s; }
+.music-beat-bars span:nth-child(7) { animation-delay: 0.03s; }
+.music-beat-bars span:nth-child(8) { animation-delay: 0.16s; }
+.music-beat-bars span:nth-child(9) { animation-delay: 0.07s; }
 
 @keyframes beatBounce {
-    0%, 100% { height: 5px; opacity: 0.45; }
+    0%, 100% { height: 5px; opacity: 0.4; }
     50%      { height: 22px; opacity: 1; }
+}
+
+.hack-progress-track {
+    width: 100%;
+    height: 4px;
+    background: #0c1a10;
+    border: 1px solid #1b3d24;
+    margin-bottom: 7px;
+    overflow: hidden;
+}
+
+.hack-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #00ff66, #ff0044);
+    transition: width 0.08s linear;
+}
+
+.hack-status-line {
+    font-family: "JetBrains Mono", monospace !important;
+    font-size: 9.5px;
+    color: #00ff66;
+    letter-spacing: 0.14em;
 }

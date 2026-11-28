@@ -4,9 +4,25 @@ PROJECT_CREATE_SFX.preload = "auto";
 function playProjectCreateRoar() {
     try {
         PROJECT_CREATE_SFX.muted = false;
-        PROJECT_CREATE_SFX.volume = 0.9;
+        PROJECT_CREATE_SFX.volume = 0.05;
         PROJECT_CREATE_SFX.currentTime = 0;
-        PROJECT_CREATE_SFX.play().catch(() => {});
+        PROJECT_CREATE_SFX.play().then(() => {
+            const dur = 2600;
+            const t0 = performance.now();
+            const iv = setInterval(() => {
+                const p = (performance.now() - t0) / dur;
+                if (p < 0.15) PROJECT_CREATE_SFX.volume = Math.min(0.9, (p / 0.15) * 0.9);
+                else if (p > 0.75) PROJECT_CREATE_SFX.volume = Math.max(0, ((1 - p) / 0.25) * 0.9);
+                else PROJECT_CREATE_SFX.volume = 0.9;
+                if (p >= 1) {
+                    clearInterval(iv);
+                    PROJECT_CREATE_SFX.pause();
+                    PROJECT_CREATE_SFX.currentTime = 0;
+                }
+            }, 40);
+        }).catch(() => {});
+    } catch {}
+});
     } catch {}
 }
 import { requireAdminSession, apiFetch } from "/static/js/auth.js";
@@ -950,6 +966,7 @@ function bindGlobalEvents() {
 }
 
 boot();
+
 
 
 

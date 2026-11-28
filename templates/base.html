@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="/static/css/brutal.css" />
 </head>
 <body>
-    <!-- গ্লোবাল Evil Smile SVG + Time-Travel Warp + Crash Glitch + Evil Sound -->
+    <!-- গ্লোবাল Hacking Evil Smile + Time-Travel Warp + Audio-Synced Loader -->
     <div id="globalEvilLoader">
         <div class="warp-bg" aria-hidden="true">
             <div class="warp-ring"></div>
@@ -21,21 +21,24 @@
         <div class="crash-glitch-layer" aria-hidden="true"></div>
 
         <div class="evil-loader-card">
-            <!-- ক্লিন ও অ্যাকুরেট Evil Smile SVG (কোনো র‍্যান্ডম সিম্বল নেই) -->
             <svg class="evil-svg-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Evil Smile">
                 <circle cx="32" cy="32" r="28" stroke="#00ff66" stroke-width="2.4" fill="#050505"/>
-                <!-- বাঁকা শয়তানি চোখ -->
-                <path d="M17 22L28 27.5L19.5 29.5L17 22Z" fill="#00ff66"/>
-                <path d="M47 22L36 27.5L44.5 29.5L47 22Z" fill="#00ff66"/>
-                <!-- তীক্ষ্ণ Evil Grin -->
-                <path d="M15 36.5C20.5 48.5 43.5 48.5 49 36.5C41.5 42.2 22.5 42.2 15 36.5Z" fill="#00ff66"/>
-                <path d="M23 40.5V45.2M32 41.5V46.2M41 40.5V45.2" stroke="#000000" stroke-width="1.9" stroke-linecap="square"/>
+                <path d="M16 21L28.5 27.5L19 29.5L16 21Z" fill="#ff0044"/>
+                <path d="M48 21L35.5 27.5L45 29.5L48 21Z" fill="#ff0044"/>
+                <path d="M14.5 36C20 49 44 49 49.5 36C41.8 42.2 22.2 42.2 14.5 36Z" fill="#00ff66"/>
+                <path d="M22.5 40V45.4M32 41.2V46.6M41.5 40V45.4" stroke="#000000" stroke-width="2" stroke-linecap="square"/>
             </svg>
+
+            <div id="hackHexStream" class="hack-hex-stream">0x4A 0xF9 0x1C 0x00</div>
 
             <div class="music-beat-bars" aria-hidden="true">
                 <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
-            <div style="font-family:'JetBrains Mono',monospace !important;font-size:10px;color:#00ff66;letter-spacing:0.16em;">WARPING ABSEO</div>
+
+            <div class="hack-progress-track">
+                <div id="hackProgressFill" class="hack-progress-fill"></div>
+            </div>
+            <div id="hackStatusLine" class="hack-status-line">INIT_BREACH...</div>
         </div>
     </div>
 
@@ -85,42 +88,80 @@
         (function () {
             const loader = document.getElementById("globalEvilLoader");
             const audio = document.getElementById("evilSoundFx");
+            const hexEl = document.getElementById("hackHexStream");
+            const barEl = document.getElementById("hackProgressFill");
+            const statusEl = document.getElementById("hackStatusLine");
 
-            function playEvilSound() {
-                if (!audio) return;
-                audio.muted = false;
-                audio.volume = 0.85;
-                audio.currentTime = 0;
-                const p = audio.play();
-                if (p && typeof p.catch === "function") {
-                    p.catch(() => {
-                        // ব্রাউজার অটোপ্লে ব্লক করলে প্রথম ক্লিকে আনলক করে বাজাবে
-                        const unlock = () => {
-                            audio.muted = false;
-                            audio.volume = 0.85;
-                            audio.currentTime = 0;
-                            audio.play().catch(() => {});
-                            document.removeEventListener("pointerdown", unlock);
-                        };
-                        document.addEventListener("pointerdown", unlock, { once: true });
-                    });
+            // শুধুমাত্র লগইনের পর প্রথম লোডেই সাউন্ড বাজবে, বাকি সব সময় মিউট থাকবে
+            const isLoginLoad = sessionStorage.getItem("abseo_just_logged_in") === "1";
+            if (isLoginLoad) {
+                sessionStorage.removeItem("abseo_just_logged_in");
+            }
+
+            const totalDuration = isLoginLoad ? 2400 : 850;
+            const startTime = performance.now();
+            const statuses = ["BREACHING_VAULT", "DECRYPTING_NODES", "SYNCING_USER_ID", "ACCESS_GRANTED"];
+
+            function randomHex() {
+                const hex = "0123456789ABCDEF";
+                let out = [];
+                for (let g = 0; g < 4; g++) {
+                    out.push("0x" + hex[Math.floor(Math.random() * 16)] + hex[Math.floor(Math.random() * 16)]);
                 }
+                return out.join(" ");
             }
 
-            playEvilSound();
-
-            function hideLoader() {
-                if (!loader) return;
-                loader.style.opacity = "0";
-                setTimeout(() => { loader.style.display = "none"; }, 280);
+            // অডিও ফেড-ইন ও ফেড-আউট ব্লেন্ড (শুধু লগইনের সময়)
+            let fadeTimer = null;
+            if (isLoginLoad && audio) {
+                audio.muted = false;
+                audio.volume = 0.02;
+                audio.currentTime = 0;
+                audio.play().then(() => {
+                    fadeTimer = setInterval(() => {
+                        const elapsed = performance.now() - startTime;
+                        const p = elapsed / totalDuration;
+                        if (p < 0.18) {
+                            audio.volume = Math.min(0.85, (p / 0.18) * 0.85);
+                        } else if (p > 0.72) {
+                            audio.volume = Math.max(0, ((1 - p) / 0.28) * 0.85);
+                        } else {
+                            audio.volume = 0.85;
+                        }
+                        if (p >= 1) {
+                            clearInterval(fadeTimer);
+                            audio.pause();
+                            audio.currentTime = 0;
+                        }
+                    }, 40);
+                }).catch(() => {});
+            } else if (audio) {
+                audio.muted = true;
+                audio.pause();
             }
 
-            if (document.readyState === "complete") {
-                setTimeout(hideLoader, 950);
-            } else {
-                window.addEventListener("load", () => setTimeout(hideLoader, 950));
-            }
-            setTimeout(hideLoader, 2400);
+            const animTimer = setInterval(() => {
+                const elapsed = performance.now() - startTime;
+                const pct = Math.min(100, Math.round((elapsed / totalDuration) * 100));
+                if (hexEl) hexEl.textContent = randomHex();
+                if (barEl) barEl.style.width = pct + "%";
+                if (statusEl) {
+                    const idx = Math.min(statuses.length - 1, Math.floor((pct / 100) * statuses.length));
+                    statusEl.textContent = statuses[idx] + " [" + pct + "%]";
+                }
+                if (elapsed >= totalDuration) {
+                    clearInterval(animTimer);
+                    if (fadeTimer) clearInterval(fadeTimer);
+                    if (audio && !audio.paused) {
+                        audio.pause();
+                        audio.currentTime = 0;
+                    }
+                    if (loader) {
+                        loader.style.opacity = "0";
+                        setTimeout(() => { loader.style.display = "none"; }, 320);
+                    }
+                }
+            }, 55);
         })();
     </script>
 
@@ -150,4 +191,3 @@
     {% block scripts %}{% endblock %}
 </body>
 </html>
-
