@@ -1,3 +1,21 @@
+function unwrapGoogleUrl(rawUrl) {
+    let u = (rawUrl || "").trim();
+    for (let i = 0; i < 3; i++) {
+        try {
+            const parsed = new URL(u);
+            if (parsed.hostname.includes("google.") && parsed.pathname.includes("/sorry/")) {
+                const cont = parsed.searchParams.get("continue");
+                if (cont && cont.startsWith("http")) { u = cont; continue; }
+            }
+            if (parsed.hostname.includes("google.") && parsed.pathname === "/url") {
+                const target = parsed.searchParams.get("q") || parsed.searchParams.get("url");
+                if (target && target.startsWith("http")) { u = target; continue; }
+            }
+        } catch {}
+        break;
+    }
+    return u;
+}
 import { requireAdminSession, apiFetch } from "/static/js/auth.js";
 
 const COUNTRIES = [
@@ -588,8 +606,8 @@ function captureLinksFromActiveEngine() {
         const anchors = document.querySelectorAll("#googlePseResultsCol a.gs-title[href]");
         const urls = [];
         anchors.forEach((a) => {
-            const href = a.getAttribute("data-ctorig") || a.href;
-            if (href && href.startsWith("http") && !href.includes("google.com/url") && !urls.includes(href)) {
+            const href = unwrapGoogleUrl(a.getAttribute("data-ctorig") || a.href || "");
+            if (href && href.startsWith("http") && !href.includes("google.com/sorry") && !href.includes("google.com/url") && !urls.includes(href)) {
                 urls.push(href);
             }
         });
@@ -822,15 +840,8 @@ function bindGlobalEvents() {
             if (!a) return;
             if (a.classList.contains("gsc-cursor-page") || a.closest(".gsc-cursor-box") || a.closest(".gsc-tabsArea") || a.closest(".gsc-orderby-container")) return;
 
-            let realUrl = a.getAttribute("data-ctorig") || a.href || "";
-            try {
-                const parsed = new URL(realUrl);
-                if (parsed.hostname.includes("google.") && parsed.pathname === "/url") {
-                    realUrl = parsed.searchParams.get("q") || parsed.searchParams.get("url") || realUrl;
-                }
-            } catch {}
-
-            if (realUrl && realUrl.startsWith("http") && !realUrl.includes("google.com/url")) {
+            let realUrl = unwrapGoogleUrl(a.getAttribute("data-ctorig") || a.href || "");
+            if (realUrl && realUrl.startsWith("http") && !realUrl.includes("google.com/sorry") && !realUrl.includes("google.com/url")) {
                 e.preventDefault();
                 e.stopPropagation();
                 readUrlsInsideSite([realUrl]);
@@ -875,5 +886,6 @@ function bindGlobalEvents() {
 }
 
 boot();
+
 
 

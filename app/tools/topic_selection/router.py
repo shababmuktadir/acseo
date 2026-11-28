@@ -4,7 +4,7 @@ import re
 import uuid
 from datetime import datetime, timezone
 from typing import Dict, Any, List
-from urllib.parse import urlparse, unquote
+from urllib.parse import urlparse, unquote, parse_qs
 
 import httpx
 from bs4 import BeautifulSoup
@@ -338,8 +338,53 @@ async def _fetch_via_jina_reader(client: httpx.AsyncClient, url: str, domain: st
         "full_content": body,
     }
 
+def _unwrap_google_url(raw_url: str) -> str:
+    url = raw_url.strip()
+    for _ in range(3):
+        parsed = urlparse(url)
+        host = parsed.netloc.lower()
+        qs = parse_qs(parsed.query)
+        if "google." in host and "/sorry/" in parsed.path and "continue" in qs:
+            url = unquote(qs["continue"][0]).strip()
+            continue
+        if "google." in host and parsed.path == "/url":
+            target = (qs.get("q") or qs.get("url") or [""])[0]
+            if target.startswith("http"):
+                url = unquote(target).strip()
+                continue
+        break
+    return url
+
+async def _fetch_youtube_oembed(client: httpx.AsyncClient, url: str, domain: str, rank: int) -> Dict[str, Any] | None:
+    if not any(h in domain for h in ("youtube.com", "youtu.be")):
+        return None
+    resp = await client.get("https://www.youtube.com/oembed", params={"url": url, "format": "json"}, timeout=12.0)
+    if resp.status_code != 200:
+        return None
+    data = resp.json()
+    title = data.get("title", "YouTube Video")
+    author = data.get("author_name", "")
+    author_url = data.get("author_url", "")
+    summary = f"YouTube Video / Short\nশিরোনাম: {title}\nচ্যানেল: {author}\nচ্যানেল লিংক: {author_url}\nভিডিও URL: {url}"
+    return {
+        "rank": rank,
+        "url": url,
+        "domain": domain,
+        "ok": True,
+        "source": "YouTube oEmbed",
+        "title": title,
+        "meta_description": f"Channel: {author}",
+        "h1": [title],
+        "h2": [],
+        "h3": [],
+        "word_count": len(summary.split()),
+        "internal_links": 0,
+        "external_links": 1,
+        "full_content": summary,
+    }
+
 async def _fetch_single_url(client: httpx.AsyncClient, url: str, rank: int) -> Dict[str, Any]:
-    domain = urlparse(url).netloc.lower()
+    url = _unwrap_google_url(url)`n    domain = urlparse(url).netloc.lower()
     last_error = "কনটেন্ট লোড করা যায়নি"
 
     # Tier 1: Wikipedia Official API (prevents HTTP 429)
@@ -378,7 +423,7 @@ async def fetch_top_content(payload: FetchContentPayload, _: dict = Depends(veri
     clean_urls = []
     seen = set()
     for u in payload.urls:
-        u = u.strip()
+        u = _unwrap_google_url(u)
         if u.startswith(("http://", "https://")) and u not in seen:
             seen.add(u)
             clean_urls.append(u)
@@ -398,3 +443,4 @@ async def fetch_top_content(payload: FetchContentPayload, _: dict = Depends(veri
         articles = await asyncio.gather(*tasks)
 
     return {"count": len(articles), "articles": articles}
+
