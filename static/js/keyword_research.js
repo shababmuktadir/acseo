@@ -227,7 +227,7 @@ function renderNicheForm() {
         const badgeHtml = isEmpty ? `<span class="manual-badge">Manual</span>` : "";
 
         const lbl = document.createElement("label");
-        lbl.style.cssText = "display:block;font-size:11px;color:#b4bac6;margin-bottom:4px;";
+        lbl.style.cssText = "display:block;font-size:11px;color:#4b5563;margin-bottom:4px;";
         lbl.innerHTML = `${f.label}${badgeHtml}`;
         box.appendChild(lbl);
 
@@ -272,16 +272,16 @@ function renderDashboard() {
     const bestOpp = kws.filter((k) => k.opportunity_score >= 80).length;
 
     const kpis = [
-        ["Total Unique Keywords", kws.length, "#ffffff"],
-        ["Golden Ratio (KGR)", golden, "#ff6b2b"],
-        ["Breakout Keywords", breakout, "#c4b5fd"],
-        ["Rising Keywords", rising, "#ff6b2b"],
-        ["Low KD (<=25)", lowKd, "#e5e7eb"],
-        ["High Volume (>=1k)", highVol, "#e5e7eb"],
-        ["Best Opportunity (80+)", bestOpp, "#c4b5fd"],
+        ["Total Unique Keywords", kws.length, "#c92027"],
+        ["Golden Ratio (KGR)", golden, "#dc2626"],
+        ["Breakout Keywords", breakout, "#7c3aed"],
+        ["Rising Keywords", rising, "#dc2626"],
+        ["Low KD (<=25)", lowKd, "#475569"],
+        ["High Volume (>=1k)", highVol, "#475569"],
+        ["Best Opportunity (80+)", bestOpp, "#7c3aed"],
     ];
     document.getElementById("krKpiGrid").innerHTML = kpis
-        .map(([l, v, col]) => `<div class="sketch-box" style="padding:12px;border-top:2px solid ${col};"><div style="font-size:11px;color:#b4bac6;">${l}</div><div style="font-size:20px;font-weight:700;color:${col};">${v}</div></div>`)
+        .map(([l, v, col]) => `<div class="sketch-box" style="padding:12px;border-top:2px solid ${col};"><div style="font-size:11px;color:#4b5563;">${l}</div><div style="font-size:20px;font-weight:700;color:${col};">${v}</div></div>`)
         .join("");
 
     if (typeof Chart === "undefined") return;
@@ -306,7 +306,7 @@ function renderDashboard() {
     if (CHART_SCORE) CHART_SCORE.destroy();
     CHART_SCORE = new Chart(document.getElementById("chartScore"), {
         type: "bar",
-        data: { labels: ["0-19", "20-39", "40-59", "60-79", "80-100"], datasets: [{ label: "Count", data: buckets, backgroundColor: ["#4b5563", "#6b7280", "#73203b", "#8b5cf6", "#ff6b2b"] }] },
+        data: { labels: ["0-19", "20-39", "40-59", "60-79", "80-100"], datasets: [{ label: "Count", data: buckets, backgroundColor: ["#4b5563", "#6b7280", "#73203b", "#8b5cf6", "#dc2626"] }] },
         options: { plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#b4bac6" } }, y: { ticks: { color: "#b4bac6" } } } },
     });
 }
@@ -324,56 +324,56 @@ function renderMasterTable() {
     });
 
     if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="14" style="padding:18px;text-align:center;color:#b4bac6;">No keywords yet. Upload files or add manually in Tab 01.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="14" style="padding:18px;text-align:center;color:#4b5563;">No keywords yet. Upload files or add manually in Tab 01.</td></tr>`;
         return;
     }
 
     tbody.innerHTML = "";
     list.forEach((k, idx) => {
         const tr = document.createElement("tr");
-        tr.style.borderBottom = "1px solid #262930";
+        tr.style.borderBottom = "1px solid #dce3ec";
         const gSearch = `https://www.google.com/search?q=${encodeURIComponent(k.keyword)}`;
         const gAit = `https://www.google.com/search?q=${encodeURIComponent('allintitle:"' + k.keyword + '"')}`;
-        const kgrColor = k.kgr !== null && k.kgr <= 0.25 ? "#ff6b2b" : "#b4bac6";
+        const kgrColor = k.kgr !== null && k.kgr <= 0.25 ? "#dc2626" : "#b4bac6";
         const mCls = (v) => (v === null || v === undefined || String(v).trim() === "" ? "needs-manual" : "");
 
         tr.innerHTML = `
-            <td style="padding:6px;border:1px solid #262930;">${idx + 1}</td>
-            <td style="padding:6px;border:1px solid #262930;min-width:170px;">
-                <div style="font-weight:700;color:#fff;">${k.keyword}</div>
-                <div style="font-size:10px;color:#c4b5fd;">${k.auto_class} | ${k.cluster_name}</div>
-                <div style="font-size:10px;color:#9ca3af;">Src: ${k.source_file}</div>
+            <td style="padding:6px;border:1px solid #dce3ec;">${idx + 1}</td>
+            <td style="padding:6px;border:1px solid #dce3ec;min-width:170px;">
+                <div style="font-weight:700;color:#111827;">${k.keyword}</div>
+                <div style="font-size:10px;color:#7c3aed;">${k.auto_class} | ${k.cluster_name}</div>
+                <div style="font-size:10px;color:#64748b;">Src: ${k.source_file}</div>
             </td>
-            <td style="padding:6px;border:1px solid #262930;">
+            <td style="padding:6px;border:1px solid #dce3ec;">
                 <select class="sharp-input tbl-cat" style="padding:4px 24px 4px 6px;font-size:11px;">
                     ${["PK", "SPK", "GUK", "WK", "Commercial", "Golden Ratio"].map((c) => `<option value="${c}" ${k.kw_category === c ? "selected" : ""}>${c}</option>`).join("")}
                 </select>
             </td>
-            <td style="padding:6px;border:1px solid #262930;"><input type="number" min="1" class="sharp-input tbl-use" style="width:55px;padding:4px;" value="${k.usage_count || 1}" /></td>
-            <td style="padding:6px;border:1px solid #262930;"><input class="sharp-input tbl-topic ${mCls(k.assigned_topic)}" style="width:140px;padding:4px;" value="${(k.assigned_topic || "").replace(/"/g, "&quot;")}" placeholder="Topic" /></td>
-            <td style="padding:6px;border:1px solid #262930;"><input class="sharp-input tbl-link ${mCls(k.source_link)}" style="width:140px;padding:4px;" value="${(k.source_link || "").replace(/"/g, "&quot;")}" placeholder="Source URL" /></td>
-            <td style="padding:6px;border:1px solid #262930;"><input type="number" class="sharp-input tbl-vol ${mCls(k.search_volume)}" style="width:72px;padding:4px;" value="${k.search_volume ?? ""}" placeholder="Manual" /></td>
-            <td style="padding:6px;border:1px solid #262930;"><input type="number" step="0.1" class="sharp-input tbl-kd ${mCls(k.kd)}" style="width:58px;padding:4px;" value="${k.kd ?? ""}" placeholder="Manual" /></td>
-            <td style="padding:6px;border:1px solid #262930;"><input type="number" class="sharp-input tbl-ait ${mCls(k.allintitle)}" style="width:65px;padding:4px;" value="${k.allintitle ?? ""}" placeholder="Manual" /></td>
-            <td style="padding:6px;border:1px solid #262930;color:${kgrColor};">
+            <td style="padding:6px;border:1px solid #dce3ec;"><input type="number" min="1" class="sharp-input tbl-use" style="width:55px;padding:4px;" value="${k.usage_count || 1}" /></td>
+            <td style="padding:6px;border:1px solid #dce3ec;"><input class="sharp-input tbl-topic ${mCls(k.assigned_topic)}" style="width:140px;padding:4px;" value="${(k.assigned_topic || "").replace(/"/g, "&quot;")}" placeholder="Topic" /></td>
+            <td style="padding:6px;border:1px solid #dce3ec;"><input class="sharp-input tbl-link ${mCls(k.source_link)}" style="width:140px;padding:4px;" value="${(k.source_link || "").replace(/"/g, "&quot;")}" placeholder="Source URL" /></td>
+            <td style="padding:6px;border:1px solid #dce3ec;"><input type="number" class="sharp-input tbl-vol ${mCls(k.search_volume)}" style="width:72px;padding:4px;" value="${k.search_volume ?? ""}" placeholder="Manual" /></td>
+            <td style="padding:6px;border:1px solid #dce3ec;"><input type="number" step="0.1" class="sharp-input tbl-kd ${mCls(k.kd)}" style="width:58px;padding:4px;" value="${k.kd ?? ""}" placeholder="Manual" /></td>
+            <td style="padding:6px;border:1px solid #dce3ec;"><input type="number" class="sharp-input tbl-ait ${mCls(k.allintitle)}" style="width:65px;padding:4px;" value="${k.allintitle ?? ""}" placeholder="Manual" /></td>
+            <td style="padding:6px;border:1px solid #dce3ec;color:${kgrColor};">
                 <strong>${k.kgr !== null ? k.kgr : "N/A"}</strong>
                 <div style="font-size:10px;">${k.kgr_status}</div>
             </td>
-            <td style="padding:6px;border:1px solid #262930;font-size:10.5px;">
+            <td style="padding:6px;border:1px solid #dce3ec;font-size:10.5px;">
                 <div>Idx: ${k.trends_interest ?? "N/A"}/100 | ${k.trend_growth !== null ? k.trend_growth + "%" : "N/A"}</div>
-                <div style="color:#ff8a5b;">${k.trend_category} (${k.trend_period})</div>
-                <div style="color:#9ca3af;">3M: ${k.forecast_3m}</div>
+                <div style="color:#c92027;">${k.trend_category} (${k.trend_period})</div>
+                <div style="color:#64748b;">3M: ${k.forecast_3m}</div>
             </td>
-            <td style="padding:6px;border:1px solid #262930;">
-                <strong style="color:#ffffff;">${k.opportunity_score}/100</strong>
-                <div style="font-size:10px;color:#c4b5fd;">${k.score_rating}</div>
-                <div style="font-size:10px;color:#9ca3af;">Conf: ${k.confidence_score}%</div>
+            <td style="padding:6px;border:1px solid #dce3ec;">
+                <strong style="color:#111827;">${k.opportunity_score}/100</strong>
+                <div style="font-size:10px;color:#7c3aed;">${k.score_rating}</div>
+                <div style="font-size:10px;color:#64748b;">Conf: ${k.confidence_score}%</div>
             </td>
-            <td style="padding:6px;border:1px solid #262930;font-size:10.5px;">
+            <td style="padding:6px;border:1px solid #dce3ec;font-size:10.5px;">
                 <div>${k.target_country || "—"} | ${k.target_language || "—"}</div>
-                <div style="color:#9ca3af;">${k.target_audience || "—"}</div>
+                <div style="color:#64748b;">${k.target_audience || "—"}</div>
             </td>
-            <td style="padding:6px;border:1px solid #262930;white-space:nowrap;">
+            <td style="padding:6px;border:1px solid #dce3ec;white-space:nowrap;">
                 <button class="sharp-btn sharp-btn-primary tbl-save" style="padding:4px 7px;font-size:10px;" title="Save Row"><i data-lucide="save" class="lucide" style="width:12px;height:12px;"></i></button>
                 <button class="sharp-btn tbl-ait-btn" style="padding:4px 7px;font-size:10px;" title="SerpApi Allintitle"><i data-lucide="zap" class="lucide" style="width:12px;height:12px;"></i></button>
                 <a href="${gAit}" target="_blank" rel="noopener" class="sharp-btn" style="padding:4px 6px;font-size:10px;" title="Google Allintitle">AIT</a>
@@ -613,3 +613,4 @@ async function boot() {
 }
 
 boot();
+
