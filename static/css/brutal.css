@@ -18,7 +18,7 @@ html, body {
     padding: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: "JetBrains Mono", "Noto Sans Bengali", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: "JetBrains Mono", "Noto Serif Bengali", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 13px;
     line-height: 1.5;
 }
@@ -784,7 +784,7 @@ input.gsc-input {
     max-height: 74vh;
     overflow-y: auto;
     color: #eaeaea;
-    font-family: "Noto Sans Bengali", "JetBrains Mono", sans-serif;
+    font-family: "Noto Serif Bengali", "JetBrains Mono", sans-serif;
     font-size: 14px;
     line-height: 1.85;
 }
@@ -920,4 +920,9 @@ input.gsc-input {
 .dot-menu-item.danger:hover {
     background: #ff4d4d;
     color: #000000;
+}
+
+/* Global Noto Serif Bengali Override */
+body, input, textarea, select, button, .sharp-input, .sharp-textarea, .sharp-btn, .custom-dd-trigger, .custom-dd-item, .dot-menu-item {
+    font-family: "Noto Serif Bengali", "JetBrains Mono", serif !important;
 }
