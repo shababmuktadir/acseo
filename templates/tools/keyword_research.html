@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% block title %}ABSEO // Keyword Research Engine{% endblock %}
+
+{% block content %}
+<div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+    <div>
+        <div style="font-size:11px;color:#8a8a8a;">টুল ০১ // MULTI-FILE UPLOAD, GOOGLE TRENDS, KGR & 100-POINT SCORING</div>
+        <h1 style="margin:2px 0 0;font-size:18px;">Keyword Research</h1>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <select id="krProjectSelect" class="sharp-input" style="width:240px;"></select>
+        <button id="krNewProjectBtn" class="sharp-btn">+ নতুন প্রজেক্ট</button>
+        <button id="krDeleteProjectBtn" class="sharp-btn" style="border-color:#ff4d4d;color:#ff5555;">🗑 ডিলিট</button>
+    </div>
+</div>
+
+<!-- ট্যাব নেভিগেশন -->
+<div class="mode-tabs" style="margin-bottom:14px;">
+    <button class="mode-tab active" data-tab="upload">০১ // আপলোড ও ডিসকভারি</button>
+    <button class="mode-tab" data-tab="niche">০২ // Niche ও Targeting ফর্ম</button>
+    <button class="mode-tab" data-tab="dashboard">০৩ // ড্যাশবোর্ড ও চার্ট</button>
+    <button class="mode-tab" data-tab="master">০৪ // ফাইনাল এডিটেবল টেবিল [<span id="kwTotalBadge">0</span>]</button>
+</div>
+
+<!-- ট্যাব ১: মাল্টি-ফাইল আপলোড, ম্যানুয়াল ক্যাটাগরি পেস্ট ও অটো-ডিসকভারি -->
+<div id="tab-upload">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <!-- Multi-file Upload -->
+        <div class="sketch-box" style="padding:16px;">
+            <div style="font-size:11px;color:#888;">MULTI-FILE EXTRACTION (CSV, XLSX, XLS, TXT)</div>
+            <h2 style="margin:2px 0 10px;font-size:16px;">Google Trends / SEO ফাইল আপলোড</h2>
+            <div style="display:grid;gap:10px;">
+                <div>
+                    <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">Trend Analysis Period</label>
+                    <select id="uploadTrendPeriod" class="sharp-input">
+                        <option value="Past 24 Hours">Past 24 Hours</option>
+                        <option value="Past 7 Days">Past 7 Days</option>
+                        <option value="Past 6 Months">Past 6 Months</option>
+                        <option value="Past 12 Months" selected>Past 12 Months</option>
+                        <option value="Custom Date Range">Custom Date Range</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="display:block;font-size:11px;color:#aaa;margin-bottom:4px;">একাধিক ফাইল সিলেক্ট করুন (.csv, .xlsx, .xls, .txt)</label>
+                    <input id="krFileInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" class="sharp-input" />
+                </div>
+                <button id="krUploadBtn" class="sharp-btn sharp-btn-primary">⚡ আপলোড ও অটো-অ্যানালাইসিস করুন</button>
+                <div id="krUploadStatus" style="font-size:12px;color:#00ff66;"></div>
+            </div>
+        </div>
+
+        <!-- Auto Discovery -->
+        <div class="sketch-box" style="padding:16px;">
+            <div style="font-size:11px;color:#888;">AUTO KEYWORD DISCOVERY (GOOGLE AUTOCOMPLETE)</div>
+            <h2 style="margin:2px 0 10px;font-size:16px;">সিড কিওয়ার্ড থেকে অটো-জেনারেট</h2>
+            <div style="display:grid;gap:10px;">
+                <input id="discSeedInput" class="sharp-input" placeholder="সিড কিওয়ার্ড লিখুন (যেমন: বীজগণিতের সূত্র / fine art)" />
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+                    <input id="discCountry" class="sharp-input" value="BD" placeholder="Country (BD/US)" />
+                    <input id="discLang" class="sharp-input" value="bn" placeholder="Lang (bn/en)" />
+                    <select id="discCategory" class="sharp-input">
+                        <option value="AUTO">Auto Category</option>
+                        <option value="PK">PK (Primary)</option>
+                        <option value="SPK">SPK (Secondary)</option>
+                        <option value="GUK">GUK (General)</option>
+                        <option value="WK">WK (WH Question)</option>
+                        <option value="Commercial">Commercial</option>
+                    </select>
+                </div>
+                <button id="krDiscoverBtn" class="sharp-btn sharp-btn-primary">🔍 অটো কিওয়ার্ড সংগ্রহ করুন</button>
+                <div id="krDiscoverStatus" style="font-size:12px;color:#00ff66;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category-wise Manual Paste -->
+    <div class="sketch-box" style="padding:16px;margin-top:14px;">
+        <div style="font-size:11px;color:#888;">MANUAL CATEGORY-WISE ENTRY (COMMA / TAB / SPACE / NEWLINE)</div>
+        <h2 style="margin:2px 0 10px;font-size:16px;">ক্যাটাগরি অনুযায়ী কিওয়ার্ড পেস্ট করুন</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:10px;">
+            <select id="manCategory" class="sharp-input">
+                <option value="PK">Primary Keyword (PK)</option>
+                <option value="SPK">Secondary Primary (SPK)</option>
+                <option value="GUK" selected>General Usage (GUK)</option>
+                <option value="WK">WH Keyword (WK)</option>
+                <option value="Commercial">Commercial Keyword</option>
+                <option value="Golden Ratio">Golden Ratio (KGR)</option>
+            </select>
+            <select id="manSeparator" class="sharp-input">
+                <option value="auto">Auto (Comma/Tab/Newline)</option>
+                <option value="comma">Comma Separated</option>
+                <option value="tab">Tab Separated</option>
+                <option value="space">Space Separated</option>
+            </select>
+            <input id="manUsage" type="number" min="1" value="2" class="sharp-input" placeholder="কতবার ব্যবহার হবে" />
+            <input id="manTopic" class="sharp-input" placeholder="কোন টপিকে ব্যবহার হবে" />
+            <input id="manSourceLink" type="url" class="sharp-input" placeholder="ওপেন সোর্স তথ্য লিংক" />
+        </div>
+        <textarea id="manPasteArea" rows="4" class="sharp-textarea" placeholder="এখানে কমা, ট্যাব, স্পেস বা নতুন লাইনে কিওয়ার্ড পেস্ট করুন..."></textarea>
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;">
+            <span id="manPasteStatus" style="font-size:12px;color:#00ff66;"></span>
+            <button id="manPasteBtn" class="sharp-btn sharp-btn-primary">+ কিওয়ার্ড টেবিলে যোগ করুন</button>
+        </div>
+    </div>
+</div>
+
+<!-- ট্যাব ২: Auto-Fill Niche ও Targeting Input Form -->
+<div id="tab-niche" style="display:none;">
+    <div class="sketch-box" style="padding:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #2b2b2b;padding-bottom:12px;margin-bottom:14px;">
+            <div>
+                <div style="font-size:11px;color:#888;">AUTO-FILLED FROM WEBSITE CONFIG & UPLOADED FILES</div>
+                <h2 style="margin:2px 0 0;font-size:16px;">Niche ও Targeting ফর্ম (Edit / Approve / Save)</h2>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <select id="krWebsiteConfigPicker" class="sharp-input" style="width:220px;"></select>
+                <button id="saveNicheFormBtn" class="sharp-btn sharp-btn-primary">✓ Approve & Save ফর্ম</button>
+            </div>
+        </div>
+        <div id="nicheFormGrid" class="form-grid"></div>
+        <div id="nicheFormStatus" style="font-size:12px;color:#00ff66;margin-top:10px;"></div>
+    </div>
+</div>
+
+<!-- ট্যাব ৩: ড্যাশবোর্ড KPI ও চার্ট -->
+<div id="tab-dashboard" style="display:none;">
+    <div id="krKpiGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="sketch-box" style="padding:14px;">
+            <div style="font-size:12px;color:#aaa;margin-bottom:8px;">ক্যাটাগরি ও Golden Ratio ডিস্ট্রিবিউশন</div>
+            <canvas id="chartCategory" height="210"></canvas>
+        </div>
+        <div class="sketch-box" style="padding:14px;">
+            <div style="font-size:12px;color:#aaa;margin-bottom:8px;">Opportunity Score ডিস্ট্রিবিউশন (0–100)</div>
+            <canvas id="chartScore" height="210"></canvas>
+        </div>
+    </div>
+</div>
+
+<!-- ট্যাব ৪: ফাইনাল এডিটেবল মাস্টার টেবিল ও এক্সপোর্ট -->
+<div id="tab-master" style="display:none;">
+    <div class="sketch-box" style="padding:14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <input id="masterSearchInput" class="sharp-input" style="width:200px;" placeholder="কিওয়ার্ড / টপিক খুঁজুন..." />
+            <select id="masterCatFilter" class="sharp-input" style="width:165px;">
+                <option value="ALL">সব ক্যাটাগরি</option>
+                <option value="PK">PK (Primary)</option>
+                <option value="SPK">SPK (Secondary)</option>
+                <option value="GUK">GUK (General)</option>
+                <option value="WK">WK (WH Question)</option>
+                <option value="Commercial">Commercial</option>
+                <option value="Golden Ratio">Golden Ratio (KGR)</option>
+            </select>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+            <button id="expCsvBtn" class="sharp-btn sharp-btn-primary">⬇ Export CSV</button>
+            <button id="expXlsxBtn" class="sharp-btn">⬇ Excel (.XLSX)</button>
+            <button id="expJsonBtn" class="sharp-btn">⬇ JSON</button>
+            <button id="expPdfBtn" class="sharp-btn">🖨 Print / PDF</button>
+        </div>
+    </div>
+
+    <div class="sketch-box" style="padding:10px;overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:11.5px;min-width:1480px;">
+            <thead>
+                <tr style="background:#111;text-align:left;">
+                    <th style="padding:8px;border:1px solid #2b2b2b;">#</th>
+                    <th style="padding:8px;border:1px solid #2b2b2b;">Keyword & Cluster</th>
+                    <th style="padding:8px;border:1px solid #2b2b2b;">Category</th>
+                    <th style="padding:8px;border:1px solid #2b2b2b;">Use Count</th>
+                    <th style="padding:8px;border:1px solid #2b2b2b;">Assigned Topic</th>
+                    <th style="padding:8px;border:1px solid #2b2b2b;">Open Source Link</th>
+                    <th style="padding:8px;border:1px solid #2b2b2b;">Volume</th>
+                    <th style="padding:8px;border:1px solid #2b2b2b;">KD</th>
+                    <th style="padding:8px;border:1px solid #2b2b2b;">Allintitle</th>
+                    <th style="padding:8px;border:1px solid #2b2b2b;">KGR (Golden Ratio)</th>
+                    <th style="padding:8px;border:1px solid #2b2b2b;">Trends (0-100) & Forecast</th>
+                    <th style="padding:8px;border:1px solid #2b2b2b;">Score & Conf.</th>
+                    <th style="padding:8px;border:1px solid #2b2b2b;">Country / Lang / Audience</th>
+                    <th style="padding:8px;border:1px solid #2b2b2b;">Verify & Actions</th>
+                </tr>
+            </thead>
+            <tbody id="masterTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- নতুন প্রজেক্ট মডাল -->
+<div id="krNewProjModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:460px;">
+        <h3 style="margin-top:0;border-bottom:1px solid #2b2b2b;padding-bottom:10px;">নতুন Keyword Research প্রজেক্ট</h3>
+        <div style="display:grid;gap:10px;margin-bottom:14px;">
+            <select id="krModalSitePicker" class="sharp-input"></select>
+            <input id="krNpTitle" class="sharp-input" placeholder="প্রজেক্টের নাম *" />
+            <input id="krNpWebsite" class="sharp-input" placeholder="ওয়েবসাইটের নাম" />
+            <input id="krNpUrl" class="sharp-input" placeholder="ওয়েবসাইট URL" />
+            <input id="krNpNiche" class="sharp-input" placeholder="মূল Niche" />
+            <input id="krNpCountry" class="sharp-input" placeholder="টার্গেট দেশ (কমা সেপারেটেড)" />
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button id="krCancelProjBtn" class="sharp-btn">বাতিল</button>
+            <button id="krConfirmProjBtn" class="sharp-btn sharp-btn-primary">তৈরি করুন</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script type="module" src="/static/js/keyword_research.js?v=1"></script>
+{% endblock %}
