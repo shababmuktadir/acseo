@@ -3,62 +3,75 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{% block title %}ABSEO স্যুট{% endblock %}</title>
+    <title>{% block title %}ABSEO Suite{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/css/brutal.css?v=6" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/static/css/brutal.css?v=7" />
 </head>
 <body>
-    <!-- গ্লোবাল Graph Increase Loader -->
+    <!-- Graph Increase Loader -->
     <div id="globalGraphLoader">
         <div class="graph-loader-card">
-            <svg class="graph-svg" viewBox="0 0 140 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Loading Trend Graph">
-                <line x1="8" y1="68" x2="132" y2="68" stroke="#32363f" stroke-width="1.5"/>
+            <svg class="graph-svg" viewBox="0 0 140 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <line x1="8" y1="68" x2="132" y2="68" stroke="#4b5262" stroke-width="1.5"/>
                 <rect class="graph-bar" x="16" y="48" width="14" height="20" fill="#4b5563"/>
                 <rect class="graph-bar" x="38" y="38" width="14" height="30" fill="#6b7280"/>
-                <rect class="graph-bar" x="60" y="28" width="14" height="40" fill="#e50914"/>
-                <rect class="graph-bar" x="82" y="18" width="14" height="50" fill="#ff5f1f"/>
-                <rect class="graph-bar" x="104" y="8" width="14" height="60" fill="#ff5f1f"/>
-                <polyline class="graph-trend-line" points="14,52 45,36 67,26 89,16 118,6" stroke="#ff5f1f" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect class="graph-bar" x="60" y="28" width="14" height="40" fill="#73203b"/>
+                <rect class="graph-bar" x="82" y="18" width="14" height="50" fill="#ff6b2b"/>
+                <rect class="graph-bar" x="104" y="8" width="14" height="60" fill="#ff6b2b"/>
+                <polyline class="graph-trend-line" points="14,52 45,36 67,26 89,16 118,6" stroke="#ff6b2b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
             </svg>
             <div class="graph-progress-track">
                 <div id="graphProgressFill" class="graph-progress-fill"></div>
             </div>
-            <div id="graphLoaderText" style="font-family:'JetBrains Mono',monospace !important;font-size:10px;color:#9ca3af;letter-spacing:0.12em;">LOADING SEO ENGINE...</div>
+            <div id="graphLoaderText" style="font-size:10.5px;color:#b4bac6;letter-spacing:0.1em;">LOADING SEO ENGINE...</div>
         </div>
     </div>
 
     <div class="app-shell">
-        <aside id="sidebar" class="sidebar">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px;border-bottom:1px solid #32363f;gap:8px;">
-                <a href="/tools/keyword-research" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;">
-                    <img src="/static/logo-abseo.svg" alt="ABSEO লোগো" style="width:30px;height:40px;display:block;flex-shrink:0;" />
+        <aside id="sidebar" class="sidebar" title="Hover or scroll to expand">
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #272b34;gap:10px;">
+                <a href="/tools/keyword-research" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;min-width:0;">
+                    <img src="/static/logo-abseo.svg" alt="ABSEO" style="width:32px;height:40px;display:block;flex-shrink:0;" />
                     <div class="sb-hide">
-                        <div style="font-weight:800;letter-spacing:0.12em;font-size:14px;line-height:1.1;color:#ff5f1f;">ABSEO</div>
-                        <div style="font-size:10px;color:#9ca3af;">এসইও ইঞ্জিন</div>
+                        <div style="font-weight:700;letter-spacing:0.1em;font-size:14px;color:#ffffff;">ABSEO</div>
+                        <div style="font-size:10.5px;color:#b4bac6;" data-en="SEO Engine" data-bn="এসইও ইঞ্জিন">SEO Engine</div>
                     </div>
                 </a>
-                <button id="toggleSidebarBtn" class="sharp-btn" style="padding:4px 8px;" title="সাইডবার ছোট/বড় করুন">≡</button>
+            </div>
+
+            <!-- Sidebar Lock & Language Controls -->
+            <div style="padding:10px 14px;border-bottom:1px solid #1c1f26;display:flex;flex-direction:column;gap:8px;">
+                <button id="lockSidebarBtn" type="button" class="sharp-btn" style="padding:6px 8px;display:flex;align-items:center;gap:8px;justify-content:flex-start;width:100%;" title="Lock / Unlock Sidebar">
+                    <span id="lockIcon" style="font-size:13px;width:20px;text-align:center;flex-shrink:0;">🔓</span>
+                    <span id="lockLabel" class="sb-hide" style="font-size:11.5px;">Enable Lock</span>
+                </button>
+
+                <button id="langToggleBtn" type="button" class="sharp-btn" style="padding:6px 8px;display:flex;align-items:center;gap:8px;justify-content:flex-start;width:100%;" title="Switch Language (EN / বাংলা)">
+                    <span style="font-size:11px;font-weight:700;width:20px;text-align:center;flex-shrink:0;color:#c4b5fd;">🌐</span>
+                    <span id="langLabel" class="sb-hide" style="font-size:11.5px;">Language: EN + বাং</span>
+                </button>
             </div>
 
             <nav style="flex:1;overflow-y:auto;">
                 {% for t in tools %}
                 <a href="{{ t.path }}" class="nav-item {% if active_slug == t.slug %}active{% endif %}">
-                    <span style="border:1px solid #444;padding:2px 6px;font-size:11px;">{{ t.short_code }}</span>
-                    <span class="sb-hide">{{ t.name }}</span>
+                    <span class="sb-indicator">{{ t.short_code }}</span>
+                    <span class="sb-hide" data-en="{{ t.name }}" data-bn="{{ t.name_bn }}">{{ t.name }}</span>
                 </a>
                 {% endfor %}
 
-                <a href="/settings" class="nav-item {% if active_slug == 'settings' %}active{% endif %}" style="border-top:1px solid #222;margin-top:8px;">
-                    <span style="border:1px solid #444;padding:2px 6px;font-size:11px;">⚙</span>
-                    <span class="sb-hide">সেটিংস ও ডাটাবেস</span>
+                <a href="/settings" class="nav-item {% if active_slug == 'settings' %}active{% endif %}" style="border-top:1px solid #272b34;margin-top:6px;">
+                    <span class="sb-indicator">⚙</span>
+                    <span class="sb-hide" data-en="Settings & Database" data-bn="সেটিংস ও ডাটাবেস">Settings & Database</span>
                 </a>
             </nav>
 
-            <div style="padding:12px;border-top:1px solid #32363f;">
-                <div id="adminBadge" class="sb-hide" style="font-size:11px;color:#9ca3af;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">ইউজার যাচাই হচ্ছে...</div>
-                <button id="logoutBtn" class="sharp-btn sharp-btn-danger" style="width:100%;padding:7px;">
-                    <span class="sb-hide">লগআউট</span>
+            <div style="padding:12px 14px;border-top:1px solid #272b34;">
+                <div id="adminBadge" class="sb-hide" style="font-size:11px;color:#b4bac6;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Verifying...</div>
+                <button id="logoutBtn" class="sharp-btn sharp-btn-danger" style="width:100%;padding:7px;display:flex;align-items:center;justify-content:center;gap:6px;" title="Logout">
+                    <span>⏻</span>
+                    <span class="sb-hide" data-en="Logout" data-bn="লগআউট">Logout</span>
                 </button>
             </div>
         </aside>
@@ -70,42 +83,93 @@
 
     <script>
         (function () {
+            // Graph Increase Loader
             const loader = document.getElementById("globalGraphLoader");
             const bar = document.getElementById("graphProgressFill");
             const txt = document.getElementById("graphLoaderText");
-            const dur = 680;
+            const dur = 620;
             const t0 = performance.now();
             const iv = setInterval(() => {
                 const p = Math.min(100, Math.round(((performance.now() - t0) / dur) * 100));
                 if (bar) bar.style.width = p + "%";
-                if (txt) txt.textContent = "ANALYZING DATA [" + p + "%]";
+                if (txt) txt.textContent = "LOADING [" + p + "%]";
                 if (p >= 100) {
                     clearInterval(iv);
                     if (loader) {
                         loader.style.opacity = "0";
-                        setTimeout(() => { loader.style.display = "none"; }, 260);
+                        setTimeout(() => { loader.style.display = "none"; }, 240);
                     }
                 }
-            }, 40);
+            }, 35);
+
+            // Auto-Expand Sidebar on Hover & Mouse Scroll + Lock Toggle
+            const sidebar = document.getElementById("sidebar");
+            const lockBtn = document.getElementById("lockSidebarBtn");
+            const lockIcon = document.getElementById("lockIcon");
+            const lockLabel = document.getElementById("lockLabel");
+
+            let isLocked = localStorage.getItem("abseo_sb_locked") === "1";
+
+            function applyLockState() {
+                sidebar.classList.toggle("locked", isLocked);
+                if (isLocked) {
+                    sidebar.classList.add("expanded");
+                    lockIcon.textContent = "🔒";
+                    lockLabel.textContent = currentLang === "bn" ? "লক চালু আছে" : "Locked Open";
+                    lockBtn.classList.add("sharp-btn-primary");
+                } else {
+                    lockIcon.textContent = "🔓";
+                    lockLabel.textContent = currentLang === "bn" ? "লক এনাবল করুন" : "Enable Lock";
+                    lockBtn.classList.remove("sharp-btn-primary");
+                }
+            }
+
+            sidebar.addEventListener("mouseenter", () => {
+                sidebar.classList.add("expanded");
+            });
+            sidebar.addEventListener("wheel", () => {
+                sidebar.classList.add("expanded");
+            }, { passive: true });
+            sidebar.addEventListener("mouseleave", () => {
+                if (!isLocked) sidebar.classList.remove("expanded");
+            });
+
+            // Bilingual EN / BN Language Toggle
+            let currentLang = localStorage.getItem("abseo_lang") || "bn";
+            const langBtn = document.getElementById("langToggleBtn");
+            const langLabel = document.getElementById("langLabel");
+
+            window.applySiteLanguage = function (lang) {
+                currentLang = lang;
+                localStorage.setItem("abseo_lang", lang);
+                document.querySelectorAll("[data-en][data-bn]").forEach((el) => {
+                    el.textContent = lang === "en" ? el.dataset.en : el.dataset.bn;
+                });
+                if (langLabel) {
+                    langLabel.textContent = lang === "en" ? "Lang: English (Switch বাং)" : "ভাষা: বাংলা (Switch EN)";
+                }
+                applyLockState();
+            };
+
+            lockBtn.addEventListener("click", () => {
+                isLocked = !isLocked;
+                localStorage.setItem("abseo_sb_locked", isLocked ? "1" : "0");
+                applyLockState();
+            });
+
+            langBtn.addEventListener("click", () => {
+                window.applySiteLanguage(currentLang === "bn" ? "en" : "bn");
+            });
+
+            window.applySiteLanguage(currentLang);
         })();
     </script>
 
     <script type="module">
         import { requireAdminSession, signOut } from "/static/js/auth.js";
-
-        const sidebar = document.getElementById("sidebar");
-        const toggleBtn = document.getElementById("toggleSidebarBtn");
-        if (localStorage.getItem("acseo_sb_collapsed") === "1") {
-            sidebar.classList.add("collapsed");
-        }
-        toggleBtn.addEventListener("click", () => {
-            sidebar.classList.toggle("collapsed");
-            localStorage.setItem("acseo_sb_collapsed", sidebar.classList.contains("collapsed") ? "1" : "0");
-        });
-
         const session = await requireAdminSession();
         const badge = document.getElementById("adminBadge");
-        badge.textContent = session.user.displayName || session.user.email || "যাচাইকৃত ইউজার";
+        badge.textContent = session.user.displayName || session.user.email || "Verified User";
         badge.title = session.user.email || "";
 
         document.getElementById("logoutBtn").addEventListener("click", async () => {

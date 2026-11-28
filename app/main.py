@@ -56,6 +56,14 @@ async def keyword_research_page(request: Request):
         context={"tools": TOOLS_REGISTRY, "active_slug": "keyword-research"},
     )
 
+@app.get("/tools/serp-search", response_class=HTMLResponse)
+async def serp_search_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="tools/serp_search.html",
+        context={"tools": TOOLS_REGISTRY, "active_slug": "serp-search"},
+    )
+
 @app.get("/settings", response_class=HTMLResponse)
 async def settings_page(request: Request):
     return templates.TemplateResponse(

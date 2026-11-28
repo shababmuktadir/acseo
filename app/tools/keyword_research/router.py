@@ -558,3 +558,59 @@ async def export_keywords(project_id: str, fmt: str, user: dict = Depends(verify
         headers={"Content-Disposition": f'attachment; filename="{project_id}_keywords.csv"'},
     )
 
+
+from urllib.parse import urlparse as _urlparse
+
+class LiveSerpPayload(BaseModel):
+    query: str
+    country_code: str = ""
+    exclude_domains: List[str] = []
+
+@router.get("/serp-config")
+async def get_serp_config(_: dict = Depends(verify_user)):
+    return {
+        "pse_cx": settings.GOOGLE_CSE_CX,
+        "has_serpapi": bool(settings.SERPAPI_API_KEY),
+    }
+
+@router.post("/live-serp-search")
+async def live_serp_search(payload: LiveSerpPayload, _: dict = Depends(verify_user)):
+    q = payload.query.strip()
+    if not q:
+        raise HTTPException(status_code=400, detail="সার্চ কিওয়ার্ড লিখুন।")
+    if not settings.SERPAPI_API_KEY:
+        raise HTTPException(status_code=400, detail="SERPAPI_API_KEY সেট করা নেই।")
+
+    excludes = [d.strip().lower() for d in payload.exclude_domains if d.strip()]
+    country = payload.country_code.strip().upper()
+    params = {"engine": "google", "q": q, "num": 15, "api_key": settings.SERPAPI_API_KEY}
+    if country and country != "GLOBAL":
+        params["gl"] = country.lower()
+
+    async with httpx.AsyncClient(timeout=20.0) as client:
+        resp = await client.get("https://serpapi.com/search.json", params=params)
+
+    if resp.status_code != 200:
+        raise HTTPException(status_code=502, detail=f"SerpApi Error ({resp.status_code})")
+    data = resp.json()
+    if data.get("error"):
+        raise HTTPException(status_code=502, detail=f"SerpApi: {data['error']}")
+
+    results = []
+    for item in data.get("organic_results", []):
+        link = item.get("link", "")
+        domain = _urlparse(link).netloc.lower()
+        if any(ex in domain for ex in excludes):
+            continue
+        results.append({
+            "rank": len(results) + 1,
+            "title": item.get("title", ""),
+            "link": link,
+            "domain": domain,
+            "snippet": item.get("snippet", ""),
+        })
+        if len(results) >= 10:
+            break
+
+    paa = [p.get("question", "") for p in data.get("related_questions", []) if p.get("question")]
+    return {"results": results, "paa": paa}

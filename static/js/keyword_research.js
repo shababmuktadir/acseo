@@ -282,7 +282,46 @@ async function downloadExport(fmt) {
     a.click();
 }
 
+function initDropzones() {
+    document.querySelectorAll(".dropzone-card").forEach((card) => {
+        const inputId = card.dataset.input;
+        const inp = document.getElementById(inputId);
+        const pill = document.getElementById(`pill-${inputId}`);
+        if (!inp || !pill) return;
+
+        function updatePill() {
+            const count = inp.files.length;
+            card.classList.toggle("has-files", count > 0);
+            if (count > 0) {
+                const names = Array.from(inp.files).map((f) => f.name).join(", ");
+                pill.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">✓ ${count} file(s): ${names}</span>`;
+            } else {
+                pill.innerHTML = `<span>📁 Drag & drop or click to browse / ফাইল সিলেক্ট করুন</span>`;
+            }
+        }
+
+        card.addEventListener("click", () => inp.click());
+        inp.addEventListener("change", updatePill);
+
+        card.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            card.classList.add("drag-over");
+        });
+        card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+        card.addEventListener("drop", (e) => {
+            e.preventDefault();
+            card.classList.remove("drag-over");
+            if (e.dataTransfer.files && e.dataTransfer.files.length) {
+                inp.files = e.dataTransfer.files;
+                updatePill();
+            }
+        });
+
+        card._resetPill = updatePill;
+    });
+}
 function bindEvents() {
+    initDropzones();
     document.querySelectorAll(".mode-tab").forEach((b) => (b.onclick = () => switchTab(b.dataset.tab)));
 
     document.getElementById("krProjectSelect").onchange = async (e) => {
@@ -361,7 +400,7 @@ function bindEvents() {
         });
         const out = await res.json();
         status.textContent = `✓ সফল! মোট এক্সট্র্যাক্ট: ${out.total_extracted} | নতুন: ${out.added} | ডুপ্লিকেট মার্জ: ${out.merged_duplicates}`;
-        ["segTimelineInput", "segRegionInput", "segTopicsInput", "segQueriesInput"].forEach((id) => (document.getElementById(id).value = ""));
+        ["segTimelineInput", "segRegionInput", "segTopicsInput", "segQueriesInput"].forEach((id) => { const el = document.getElementById(id); if (el) el.value = ""; }); document.querySelectorAll(".dropzone-card").forEach((c) => c._resetPill && c._resetPill());
         await loadProjectDetail(CURRENT_PID);
     };
 
@@ -449,3 +488,4 @@ async function boot() {
 }
 
 boot();
+

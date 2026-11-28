@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}ABSEO // SERP & Google Search{% endblock %}
+
+{% block content %}
+<div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-left:4px solid #8b5cf6;">
+    <div>
+        <div style="font-size:11px;color:#b4bac6;" data-en="LIVE SERPAPI + GOOGLE PROGRAMMABLE SEARCH (DIRECT NEW TAB)" data-bn="লাইভ SERPAPI + গুগল প্রোগ্রামেবল সার্চ (সরাসরি নতুন ট্যাবে ওপেন)">লাইভ SERPAPI + গুগল প্রোগ্রামেবল সার্চ</div>
+        <h1 style="margin:2px 0 0;font-size:18px;color:#ffffff;" data-en="SERP & Google Search Workspace" data-bn="SERP ও গুগল সার্চ ওয়ার্কস্পেস">SERP ও গুগল সার্চ ওয়ার্কস্পেস</h1>
+    </div>
+    <a href="/tools/keyword-research" class="sharp-btn" style="text-decoration:none;" data-en="← Back to Keyword Research" data-bn="← Keyword Research-এ ফিরুন">← Keyword Research-এ ফিরুন</a>
+</div>
+
+<div class="mode-tabs" style="margin-bottom:14px;">
+    <button class="mode-tab active" data-engine="serpapi" data-en="01 // SerpApi (Google Live)" data-bn="০১ // SerpApi (গুগল লাইভ)">০১ // SerpApi (গুগল লাইভ)</button>
+    <button class="mode-tab" data-engine="google_pse" data-en="02 // Google Programmable Search (2-Col)" data-bn="০২ // গুগল প্রোগ্রামেবল সার্চ (২-কলাম)">০২ // গুগল প্রোগ্রামেবল সার্চ (২-কলাম)</button>
+</div>
+
+<!-- Panel 1: SerpApi -->
+<div id="serpApiPanel" class="sketch-box" style="padding:18px;">
+    <div style="display:grid;grid-template-columns:1fr 160px 180px auto;gap:10px;margin-bottom:12px;">
+        <input id="serpQueryInput" class="sharp-input" placeholder="Search keyword / কিওয়ার্ড লিখুন..." />
+        <select id="serpCountrySelect" class="sharp-input">
+            <option value="">Global / সব দেশ</option>
+            <option value="BD">Bangladesh (BD)</option>
+            <option value="US">United States (US)</option>
+            <option value="GB">United Kingdom (GB)</option>
+            <option value="FR">France (FR)</option>
+            <option value="IT">Italy (IT)</option>
+            <option value="CA">Canada (CA)</option>
+            <option value="AU">Australia (AU)</option>
+            <option value="IN">India (IN)</option>
+        </select>
+        <input id="serpExcludeInput" class="sharp-input" placeholder="Exclude: reddit.com, quora.com" />
+        <button id="serpSearchBtn" class="sharp-btn sharp-btn-primary" data-en="Search Google" data-bn="গুগল সার্চ করুন">গুগল সার্চ করুন</button>
+    </div>
+    <div id="serpStatus" style="font-size:12px;color:#b4bac6;margin-bottom:12px;"></div>
+    <div id="serpResultsWrap"></div>
+</div>
+
+<!-- Panel 2: Google Programmable Search (2-Column) -->
+<div id="googlePsePanel" class="sketch-box" style="padding:18px;display:none;">
+    <div id="pseNotice" style="display:none;border:1px dashed #6b7280;padding:12px;margin-bottom:12px;font-size:12px;color:#e5e7eb;"></div>
+    <div class="pse-two-col">
+        <div class="pse-col-box">
+            <div style="font-size:11.5px;color:#b4bac6;margin-bottom:8px;" data-en="Google Search Box (Col 1)" data-bn="গুগল সার্চ বার (কলাম ১)">গুগল সার্চ বার (কলাম ১)</div>
+            <div class="gcse-searchbox"></div>
+        </div>
+        <div class="pse-col-box" id="googlePseResultsCol">
+            <div style="font-size:11.5px;color:#b4bac6;margin-bottom:8px;" data-en="Google Results (Col 2 — Opens in New Tab)" data-bn="গুগল রেজাল্ট (কলাম ২ — সরাসরি নতুন ট্যাবে ওপেন হবে)">গুগল রেজাল্ট (কলাম ২)</div>
+            <div class="gcse-searchresults"></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module">
+    import { requireAdminSession, apiFetch } from "/static/js/auth.js";
+
+    function unwrapGoogleUrl(rawUrl) {
+        let u = (rawUrl || "").trim();
+        for (let i = 0; i < 3; i++) {
+            try {
+                const parsed = new URL(u);
+                if (parsed.hostname.includes("google.") && parsed.pathname.includes("/sorry/")) {
+                    const cont = parsed.searchParams.get("continue");
+                    if (cont && cont.startsWith("http")) { u = cont; continue; }
+                }
+                if (parsed.hostname.includes("google.") && parsed.pathname === "/url") {
+                    const target = parsed.searchParams.get("q") || parsed.searchParams.get("url");
+                    if (target && target.startsWith("http")) { u = target; continue; }
+                }
+            } catch {}
+            break;
+        }
+        return u;
+    }
+
+    document.querySelectorAll(".mode-tab").forEach((btn) => {
+        btn.onclick = () => {
+            const eng = btn.dataset.engine;
+            document.querySelectorAll(".mode-tab").forEach((b) => b.classList.toggle("active", b.dataset.engine === eng));
+            document.getElementById("serpApiPanel").style.display = eng === "serpapi" ? "block" : "none";
+            document.getElementById("googlePsePanel").style.display = eng === "google_pse" ? "block" : "none";
+        };
+    });
+
+    async function runSearch() {
+        const q = document.getElementById("serpQueryInput").value.trim();
+        if (!q) return;
+        const btn = document.getElementById("serpSearchBtn");
+        const wrap = document.getElementById("serpResultsWrap");
+        btn.disabled = true;
+        wrap.innerHTML = `<div style="padding:14px;border:1px dashed #4b5262;color:#b4bac6;">Searching "${q}"...</div>`;
+        try {
+            const exclude_domains = document.getElementById("serpExcludeInput").value.split(",").map((s) => s.trim()).filter(Boolean);
+            const res = await apiFetch("/api/keyword-research/live-serp-search", {
+                method: "POST",
+                body: JSON.stringify({ query: q, country_code: document.getElementById("serpCountrySelect").value, exclude_domains }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                wrap.innerHTML = `<div style="padding:12px;border:1px solid #c92a2a;color:#ffb3b8;">${data.detail || "Search failed"}</div>`;
+                return;
+            }
+            wrap.innerHTML = "";
+            if (data.paa && data.paa.length) {
+                const paa = document.createElement("div");
+                paa.style.cssText = "border:1px solid #343946;padding:12px;margin-bottom:12px;background:#101217;";
+                paa.innerHTML = `<div style="font-size:11.5px;color:#c4b5fd;margin-bottom:6px;font-weight:700;">People Also Ask (PAA)</div><ul style="margin:0;padding-left:18px;font-size:12.5px;color:#e5e7eb;">${data.paa.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+                wrap.appendChild(paa);
+            }
+            (data.results || []).forEach((r) => {
+                const card = document.createElement("div");
+                card.style.cssText = "border:1px solid #272b34;padding:12px;margin-bottom:8px;background:#101217;";
+                card.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#b4bac6;margin-bottom:4px;">
+                        <span>#${r.rank} // ${r.domain}</span>
+                        <a href="${r.link}" target="_blank" rel="noopener noreferrer" class="sharp-btn" style="padding:3px 9px;font-size:11px;text-decoration:none;">Open ↗</a>
+                    </div>
+                    <a href="${r.link}" target="_blank" rel="noopener noreferrer" style="color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;display:block;margin-bottom:4px;">${r.title}</a>
+                    <div style="font-size:12.5px;color:#cbd5e1;">${r.snippet}</div>
+                `;
+                wrap.appendChild(card);
+            });
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    document.getElementById("serpSearchBtn").onclick = runSearch;
+    document.getElementById("serpQueryInput").addEventListener("keydown", (e) => { if (e.key === "Enter") runSearch(); });
+
+    const pseCol = document.getElementById("googlePseResultsCol");
+    pseCol.addEventListener("click", (e) => {
+        const a = e.target.closest("a");
+        if (!a) return;
+        if (a.classList.contains("gsc-cursor-page") || a.closest(".gsc-cursor-box") || a.closest(".gsc-tabsArea") || a.closest(".gsc-orderby-container")) return;
+        const realUrl = unwrapGoogleUrl(a.getAttribute("data-ctorig") || a.href || "");
+        if (realUrl && realUrl.startsWith("http")) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.open(realUrl, "_blank", "noopener,noreferrer");
+        }
+    }, true);
+
+    await requireAdminSession();
+    const cfgRes = await apiFetch("/api/keyword-research/serp-config");
+    const cfg = await cfgRes.json();
+    document.getElementById("serpStatus").textContent = cfg.has_serpapi
+        ? "SerpApi Ready — Live Top-10 Google Results & PAA active."
+        : "SERPAPI_API_KEY not set in environment.";
+
+    if (cfg.pse_cx) {
+        const sc = document.createElement("script");
+        sc.async = true;
+        sc.src = `https://cse.google.com/cse.js?cx=${encodeURIComponent(cfg.pse_cx)}`;
+        document.head.appendChild(sc);
+    } else {
+        const n = document.getElementById("pseNotice");
+        n.style.display = "block";
+        n.textContent = "GOOGLE_CSE_CX environment variable is not set.";
+    }
+</script>
+{% endblock %}
