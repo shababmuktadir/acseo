@@ -122,3 +122,4 @@ async def clean_database(payload: CleanDatabasePayload, user: dict = Depends(ver
         await db_query("DELETE FROM website_configs WHERE user_id = ?", [uid])
 
     return {"cleaned": True, "included_websites": payload.include_websites}
+

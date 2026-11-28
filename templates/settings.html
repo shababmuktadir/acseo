@@ -51,7 +51,7 @@
     <div id="bulkDeleteMsg" style="font-size:12px;margin-top:10px;color:#9ca3af;"></div>
 </div>
 
-<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start;">
     <!-- Website Config Form -->
     <div class="sketch-box" style="padding:18px;">
         <div style="border-bottom:1px solid #272b36;padding-bottom:10px;margin-bottom:14px;">
@@ -72,7 +72,7 @@
                 <label style="display:block;font-size:11.5px;color:#9ca3af;margin-bottom:4px;">Multiple Niches / একাধিক Niche (Dropdown + Add Custom)</label>
                 <div id="wcNicheWrap"></div>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;">
                 <div>
                     <label style="display:block;font-size:11.5px;color:#9ca3af;margin-bottom:4px;">Target Countries (Multi)</label>
                     <div id="wcCountryWrap"></div>
@@ -128,7 +128,7 @@
 {% block scripts %}
 <script type="module">
     import { requireAdminSession, apiFetch } from "/static/js/auth.js";
-    import { COUNTRIES, NICHES, LANGUAGES, createCustomDropdown, attachDomainAutoFormat, formatDomainUrl } from "/static/js/ui_dropdown.js?v=1";
+    import { COUNTRIES, NICHES, LANGUAGES, createCustomDropdown, attachDomainAutoFormat, formatDomainUrl } from "/static/js/ui_dropdown.js?v=2";
 
     const wcUrlEl = document.getElementById("wcUrl");
     attachDomainAutoFormat(wcUrlEl);
@@ -312,5 +312,6 @@
     if (window.refreshIcons) window.refreshIcons();
 </script>
 {% endblock %}
+
 
 

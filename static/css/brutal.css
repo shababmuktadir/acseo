@@ -560,3 +560,34 @@ table tbody tr:hover {
     80%  { stroke-dashoffset: 0; }
     100% { stroke-dashoffset: -144; }
 }
+
+/* Responsive Grid Overflow Fix & Scrollable Multi-Select Field */
+.modal-box {
+    overflow-x: hidden !important;
+}
+
+.modal-box div,
+.form-grid > div,
+.sketch-box div {
+    min-width: 0;
+}
+
+.custom-dd {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.custom-dd-trigger {
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.dd-scroll-text {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    cursor: grab;
+}

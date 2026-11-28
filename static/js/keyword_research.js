@@ -1,5 +1,5 @@
 import { requireAdminSession, apiFetch, initFirebaseAuth } from "/static/js/auth.js";
-import { COUNTRIES, NICHES, LANGUAGES, createCustomDropdown, attachDomainAutoFormat, formatDomainUrl } from "/static/js/ui_dropdown.js?v=1";
+import { COUNTRIES, NICHES, LANGUAGES, createCustomDropdown, attachDomainAutoFormat, formatDomainUrl } from "/static/js/ui_dropdown.js?v=2";
 
 let PROJECTS = [];
 let WEBSITES = [];
@@ -613,5 +613,6 @@ async function boot() {
 }
 
 boot();
+
 
 
