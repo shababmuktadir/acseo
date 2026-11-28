@@ -6,6 +6,8 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
       - key: APP_ENV
         value: production
       - key: FIREBASE_API_KEY
@@ -24,3 +26,4 @@ services:
         sync: false
       - key: SERPER_API_KEY
         sync: false
+
