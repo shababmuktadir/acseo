@@ -1,5 +1,5 @@
 import { requireAdminSession, apiFetch, initFirebaseAuth } from "/static/js/auth.js";
-import { COUNTRIES, NICHES, LANGUAGES, createCustomDropdown, attachDomainAutoFormat, formatDomainUrl } from "/static/js/ui_dropdown.js?v=3";
+import { COUNTRIES, NICHES, LANGUAGES, createCustomDropdown, attachDomainAutoFormat, formatDomainUrl } from "/static/js/ui_dropdown.js?v=4";
 
 let PROJECTS = [], WEBSITES = [], CURRENT_PID = null;
 let CURRENT_DATA = { project: null, niche_form: {}, keywords: [], math_summary: {} };
@@ -90,7 +90,11 @@ function mountStaticDropdowns() {
     mountDd("uploadTrendPeriodWrap", { options: ["Past 24 Hours", "Past 7 Days", "Past 6 Months", "Past 12 Months", "Custom Date Range"], value: "Past 12 Months", searchable: false, inputId: "uploadTrendPeriod" });
     const cats = [{ value: "PK", label: "PK (Primary)" }, { value: "SPK", label: "SPK (Secondary)" }, { value: "GUK", label: "GUK (General)" }, { value: "WK", label: "WK (Question)" }, { value: "Commercial", label: "Commercial" }, { value: "Golden Ratio", label: "Golden Ratio" }];
     mountDd("manCategoryWrap", { options: cats, value: "GUK", searchable: false, inputId: "manCategory" });
-    mountDd("manSeparatorWrap", { options: [{ value: "auto", label: "Auto (Comma/Tab/Line)" }, { value: "comma", label: "Comma" }, { value: "tab", label: "Tab" }, { value: "space", label: "Space" }], value: "auto", searchable: false, inputId: "manSeparator" });
+        mountDd("manSeparatorWrap", { options: [{ value: "auto", label: "Auto (Comma/Tab/Line)" }, { value: "comma", label: "Comma" }, { value: "tab", label: "Tab" }, { value: "space", label: "Space" }], value: "auto", searchable: false, inputId: "manSeparator" });
+    mountDd("manCountryWrap", { options: COUNTRIES, multi: true, searchable: true, inputId: "manCountry", placeholder: "Countries (Multi + Search)..." });
+    mountDd("manLangWrap", { options: LANGUAGES, multi: true, searchable: true, inputId: "manLang", placeholder: "Languages (Multi + Search)..." });
+    mountDd("manIntentWrap", { options: ["Informational", "Commercial", "Transactional", "Navigational", "Mixed"], value: "Informational", searchable: true, inputId: "manIntent", placeholder: "Search Intent..." });
+    mountDd("manContentTypeWrap", { options: ["Blog", "Blog / Guide", "Tutorial / How-to", "Listicle", "Review / Comparison", "Video", "Infographic", "Product Page", "Landing Page", "Tool / Calculator", "Case Study", "News / Notice", "FAQ / Q&A", "PDF / Notes", "Course / Ebook"], value: "Blog", searchable: true, allowCustom: true, inputId: "manContentType", placeholder: "Content Type..." });
     mountDd("masterCatFilterWrap", { options: [{ value: "ALL", label: "All Categories" }, ...cats], value: "ALL", searchable: false, inputId: "masterCatFilter", onChange: () => renderMasterTable() });
     mountDd("kgrStatusFilterWrap", { options: [{ value: "ALL", label: "All Priority" }, { value: "Excellent", label: "Excellent (85-100)" }, { value: "Very Good", label: "Very Good (70-84)" }, { value: "Good", label: "Good (55-69)" }, { value: "Average", label: "Average (40-54)" }, { value: "Poor", label: "Poor (0-39)" }], value: "ALL", searchable: false, inputId: "kgrStatusFilter", onChange: () => renderKgrTab() });
     mountDd("bulkTargetCatWrap", { options: [{ value: "SELECTED", label: "Checked Rows Only" }, ...cats, { value: "ALL", label: "All Keywords" }], value: "PK", searchable: false, inputId: "bulkTargetCat" });
@@ -501,7 +505,7 @@ function bindEvents() {
         const payload = {
             raw_text: $("manPasteArea").value.trim(), category: $("manCategory")?.value || "GUK", separator: $("manSeparator")?.value || "auto",
             target_country: $("manCountry").value.trim(), target_language: $("manLang").value.trim(), search_intent: $("manIntent").value.trim(),
-            content_type: $("manContentType").value.trim() || "Blog / Guide", assigned_topic: $("manTopic").value.trim(), source_link: $("manSourceLink").value.trim(),
+            content_type: $("manContentType")?.value.trim() || "Blog", assigned_topic: $("manTopic").value.trim(), source_link: $("manSourceLink").value.trim(),
             usage_count: Number($("manUsage").value) || 1, search_volume: numVal($("manVolume")), kd: numVal($("manKd")), allintitle: numVal($("manAllintitle")),
             competitor_count: numVal($("manCompCount")), cpc: numVal($("manCpc")), trends_interest: numVal($("manTrendsAvg")),
             trends_current: numVal($("manTrendsCur")), trends_previous: numVal($("manTrendsPrev")), regional_interest: numVal($("manRegInt")),
@@ -579,6 +583,7 @@ function bindEvents() {
     await loadProjects();
     window.refreshIcons?.();
 })();
+
 
 
 

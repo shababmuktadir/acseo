@@ -93,10 +93,10 @@
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:8px;">
             <div id="manCategoryWrap"></div>
             <div id="manSeparatorWrap"></div>
-            <input id="manCountry" class="sharp-input" placeholder="Country (e.g. BD/US)" />
-            <input id="manLang" class="sharp-input" placeholder="Language (Bengali/English)" />
-            <input id="manIntent" class="sharp-input" placeholder="Search Intent (Informational)" />
-            <input id="manContentType" class="sharp-input" placeholder="Content Type (Blog/Video)" />
+            <div id="manCountryWrap"></div>
+            <div id="manLangWrap"></div>
+            <div id="manIntentWrap"></div>
+            <div id="manContentTypeWrap"></div>
             <input id="manTopic" class="sharp-input" placeholder="Assigned Topic" />
             <input id="manSourceLink" class="sharp-input" placeholder="Reference Source Link" />
         </div>
@@ -324,8 +324,9 @@
 
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script type="module" src="/static/js/keyword_research.js?v=19"></script>
+<script type="module" src="/static/js/keyword_research.js?v=20"></script>
 {% endblock %}
+
 
 
 

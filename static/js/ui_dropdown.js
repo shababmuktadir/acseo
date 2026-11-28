@@ -257,9 +257,20 @@ export const NICHES = [
 ];
 
 export const LANGUAGES = [
-    "Bengali", "English", "French", "Italian", "Hindi", "Arabic", "Spanish", "German", "Portuguese",
-    "Russian", "Japanese", "Korean", "Chinese (Simplified)", "Chinese (Traditional)", "Turkish",
-    "Urdu", "Indonesian", "Malay", "Dutch", "Swedish", "Polish", "Vietnamese", "Thai", "Persian",
+    "Bengali", "English", "Afrikaans", "Albanian", "Amharic", "Arabic", "Armenian", "Assamese", "Azerbaijani",
+    "Basque", "Belarusian", "Bosnian", "Bulgarian", "Burmese (Myanmar)", "Catalan", "Cebuano", "Chichewa",
+    "Chinese (Simplified)", "Chinese (Traditional)", "Corsican", "Croatian", "Czech", "Danish", "Dhivehi",
+    "Dutch", "Esperanto", "Estonian", "Filipino (Tagalog)", "Finnish", "French", "Frisian", "Galician",
+    "Georgian", "German", "Greek", "Gujarati", "Haitian Creole", "Hausa", "Hawaiian", "Hebrew", "Hindi",
+    "Hmong", "Hungarian", "Icelandic", "Igbo", "Indonesian", "Irish", "Italian", "Japanese", "Javanese",
+    "Kannada", "Kazakh", "Khmer", "Kinyarwanda", "Korean", "Kurdish (Kurmanji)", "Kurdish (Sorani)", "Kyrgyz",
+    "Lao", "Latin", "Latvian", "Lithuanian", "Luxembourgish", "Macedonian", "Malagasy", "Malay", "Malayalam",
+    "Maltese", "Maori", "Marathi", "Mongolian", "Nepali", "Norwegian", "Odia (Oriya)", "Oromo", "Pashto",
+    "Persian (Farsi)", "Polish", "Portuguese", "Punjabi", "Quechua", "Romanian", "Russian", "Samoan",
+    "Sanskrit", "Scots Gaelic", "Serbian", "Sesotho", "Shona", "Sindhi", "Sinhala", "Slovak", "Slovenian",
+    "Somali", "Spanish", "Sundanese", "Swahili", "Swedish", "Tajik", "Tamil", "Tatar", "Telugu", "Thai",
+    "Tigrinya", "Tsonga", "Turkish", "Turkmen", "Twi (Akan)", "Ukrainian", "Urdu", "Uyghur", "Uzbek",
+    "Vietnamese", "Welsh", "Xhosa", "Yiddish", "Yoruba", "Zulu"
 ];
 
 export function formatDomainUrl(raw) {
@@ -482,4 +493,5 @@ export function createCustomDropdown({
     wrap.reset = () => wrap.setValue("");
     return wrap;
 }
+
 
