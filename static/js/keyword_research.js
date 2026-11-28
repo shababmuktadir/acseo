@@ -100,11 +100,31 @@ function mountStaticDropdowns() {
     npLangDd = mountDd("krNpLangWrap", { options: LANGUAGES, multi: true, inputId: "krNpLang", placeholder: "Target languages..." });
 }
 
+async function fetchJsonWithRetry(url, retries = 2) {
+    let lastErr = null;
+    for (let i = 0; i <= retries; i++) {
+        try {
+            const res = await apiFetch(url);
+            const data = await res.json();
+            if (res.ok) return { ok: true, data };
+            lastErr = data?.detail || `HTTP ${res.status}`;
+        } catch (e) {
+            lastErr = e?.message || "Network error";
+        }
+        if (i < retries) await new Promise((r) => setTimeout(r, 1200));
+    }
+    return { ok: false, error: lastErr };
+}
+
 async function loadWebsites() {
-    const data = await (await apiFetch("/api/settings/websites")).json();
-    WEBSITES = data.websites || [];
+    const out = await fetchJsonWithRetry("/api/settings/websites");
+    if (!out.ok) {
+        showToast(`Website load error: ${out.error}`);
+        return;
+    }
+    WEBSITES = out.data.websites || [];
     const opts = WEBSITES.map((w) => ({ value: w.id, label: `${w.website_name} (${w.target_country || "Global"})` }));
-    mountDd("krModalSitePickerWrap", { options: opts, placeholder: "Load saved website...", onChange: (id) => {
+    mountDd("krModalSitePickerWrap", { options: opts, placeholder: WEBSITES.length ? "Load saved website..." : "No website saved in Settings", onChange: (id) => {
         const w = WEBSITES.find((x) => x.id === id); if (!w) return;
         $("krNpWebsite").value = w.website_name || ""; $("krNpUrl").value = formatDomainUrl(w.website_url || "");
         npNicheDd?.setValue(w.main_niche || ""); npCountryDd?.setValue(w.target_country || ""); npLangDd?.setValue(w.target_language || "");
@@ -117,8 +137,14 @@ async function loadWebsites() {
 }
 
 async function loadProjects() {
-    const data = await (await apiFetch("/api/keyword-research/projects")).json();
-    PROJECTS = data.projects || [];
+    const out = await fetchJsonWithRetry("/api/keyword-research/projects");
+    if (!out.ok) {
+        showToast(`Project load failed: ${out.error} — Refresh বাটনে ক্লিক করুন`);
+        mountDd("krProjectSelectWrap", { options: [], placeholder: "Load failed (Click Refresh)" });
+        mountDd("kgrProjectSelectWrap", { options: [], placeholder: "Load failed (Click Refresh)" });
+        return;
+    }
+    PROJECTS = out.data.projects || [];
     if (!PROJECTS.length) {
         mountDd("krProjectSelectWrap", { options: [], placeholder: "No projects" });
         mountDd("kgrProjectSelectWrap", { options: [], placeholder: "No projects" });
@@ -533,3 +559,4 @@ function bindEvents() {
     await loadProjects();
     window.refreshIcons?.();
 })();
+
