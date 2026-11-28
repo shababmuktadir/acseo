@@ -261,6 +261,7 @@
     <!-- KGR Live Editor Toolbar -->
     <div class="sketch-box" style="padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <div id="kgrProjectSelectWrap" style="width:220px;"></div>
             <input id="kgrSearchInput" class="sharp-input" style="width:200px;" placeholder="Search keyword..." />
             <div id="kgrStatusFilterWrap" style="width:210px;"></div>
             <span style="font-size:11px;color:#9ca3af;">Formula: KGR = Allintitle ÷ Volume (≤ 0.25 & Vol ≤ 250 = Golden Ratio)</span>
@@ -440,8 +441,9 @@
 
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script type="module" src="/static/js/keyword_research.js?v=11"></script>
+<script type="module" src="/static/js/keyword_research.js?v=12"></script>
 {% endblock %}
+
 
 
 

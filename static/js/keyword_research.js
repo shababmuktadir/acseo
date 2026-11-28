@@ -34,6 +34,60 @@ const NICHE_FIELDS = [
     { key: "max_allintitle", label: "Maximum Allintitle Competition" },
 ];
 
+function showCopyToast(text) {
+    let toast = document.getElementById("abseoCopyToast");
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "abseoCopyToast";
+        toast.style.cssText = "position:fixed;bottom:20px;right:20px;z-index:99999;background:#0d0f12;color:#f3f4f6;border:1px solid #7c3aed;padding:9px 14px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,0.6);transition:opacity 0.2s ease;";
+        document.body.appendChild(toast);
+    }
+    toast.textContent = text;
+    toast.style.opacity = "1";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { toast.style.opacity = "0"; }, 1800);
+}
+
+async function copyToClipboard(text) {
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+    }
+}
+
+function attachKeywordCopy(el, kw) {
+    if (!el || !kw) return;
+    el.style.cursor = "pointer";
+    el.title = `Click: Copy "${kw}" | Double-click: Copy "allintitle:${kw}"`;
+    el.addEventListener("mouseenter", () => { el.style.color = "#a78bfa"; });
+    el.addEventListener("mouseleave", () => { el.style.color = "#f3f4f6"; });
+
+    let clickTimer = null;
+    el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        clearTimeout(clickTimer);
+        clickTimer = setTimeout(async () => {
+            await copyToClipboard(kw);
+            showCopyToast(`Copied: ${kw}`);
+        }, 220);
+    });
+
+    el.addEventListener("dblclick", async (e) => {
+        e.stopPropagation();
+        clearTimeout(clickTimer);
+        const aitText = `allintitle:${kw}`;
+        await copyToClipboard(aitText);
+        showCopyToast(`Copied: ${aitText}`);
+    });
+}
 function switchTab(tab) {
     document.querySelectorAll(".mode-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
     ["upload", "niche", "kgr", "dashboard", "master"].forEach((t) => {
@@ -239,11 +293,18 @@ async function loadProjects() {
     const res = await apiFetch("/api/keyword-research/projects");
     const data = await res.json();
     PROJECTS = data.projects || [];
-    const host = document.getElementById("krProjectSelectWrap");
-    host.innerHTML = "";
+    const headerHost = document.getElementById("krProjectSelectWrap");
+    const kgrHost = document.getElementById("kgrProjectSelectWrap");
+
+    const mountEmpty = (h) => {
+        if (!h) return;
+        h.innerHTML = "";
+        h.appendChild(createCustomDropdown({ options: [], placeholder: "No projects yet" }));
+    };
 
     if (!PROJECTS.length) {
-        host.appendChild(createCustomDropdown({ options: [], placeholder: "No projects yet" }));
+        mountEmpty(headerHost);
+        mountEmpty(kgrHost);
         document.getElementById("krNewProjModal").classList.add("open");
         return;
     }
@@ -251,15 +312,42 @@ async function loadProjects() {
         CURRENT_PID = PROJECTS[0].id;
     }
 
-    host.appendChild(
-        createCustomDropdown({
-            options: PROJECTS.map((p) => ({ value: p.id, label: `${p.title} (${p.id})` })),
+    const projOpts = PROJECTS.map((p) => ({ value: p.id, label: `${p.title} (${p.id})` }));
+    let headerDd = null;
+    let kgrDd = null;
+
+    const handleProjectSwitch = async (pid, source) => {
+        if (!pid || pid === CURRENT_PID) return;
+        CURRENT_PID = pid;
+        if (source !== "header" && headerDd) headerDd.setValue(pid);
+        if (source !== "kgr" && kgrDd) kgrDd.setValue(pid);
+        await loadProjectDetail(CURRENT_PID);
+    };
+
+    if (headerHost) {
+        headerHost.innerHTML = "";
+        headerDd = createCustomDropdown({
+            options: projOpts,
             value: CURRENT_PID,
             placeholder: "Select project...",
-            onChange: async (pid) => {
-                CURRENT_PID = pid;
-                if (CURRENT_PID) await loadProjectDetail(CURRENT_PID);
-            },
+            onChange: (pid) => handleProjectSwitch(pid, "header"),
+        });
+        headerHost.appendChild(headerDd);
+    }
+
+    if (kgrHost) {
+        kgrHost.innerHTML = "";
+        kgrDd = createCustomDropdown({
+            options: projOpts,
+            value: CURRENT_PID,
+            placeholder: "Load project...",
+            onChange: (pid) => handleProjectSwitch(pid, "kgr"),
+        });
+        kgrHost.appendChild(kgrDd);
+    }
+
+    await loadProjectDetail(CURRENT_PID);
+},
         })
     );
     await loadProjectDetail(CURRENT_PID);
@@ -493,7 +581,7 @@ function renderMasterTable() {
                 <div style="font-size:10px;color:#9ca3af;">${idx + 1}</div>
             </td>
             <td style="padding:6px;border:1px solid #272b36;min-width:175px;">
-                <div style="font-weight:700;color:#f3f4f6;">${k.keyword}</div>
+                <div class="kw-copy-target" style="font-weight:700;color:#f3f4f6;">${k.keyword}</div>
                 <div style="font-size:10px;color:#a78bfa;">${k.auto_class} | ${k.search_intent}</div>
                 <div style="font-size:10px;color:#9ca3af;">${k.cluster_name}</div>
             </td>
@@ -541,6 +629,7 @@ function renderMasterTable() {
             inp.addEventListener("input", () => inp.classList.toggle("needs-manual", inp.value.trim() === ""));
         });
 
+        attachKeywordCopy(tr.querySelector(".kw-copy-target"), k.keyword);
         tr.querySelector(".tbl-details").onclick = () => openKeywordDetails(k);
 
         tr.querySelector(".tbl-save").onclick = async () => {
@@ -700,7 +789,7 @@ function renderKgrTab() {
         tr.innerHTML = `
             <td style="padding:6px;border:1px solid #272b36;">${idx + 1}</td>
             <td style="padding:6px;border:1px solid #272b36;">
-                <div style="font-weight:700;color:#f3f4f6;">${k.keyword}</div>
+                <div class="kw-copy-target" style="font-weight:700;color:#f3f4f6;">${k.keyword}</div>
                 <div style="font-size:10.5px;color:#a78bfa;">${k.kw_category} | Score: ${k.opportunity_score}/100</div>
             </td>
             <td style="padding:6px;border:1px solid #272b36;"><input type="number" class="sharp-input kgr-vol ${mCls(k.search_volume)}" style="padding:5px;" value="${k.search_volume ?? ""}" placeholder="Volume" /></td>
@@ -717,6 +806,7 @@ function renderKgrTab() {
             </td>
         `;
 
+        attachKeywordCopy(tr.querySelector(".kw-copy-target"), k.keyword);
         const volInp = tr.querySelector(".kgr-vol");
         const kdInp = tr.querySelector(".kgr-kd");
         const aitInp = tr.querySelector(".kgr-ait");
@@ -1121,6 +1211,7 @@ async function boot() {
 }
 
 boot();
+
 
 
 
