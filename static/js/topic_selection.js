@@ -1,3 +1,5 @@
+import { requireAdminSession, apiFetch } from "/static/js/auth.js";
+
 const PROJECT_CREATE_SFX = new Audio("https://res.cloudinary.com/p7kfrr7l/video/upload/v1795851229/kunal_acharjee-evil-roar-271402.mp3");
 PROJECT_CREATE_SFX.preload = "auto";
 
@@ -22,10 +24,7 @@ function playProjectCreateRoar() {
             }, 40);
         }).catch(() => {});
     } catch {}
-});
-    } catch {}
 }
-import { requireAdminSession, apiFetch } from "/static/js/auth.js";
 
 const COUNTRIES = [
     { code: "BD", name: "Bangladesh" }, { code: "US", name: "United States" },
@@ -308,14 +307,18 @@ function createMultiCountryDropdown({ value = "", fieldName = null, inputId = nu
 
 function initSearchEngines() {
     const statusBox = document.getElementById("serpEngineStatus");
-    statusBox.innerHTML = HAS_SERPAPI
-        ? `<strong>সক্রিয়:</strong> <strong>SerpApi (গুগল)</strong> — রিয়েল টপ ১০ রেজাল্ট + People Also Ask। যেকোনো রেজাল্টে ক্লিক করলে সরাসরি নতুন ট্যাবে খুলবে।`
-        : `<code>SERPAPI_API_KEY</code> সেট করা নেই।`;
+    if (statusBox) {
+        statusBox.innerHTML = HAS_SERPAPI
+            ? `<strong>সক্রিয়:</strong> <strong>SerpApi (গুগল)</strong> — রিয়েল টপ ১০ রেজাল্ট + People Also Ask। যেকোনো রেজাল্টে ক্লিক করলে সরাসরি নতুন ট্যাবে খুলবে।`
+            : `<code>SERPAPI_API_KEY</code> সেট করা নেই।`;
+    }
 
     const notice = document.getElementById("pseNotice");
     if (!PSE_CX) {
-        notice.style.display = "block";
-        notice.innerHTML = `<code>GOOGLE_CSE_CX</code> সেট করা নেই।`;
+        if (notice) {
+            notice.style.display = "block";
+            notice.innerHTML = `<code>GOOGLE_CSE_CX</code> সেট করা নেই।`;
+        }
         return;
     }
     const script = document.createElement("script");
@@ -374,30 +377,35 @@ async function loadSavedWebsites() {
 }
 
 async function boot() {
+    bindGlobalEvents();
     await requireAdminSession();
+
     const sRes = await apiFetch("/api/topic-selection/schema");
     const sJson = await sRes.json();
-    SCHEMA = sJson.steps;
+    SCHEMA = sJson.steps || [];
     PSE_CX = sJson.pse_cx || "";
     HAS_SERPAPI = Boolean(sJson.has_serpapi);
 
     initSearchEngines();
 
-    document.getElementById("serpCountryWrap").appendChild(
-        createCustomDropdown({
-            options: COUNTRIES.map((c) => ({ value: c.code, label: `${c.name} (${c.code})` })),
-            value: "",
-            placeholder: "দেশ ফিল্টার",
-            searchable: true,
-            onChange: (val) => {
-                SERP_COUNTRY_CODE = val === "GLOBAL" ? "" : val;
-            },
-        })
-    );
+    const serpCountryHost = document.getElementById("serpCountryWrap");
+    if (serpCountryHost) {
+        serpCountryHost.innerHTML = "";
+        serpCountryHost.appendChild(
+            createCustomDropdown({
+                options: COUNTRIES.map((c) => ({ value: c.code, label: `${c.name} (${c.code})` })),
+                value: "",
+                placeholder: "দেশ ফিল্টার",
+                searchable: true,
+                onChange: (val) => {
+                    SERP_COUNTRY_CODE = val === "GLOBAL" ? "" : val;
+                },
+            })
+        );
+    }
 
     await loadSavedWebsites();
     await loadProjects();
-    bindGlobalEvents();
 }
 
 async function loadProjects() {
@@ -479,9 +487,10 @@ function findMatchingWebsiteConfig(proj, formData) {
         return (pName && wName === pName) || (pUrl && wUrl === pUrl);
     });
 
-    // নাম/URL আংশিক মিললে বা শুধু একটি কনফিগ থাকলে সেটাই ডিফল্ট হিসেবে নেবে
     if (!match && pName) {
-        match = SAVED_WEBSITES.find((w) => String(w.website_name || "").toLowerCase().includes(pName) || pName.includes(String(w.website_name || "").toLowerCase()));
+        match = SAVED_WEBSITES.find(
+            (w) => String(w.website_name || "").toLowerCase().includes(pName) || pName.includes(String(w.website_name || "").toLowerCase())
+        );
     }
     if (!match) match = SAVED_WEBSITES[0];
     return match;
@@ -549,7 +558,7 @@ function renderStep(stepNum) {
         .join("");
     document.getElementById("pinnedInstructionsList").innerHTML = schema.instructions.map((ins) => `<li>${ins}</li>`).join("");
 
-        const formWrap = document.getElementById("dynamicFormContainer");
+    const formWrap = document.getElementById("dynamicFormContainer");
     formWrap.innerHTML = "";
 
     const hasConfigFields = schema.fields.some((f) => ["website_name", "website_url", "target_country", "search_country"].includes(f.name));
@@ -830,40 +839,50 @@ function bindGlobalEvents() {
         card.onclick = () => switchSearchEngine(card.dataset.engine);
     });
 
-    document.getElementById("saveStepBtn").onclick = () => saveCurrentStep(false);
-    document.getElementById("autoScoreBtn").onclick = () => saveCurrentStep(true);
+    const saveBtn = document.getElementById("saveStepBtn");
+    const autoBtn = document.getElementById("autoScoreBtn");
+    if (saveBtn) saveBtn.onclick = () => saveCurrentStep(false);
+    if (autoBtn) autoBtn.onclick = () => saveCurrentStep(true);
 
-    document.getElementById("newProjectBtn").onclick = () => document.getElementById("newProjectModal").classList.add("open");
-    document.getElementById("cancelNewProjBtn").onclick = () => document.getElementById("newProjectModal").classList.remove("open");
-    document.getElementById("confirmNewProjBtn").onclick = async () => {
-        const title = document.getElementById("npTitle").value.trim();
-        if (!title) return;
-        const res = await apiFetch("/api/topic-selection/projects", {
-            method: "POST",
-            body: JSON.stringify({
-                title,
-                website_name: document.getElementById("npWebsite").value.trim(),
-                website_url: document.getElementById("npWebsiteUrl").value.trim(),
-                main_niche: document.getElementById("npNiche").value.trim(),
-            }),
+    const newProjBtn = document.getElementById("newProjectBtn");
+    const cancelProjBtn = document.getElementById("cancelNewProjBtn");
+    const confirmProjBtn = document.getElementById("confirmNewProjBtn");
+    if (newProjBtn) newProjBtn.onclick = () => document.getElementById("newProjectModal").classList.add("open");
+    if (cancelProjBtn) cancelProjBtn.onclick = () => document.getElementById("newProjectModal").classList.remove("open");
+    if (confirmProjBtn) {
+        confirmProjBtn.onclick = async () => {
+            const title = document.getElementById("npTitle").value.trim();
+            if (!title) return;
+            const res = await apiFetch("/api/topic-selection/projects", {
+                method: "POST",
+                body: JSON.stringify({
+                    title,
+                    website_name: document.getElementById("npWebsite").value.trim(),
+                    website_url: document.getElementById("npWebsiteUrl").value.trim(),
+                    main_niche: document.getElementById("npNiche").value.trim(),
+                }),
+            });
+            const created = await res.json();
+            if (res.ok) playProjectCreateRoar();
+            CURRENT_PROJECT_ID = created.id;
+            document.getElementById("npTitle").value = "";
+            document.getElementById("npWebsite").value = "";
+            document.getElementById("npWebsiteUrl").value = "";
+            document.getElementById("npNiche").value = "";
+            document.getElementById("newProjectModal").classList.remove("open");
+            await loadProjects();
+        };
+    }
+
+    const serpBtn = document.getElementById("serpSearchBtn");
+    const serpInp = document.getElementById("serpQueryInput");
+    if (serpBtn) serpBtn.onclick = runSerpSearch;
+    if (serpInp) {
+        serpInp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") runSerpSearch();
         });
-        const created = await res.json();
-        CURRENT_PROJECT_ID = created.id;
-        document.getElementById("npTitle").value = "";
-        document.getElementById("npWebsite").value = "";
-        document.getElementById("npWebsiteUrl").value = "";
-        document.getElementById("npNiche").value = "";
-        document.getElementById("newProjectModal").classList.remove("open");
-        await loadSavedWebsites();
-    await loadProjects();
-    };
+    }
 
-    document.getElementById("serpSearchBtn").onclick = runSerpSearch;
-    document.getElementById("serpQueryInput").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") runSerpSearch();
-    });
-
-    // Google PSE রেজাল্টে ক্লিক করলে সরাসরি আসল লিংক নতুন ট্যাবে ওপেন করা
     const pseCol = document.getElementById("googlePseResultsCol");
     if (pseCol) {
         pseCol.addEventListener("click", (e) => {
@@ -888,9 +907,13 @@ function bindGlobalEvents() {
         };
     }
 
-    document.getElementById("openReportBtn").onclick = renderReportModal;
-    document.getElementById("closeReportBtn").onclick = () => document.getElementById("reportModal").classList.remove("open");
-    document.getElementById("downloadReportMdBtn").onclick = exportReportMarkdown;
+    const openRepBtn = document.getElementById("openReportBtn");
+    const closeRepBtn = document.getElementById("closeReportBtn");
+    const dlRepBtn = document.getElementById("downloadReportMdBtn");
+    if (openRepBtn) openRepBtn.onclick = renderReportModal;
+    if (closeRepBtn) closeRepBtn.onclick = () => document.getElementById("reportModal").classList.remove("open");
+    if (dlRepBtn) dlRepBtn.onclick = exportReportMarkdown;
+
     // 3-Dot Menu Toggle & Actions
     const dotWrap = document.getElementById("projectDotMenu");
     const dotBtn = document.getElementById("dotMenuBtn");
@@ -907,7 +930,7 @@ function bindGlobalEvents() {
     const delProjBtn = document.getElementById("menuDeleteProjectBtn");
     if (delProjBtn) {
         delProjBtn.onclick = async () => {
-            dotWrap.classList.remove("open");
+            if (dotWrap) dotWrap.classList.remove("open");
             if (!CURRENT_PROJECT_ID) {
                 alert("ডিলিট করার মতো কোনো প্রজেক্ট সিলেক্ট করা নেই।");
                 return;
@@ -934,9 +957,10 @@ function bindGlobalEvents() {
         qwCountryHost.innerHTML = "";
         qwCountryHost.appendChild(qwCountryDd);
     }
+
     if (addWebMenuBtn && qwModal) {
         addWebMenuBtn.onclick = () => {
-            dotWrap.classList.remove("open");
+            if (dotWrap) dotWrap.classList.remove("open");
             qwModal.classList.add("open");
         };
         document.getElementById("cancelQuickWebBtn").onclick = () => qwModal.classList.remove("open");
@@ -966,9 +990,3 @@ function bindGlobalEvents() {
 }
 
 boot();
-
-
-
-
-
-
