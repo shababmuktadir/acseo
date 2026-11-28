@@ -266,7 +266,7 @@ export function formatDomainUrl(raw) {
     let s = String(raw || "").trim().replace(/\s+/g, "");
     if (!s) return "";
     // বারবার বা ভুলভাবে লেখা protocol (যেমন https//:, https://https://) পুরোপুরি পরিষ্কার করা
-    s = s.replace(/^(https?:?\/+)+/i, "");
+    s = s.replace(/^(https?:?\/+|:+)+/i, "").replace(/^[:\/]+/, "");
     s = s.replace(/^\/+/, "");
     if (!s) return "";
     const full = "https://" + s;
@@ -482,3 +482,4 @@ export function createCustomDropdown({
     wrap.reset = () => wrap.setValue("");
     return wrap;
 }
+

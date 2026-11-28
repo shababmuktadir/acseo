@@ -1,5 +1,5 @@
 import { requireAdminSession, apiFetch, initFirebaseAuth } from "/static/js/auth.js";
-import { COUNTRIES, NICHES, LANGUAGES, createCustomDropdown, attachDomainAutoFormat, formatDomainUrl } from "/static/js/ui_dropdown.js?v=2";
+import { COUNTRIES, NICHES, LANGUAGES, createCustomDropdown, attachDomainAutoFormat, formatDomainUrl } from "/static/js/ui_dropdown.js?v=3";
 
 let PROJECTS = [];
 let WEBSITES = [];
@@ -23,9 +23,9 @@ const NICHE_FIELDS = [
     { key: "secondary_language", label: "Secondary Languages", multiList: LANGUAGES },
     { key: "target_audience", label: "Target Audience (Comma Separated)" },
     { key: "audience_location", label: "Audience Location" },
-    { key: "search_engine", label: "Search Engine", singleList: ["Google", "Bing", "Firefox"] },
-    { key: "device_type", label: "Device Type", singleList: ["Both", "Desktop", "Mobile"] },
-    { key: "keyword_type", label: "Keyword Type", singleList: ["Long-tail", "Short-tail", "Question", "Informational", "Commercial", "Transactional"] },
+    { key: "search_engine", label: "Search Engine (Multi / Both)", multiList: ["All / Both", "Google", "Bing", "Firefox", "Yahoo", "DuckDuckGo", "YouTube"] },
+    { key: "device_type", label: "Device Type (Multi / Both)", multiList: ["All / Both", "Desktop", "Mobile", "Tablet"] },
+    { key: "keyword_type", label: "Keyword Type (Multi / All)", multiList: ["All", "Short-tail", "Long-tail", "Question (WH)", "Informational", "Commercial", "Transactional", "Navigational", "Golden Ratio (KGR)"] },
     { key: "trend_period", label: "Trend Analysis Period", singleList: ["Past 24 Hours", "Past 7 Days", "Past 6 Months", "Past 12 Months", "Custom Date Range"] },
     { key: "research_date", label: "Research Date (Auto)" },
     { key: "min_volume", label: "Minimum Search Volume" },
@@ -68,6 +68,23 @@ function mountStaticDropdowns() {
             inputId: "discCategory",
         })
     );
+
+    const lmHost = document.getElementById("discLangModeWrap");
+    if (lmHost) {
+        lmHost.appendChild(
+            createCustomDropdown({
+                options: [
+                    { value: "bn_to_en", label: "BN → EN (বাংলা থেকে ইংরেজি)" },
+                    { value: "en_to_bn", label: "EN → BN (ইংরেজি থেকে বাংলা)" },
+                    { value: "bilingual", label: "Both (BN + EN একসাথে)" },
+                    { value: "same", label: "Same Language Only" },
+                ],
+                value: "bn_to_en",
+                searchable: false,
+                inputId: "discLangMode",
+            })
+        );
+    }
 
     document.getElementById("manCategoryWrap").appendChild(
         createCustomDropdown({
@@ -503,10 +520,12 @@ function bindEvents() {
         await loadProjects();
     };
 
-    document.getElementById("krDeleteProjectBtn").onclick = async () => {
-        if (!CURRENT_PID || !confirm("Delete this project and all keywords?")) return;
-        await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}`, { method: "DELETE" });
+        document.getElementById("krDeleteProjectBtn").onclick = async () => {
+        if (!CURRENT_PID || !confirm("এই প্রজেক্ট ও ডাটাবেসে থাকা এর সব কিওয়ার্ড স্থায়ীভাবে ডিলিট করবেন?")) return;
+        const r = await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}`, { method: "DELETE" });
+        const out = await r.json();
         CURRENT_PID = null;
+        if (r.ok) alert(`প্রজেক্ট ও ${out.deleted_keywords || 0}টি কিওয়ার্ড ডাটাবেস থেকে স্থায়ীভাবে ডিলিট করা হয়েছে।`);
         await loadProjects();
     };
 
@@ -546,22 +565,27 @@ function bindEvents() {
         await loadProjectDetail(CURRENT_PID);
     };
 
-    document.getElementById("krDiscoverBtn").onclick = async () => {
+        document.getElementById("krDiscoverBtn").onclick = async () => {
         const seed = document.getElementById("discSeedInput").value.trim();
-        if (!CURRENT_PID || !seed) return;
+        if (!CURRENT_PID || !seed) return alert("প্রথমে প্রজেক্ট সিলেক্ট করুন এবং সিড কিওয়ার্ড লিখুন।");
         const st = document.getElementById("krDiscoverStatus");
-        st.textContent = "Fetching Google Autocomplete...";
-        const res = await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/discover`, {
+        st.textContent = "অটো ট্রান্সলেট ও ইউনিক কিওয়ার্ড জেনারেট হচ্ছে...";
+        const res = await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/auto-generate`, {
             method: "POST",
             body: JSON.stringify({
                 seed_keyword: seed,
+                category: (document.getElementById("discCategory") || {}).value || "AUTO",
+                lang_mode: (document.getElementById("discLangMode") || {}).value || "bn_to_en",
                 country_code: document.getElementById("discCountry").value.trim() || "BD",
-                language: document.getElementById("discLang").value.trim() || "bn",
-                category: document.getElementById("discCategory").value,
+                max_keywords: Number((document.getElementById("discMaxCount") || {}).value) || 40,
             }),
         });
         const out = await res.json();
-        st.textContent = `Found: ${out.found} | Added: ${out.added}`;
+        if (!res.ok) {
+            st.textContent = out.detail || "জেনারেট ব্যর্থ হয়েছে।";
+            return;
+        }
+        st.textContent = `সফল (${out.category})! Translated: "${out.translated_seed}" | নতুন ইউনিক কিওয়ার্ড যোগ হয়েছে: ${out.added}`;
         await loadProjectDetail(CURRENT_PID);
     };
 
@@ -613,6 +637,7 @@ async function boot() {
 }
 
 boot();
+
 
 
 
