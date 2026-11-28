@@ -384,7 +384,8 @@ async def _fetch_youtube_oembed(client: httpx.AsyncClient, url: str, domain: str
     }
 
 async def _fetch_single_url(client: httpx.AsyncClient, url: str, rank: int) -> Dict[str, Any]:
-    url = _unwrap_google_url(url)`n    domain = urlparse(url).netloc.lower()
+    url = _unwrap_google_url(url)
+    domain = urlparse(url).netloc.lower()
     last_error = "কনটেন্ট লোড করা যায়নি"
 
     # Tier 1: Wikipedia Official API (prevents HTTP 429)
@@ -443,4 +444,5 @@ async def fetch_top_content(payload: FetchContentPayload, _: dict = Depends(veri
         articles = await asyncio.gather(*tasks)
 
     return {"count": len(articles), "articles": articles}
+
 
