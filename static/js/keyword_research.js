@@ -1,6 +1,7 @@
 import { requireAdminSession, apiFetch, initFirebaseAuth } from "/static/js/auth.js";
 import { COUNTRIES, NICHES, LANGUAGES, createCustomDropdown, attachDomainAutoFormat, formatDomainUrl } from "/static/js/ui_dropdown.js?v=4";
 
+let LAST_MASTER_CHK_IDX = null;
 let PROJECTS = [], WEBSITES = [], CURRENT_PID = null;
 let CURRENT_DATA = { project: null, niche_form: {}, keywords: [], math_summary: {} };
 let CHART_CAT = null, CHART_SCORE = null, MAPPED_H_IDX = 0, MAPPED_SHEET = "";
@@ -265,6 +266,21 @@ function renderKgrTab() {
             </td>
             <td style="padding:5px;border:1px solid #272b36;"><button class="sharp-btn sharp-btn-primary kv-save" style="padding:4px 8px;"><i data-lucide="save" class="lucide" style="width:12px;height:12px;"></i></button></td>
         `;
+                const rowChk = tr.querySelector(".master-row-chk");
+        if (rowChk) {
+            rowChk.dataset.idx = String(idx);
+            rowChk.addEventListener("click", (e) => {
+                const allChks = Array.from(document.querySelectorAll(".master-row-chk"));
+                const curIdx = allChks.indexOf(rowChk);
+                if (e.shiftKey && LAST_MASTER_CHK_IDX !== null && LAST_MASTER_CHK_IDX !== curIdx) {
+                    const [start, end] = [Math.min(LAST_MASTER_CHK_IDX, curIdx), Math.max(LAST_MASTER_CHK_IDX, curIdx)];
+                    for (let i = start; i <= end; i++) {
+                        allChks[i].checked = rowChk.checked;
+                    }
+                }
+                LAST_MASTER_CHK_IDX = curIdx;
+            });
+        }
         bindKwCopy(tr.querySelector(".kw-cp"), k.keyword);
         tr.querySelector(".kv-save").onclick = async () => {
             const p = {
@@ -349,6 +365,21 @@ function renderMasterTable() {
                 <button class="sharp-btn sharp-btn-danger tbl-del" style="padding:4px 7px;" title="Delete"><i data-lucide="trash-2" class="lucide" style="width:12px;height:12px;"></i></button>
             </td>
         `;
+                const rowChk = tr.querySelector(".master-row-chk");
+        if (rowChk) {
+            rowChk.dataset.idx = String(idx);
+            rowChk.addEventListener("click", (e) => {
+                const allChks = Array.from(document.querySelectorAll(".master-row-chk"));
+                const curIdx = allChks.indexOf(rowChk);
+                if (e.shiftKey && LAST_MASTER_CHK_IDX !== null && LAST_MASTER_CHK_IDX !== curIdx) {
+                    const [start, end] = [Math.min(LAST_MASTER_CHK_IDX, curIdx), Math.max(LAST_MASTER_CHK_IDX, curIdx)];
+                    for (let i = start; i <= end; i++) {
+                        allChks[i].checked = rowChk.checked;
+                    }
+                }
+                LAST_MASTER_CHK_IDX = curIdx;
+            });
+        }
         bindKwCopy(tr.querySelector(".kw-cp"), k.keyword);
         tr.querySelector(".tbl-det").onclick = () => openDetailsModal(k);
         tr.querySelector(".tbl-ait").onclick = async () => {
@@ -446,11 +477,31 @@ function initColumnMapper() {
 }
 
 async function downloadExport(fmt) {
-    if (!CURRENT_PID) return;
-    const token = await (await initFirebaseAuth()).currentUser.getIdToken();
-    const cols = Array.from(document.querySelectorAll(".exp-col-chk:checked")).map((c) => c.value).join(",");
-    const blob = await (await fetch(`/api/keyword-research/projects/${CURRENT_PID}/export/${fmt}${cols ? "?cols=" + encodeURIComponent(cols) : ""}`, { headers: { Authorization: `Bearer ${token}` } })).blob();
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${CURRENT_PID}_matrix.${fmt}`; a.click();
+    if (!CURRENT_PID) return alert("প্রথমে একটি প্রজেক্ট সিলেক্ট করুন।");
+    try {
+        const token = await (await initFirebaseAuth()).currentUser.getIdToken();
+        const cols = Array.from(document.querySelectorAll(".exp-col-chk:checked")).map((c) => c.value).join(",");
+        const url = `/api/keyword-research/projects/${CURRENT_PID}/export/${fmt}${cols ? "?cols=" + encodeURIComponent(cols) : ""}`;
+        const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) {
+            alert(`Export ব্যর্থ হয়েছে (HTTP ${res.status})`);
+            return;
+        }
+        const blob = await res.blob();
+        const objUrl = URL.createObjectURL(blob);
+        let doc = document;
+        try { if (window.top && window.top.document) doc = window.top.document; } catch {}
+        const a = doc.createElement("a");
+        a.href = objUrl;
+        a.download = `${CURRENT_PID}_matrix.${fmt}`;
+        a.style.display = "none";
+        doc.body.appendChild(a);
+        a.click();
+        setTimeout(() => { a.remove(); URL.revokeObjectURL(objUrl); }, 1500);
+        showToast(`Downloaded ${CURRENT_PID}_matrix.${fmt}`);
+    } catch (e) {
+        alert(`ডাউনলোড এরর: ${e?.message || e}`);
+    }
 }
 
 function bindEvents() {
@@ -582,6 +633,20 @@ function bindEvents() {
         await loadProjectDetail(CURRENT_PID);
     };
 
+    const delPoorBtn = $("deletePoorKwBtn");
+    if (delPoorBtn) {
+        delPoorBtn.onclick = async () => {
+            if (!CURRENT_PID) return;
+            const poorCount = (CURRENT_DATA.keywords || []).filter((k) => k.score_rating === "Poor" || (k.opportunity_score || 0) < 40).length;
+            if (!poorCount) return showToast("কোনো Poor (0-39) কিওয়ার্ড নেই।");
+            if (!confirm(`মোট ${poorCount}টি Poor (0–39) কিওয়ার্ড স্থায়ীভাবে ডিলিট করবেন?`)) return;
+            const r = await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/delete-poor`, { method: "POST" });
+            const out = await r.json();
+            if (r.ok) showToast(`Deleted ${out.deleted_count} Poor keywords!`);
+            await loadProjectDetail(CURRENT_PID);
+        };
+    }
+
     $("bulkAssignBtn").onclick = async () => {
         if (!CURRENT_PID) return;
         const target = $("bulkTargetCat")?.value || "PK";
@@ -609,6 +674,7 @@ function bindEvents() {
     await loadProjects();
     window.refreshIcons?.();
 })();
+
 
 
 

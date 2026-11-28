@@ -248,6 +248,7 @@
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
             <button id="autoAllintitleAllBtn" type="button" class="sharp-btn sharp-btn-primary"><i data-lucide="zap" class="lucide"></i><span>Auto Allintitle All</span></button>
             <button id="bulkDeleteKwBtn" type="button" class="sharp-btn sharp-btn-danger"><i data-lucide="trash-2" class="lucide"></i><span>Delete Selected</span></button>
+            <button id="deletePoorKwBtn" type="button" class="sharp-btn sharp-btn-danger" title="Delete all Poor (0-39) keywords"><i data-lucide="flame" class="lucide"></i><span>Delete All Poor</span></button>
             <button id="expCsvBtn" class="sharp-btn"><i data-lucide="download" class="lucide"></i><span>CSV</span></button>
             <button id="expXlsxBtn" class="sharp-btn"><i data-lucide="file-spreadsheet" class="lucide"></i><span>Excel</span></button>
             <button id="expJsonBtn" class="sharp-btn"><i data-lucide="braces" class="lucide"></i><span>JSON</span></button>
@@ -324,8 +325,9 @@
 
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script type="module" src="/static/js/keyword_research.js?v=21"></script>
+<script type="module" src="/static/js/keyword_research.js?v=22"></script>
 {% endblock %}
+
 
 
 

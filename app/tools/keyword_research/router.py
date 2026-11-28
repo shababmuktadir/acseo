@@ -428,6 +428,22 @@ async def bulk_assign_category(project_id: str, payload: BulkAssignPayload, user
                        [t or row.get("assigned_topic", ""), l or row.get("source_link", ""), u if u is not None else int(row.get("usage_count") or 1), now, row["id"], uid])
     return {"updated_count": len(rows)}
 
+@router.post("/projects/{project_id}/delete-poor")
+async def delete_poor_keywords(project_id: str, user: dict = Depends(verify_user)):
+    await ensure_tenant_schema()
+    uid = user["uid"]
+    cnt_rows = await db_query(
+        "SELECT COUNT(*) AS cnt FROM kw_items WHERE project_id=? AND user_id=? AND (score_rating='Poor' OR opportunity_score < 40)",
+        [project_id, uid],
+    )
+    cnt = int(cnt_rows[0]["cnt"]) if cnt_rows else 0
+    if cnt > 0:
+        await db_query(
+            "DELETE FROM kw_items WHERE project_id=? AND user_id=? AND (score_rating='Poor' OR opportunity_score < 40)",
+            [project_id, uid],
+        )
+        await _recalc_project_math(project_id, uid)
+    return {"deleted_count": cnt}
 @router.post("/projects/{project_id}/bulk-delete-keywords")
 async def bulk_delete_keywords(project_id: str, payload: BulkDeleteKeywordsPayload, user: dict = Depends(verify_user)):
     await ensure_tenant_schema()
@@ -439,22 +455,45 @@ async def bulk_delete_keywords(project_id: str, payload: BulkDeleteKeywordsPaylo
 
 async def _query_real_allintitle(client: httpx.AsyncClient, keyword: str) -> tuple[int | None, str]:
     q = f'allintitle:"{keyword}"'
+    cse_err = ""
+
     if settings.GOOGLE_CLOUD_API_KEY and settings.GOOGLE_CSE_CX:
-        r = await client.get("https://www.googleapis.com/customsearch/v1", params={"key": settings.GOOGLE_CLOUD_API_KEY, "cx": settings.GOOGLE_CSE_CX, "q": q}, timeout=15.0)
-        if r.status_code == 200:
-            tot = (r.json().get("searchInformation") or {}).get("totalResults")
-            if tot is not None: return int(float(str(tot).replace(",", ""))), "Google Cloud JSON API"
-        elif r.status_code == 429:
-            raise HTTPException(status_code=429, detail="Google Cloud JSON API দৈনিক কোটা শেষ।")
-        else:
-            raise HTTPException(status_code=502, detail=f"Google Cloud API Error ({r.status_code})")
+        try:
+            r = await client.get(
+                "https://www.googleapis.com/customsearch/v1",
+                params={"key": settings.GOOGLE_CLOUD_API_KEY, "cx": settings.GOOGLE_CSE_CX, "q": q},
+                timeout=15.0,
+            )
+            if r.status_code == 200:
+                tot = (r.json().get("searchInformation") or {}).get("totalResults")
+                if tot is not None:
+                    return int(float(str(tot).replace(",", ""))), "Google Cloud JSON API"
+            else:
+                try:
+                    msg = (r.json().get("error") or {}).get("message", "")
+                except Exception:
+                    msg = ""
+                cse_err = f"Google CSE ({r.status_code}): {msg or 'Custom Search API not enabled on this key'}"
+        except Exception as e:
+            cse_err = f"Google CSE Exception: {e}"
+
     if settings.SERPAPI_API_KEY:
-        r = await client.get("https://serpapi.com/search.json", params={"engine": "google", "q": q, "api_key": settings.SERPAPI_API_KEY}, timeout=20.0)
+        r = await client.get(
+            "https://serpapi.com/search.json",
+            params={"engine": "google", "q": q, "api_key": settings.SERPAPI_API_KEY},
+            timeout=20.0,
+        )
         if r.status_code == 200:
             d = r.json()
-            cnt = (d.get("search_information") or {}).get("total_results")
-            return int(cnt if cnt is not None else len(d.get("organic_results") or [])), "SerpApi"
-    raise HTTPException(status_code=400, detail="GOOGLE_CLOUD_API_KEY ও GOOGLE_CSE_CX (অথবা SERPAPI_API_KEY) সেট করুন।")
+            if not d.get("error"):
+                cnt = (d.get("search_information") or {}).get("total_results")
+                return int(cnt if cnt is not None else len(d.get("organic_results") or [])), "SerpApi"
+            raise HTTPException(status_code=502, detail=f"SerpApi Error: {d['error']}")
+        raise HTTPException(status_code=502, detail=f"SerpApi Error ({r.status_code})")
+
+    if cse_err:
+        raise HTTPException(status_code=502, detail=cse_err)
+    raise HTTPException(status_code=400, detail="Custom Search API এনাবল করুন অথবা Render-এ SERPAPI_API_KEY সেট করুন।")
 
 @router.post("/projects/{project_id}/keywords/{kw_id}/serp-allintitle")
 async def fetch_allintitle_serp(project_id: str, kw_id: str, user: dict = Depends(verify_user)):
@@ -591,6 +630,7 @@ async def live_serp_search(payload: LiveSerpPayload, _: dict = Depends(verify_us
         results.append({"rank": len(results) + 1, "title": item.get("title", ""), "link": link, "domain": dom, "snippet": item.get("snippet", "")})
         if len(results) >= 10: break
     return {"results": results, "paa": [p.get("question", "") for p in data.get("related_questions", []) if p.get("question")]}
+
 
 
 
