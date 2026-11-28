@@ -2,10 +2,10 @@
 {% block title %}ABSEO // SERP & Google Search{% endblock %}
 
 {% block content %}
-<div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-left:4px solid #c92027;">
+<div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-left:3px solid #ef4444;">
     <div>
-        <div style="font-size:11px;color:#4b5563;" data-en="LIVE SERPAPI + GOOGLE PROGRAMMABLE SEARCH (DIRECT NEW TAB)" data-bn="লাইভ SERPAPI + গুগল প্রোগ্রামেবল সার্চ (সরাসরি নতুন ট্যাবে ওপেন)">লাইভ SERPAPI + গুগল প্রোগ্রামেবল সার্চ</div>
-        <h1 style="margin:2px 0 0;font-size:18px;color:#111827;" data-en="SERP & Google Search Workspace" data-bn="SERP ও গুগল সার্চ ওয়ার্কস্পেস">SERP ও গুগল সার্চ ওয়ার্কস্পেস</h1>
+        <div style="font-size:11px;color:#9ca3af;" data-en="LIVE SERPAPI + GOOGLE PROGRAMMABLE SEARCH (DIRECT NEW TAB)" data-bn="লাইভ SERPAPI + গুগল প্রোগ্রামেবল সার্চ (সরাসরি নতুন ট্যাবে ওপেন)">লাইভ SERPAPI + গুগল প্রোগ্রামেবল সার্চ</div>
+        <h1 style="margin:2px 0 0;font-size:18px;color:#f3f4f6;" data-en="SERP & Google Search Workspace" data-bn="SERP ও গুগল সার্চ ওয়ার্কস্পেস">SERP ও গুগল সার্চ ওয়ার্কস্পেস</h1>
     </div>
     <a href="/tools/keyword-research" class="sharp-btn" style="text-decoration:none;" data-en="← Back to Keyword Research" data-bn="← Keyword Research-এ ফিরুন">← Keyword Research-এ ফিরুন</a>
 </div>
@@ -33,20 +33,20 @@
         <input id="serpExcludeInput" class="sharp-input" placeholder="Exclude: reddit.com, quora.com" />
         <button id="serpSearchBtn" class="sharp-btn sharp-btn-primary" data-en="Search Google" data-bn="গুগল সার্চ করুন">গুগল সার্চ করুন</button>
     </div>
-    <div id="serpStatus" style="font-size:12px;color:#4b5563;margin-bottom:12px;"></div>
+    <div id="serpStatus" style="font-size:12px;color:#9ca3af;margin-bottom:12px;"></div>
     <div id="serpResultsWrap"></div>
 </div>
 
 <!-- Panel 2: Google Programmable Search (2-Column) -->
 <div id="googlePsePanel" class="sketch-box" style="padding:18px;display:none;">
-    <div id="pseNotice" style="display:none;border:1px dashed #6b7280;padding:12px;margin-bottom:12px;font-size:12px;color:#1e293b;"></div>
+    <div id="pseNotice" style="display:none;border:1px solid #6b7280;padding:12px;margin-bottom:12px;font-size:12px;color:#e5e7eb;"></div>
     <div class="pse-two-col">
         <div class="pse-col-box">
-            <div style="font-size:11.5px;color:#4b5563;margin-bottom:8px;" data-en="Google Search Box (Col 1)" data-bn="গুগল সার্চ বার (কলাম ১)">গুগল সার্চ বার (কলাম ১)</div>
+            <div style="font-size:11.5px;color:#9ca3af;margin-bottom:8px;" data-en="Google Search Box (Col 1)" data-bn="গুগল সার্চ বার (কলাম ১)">গুগল সার্চ বার (কলাম ১)</div>
             <div class="gcse-searchbox"></div>
         </div>
         <div class="pse-col-box" id="googlePseResultsCol">
-            <div style="font-size:11.5px;color:#4b5563;margin-bottom:8px;" data-en="Google Results (Col 2 — Opens in New Tab)" data-bn="গুগল রেজাল্ট (কলাম ২ — সরাসরি নতুন ট্যাবে ওপেন হবে)">গুগল রেজাল্ট (কলাম ২)</div>
+            <div style="font-size:11.5px;color:#9ca3af;margin-bottom:8px;" data-en="Google Results (Col 2 — Opens in New Tab)" data-bn="গুগল রেজাল্ট (কলাম ২ — সরাসরি নতুন ট্যাবে ওপেন হবে)">গুগল রেজাল্ট (কলাম ২)</div>
             <div class="gcse-searchresults"></div>
         </div>
     </div>
@@ -91,7 +91,7 @@
         const btn = document.getElementById("serpSearchBtn");
         const wrap = document.getElementById("serpResultsWrap");
         btn.disabled = true;
-        wrap.innerHTML = `<div style="padding:14px;border:1px dashed #4b5262;color:#4b5563;">Searching "${q}"...</div>`;
+        wrap.innerHTML = `<div style="padding:14px;border:1px solid #4b5262;color:#9ca3af;">Searching "${q}"...</div>`;
         try {
             const exclude_domains = document.getElementById("serpExcludeInput").value.split(",").map((s) => s.trim()).filter(Boolean);
             const res = await apiFetch("/api/keyword-research/live-serp-search", {
@@ -100,26 +100,26 @@
             });
             const data = await res.json();
             if (!res.ok) {
-                wrap.innerHTML = `<div style="padding:12px;border:1px solid #c92a2a;color:#c92027;">${data.detail || "Search failed"}</div>`;
+                wrap.innerHTML = `<div style="padding:12px;border:1px solid #c92a2a;color:#ef4444;">${data.detail || "Search failed"}</div>`;
                 return;
             }
             wrap.innerHTML = "";
             if (data.paa && data.paa.length) {
                 const paa = document.createElement("div");
-                paa.style.cssText = "border:1px solid #343946;padding:12px;margin-bottom:12px;background:#f8fafc;";
-                paa.innerHTML = `<div style="font-size:11.5px;color:#7c3aed;margin-bottom:6px;font-weight:700;">People Also Ask (PAA)</div><ul style="margin:0;padding-left:18px;font-size:12.5px;color:#1e293b;">${data.paa.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+                paa.style.cssText = "border:1px solid #343946;padding:12px;margin-bottom:12px;background:#0d0f12;";
+                paa.innerHTML = `<div style="font-size:11.5px;color:#a78bfa;margin-bottom:6px;font-weight:700;">People Also Ask (PAA)</div><ul style="margin:0;padding-left:18px;font-size:12.5px;color:#e5e7eb;">${data.paa.map((x) => `<li>${x}</li>`).join("")}</ul>`;
                 wrap.appendChild(paa);
             }
             (data.results || []).forEach((r) => {
                 const card = document.createElement("div");
-                card.style.cssText = "border:1px solid #dce3ec;padding:12px;margin-bottom:8px;background:#f8fafc;";
+                card.style.cssText = "border:1px solid #272b36;padding:12px;margin-bottom:8px;background:#0d0f12;";
                 card.innerHTML = `
-                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#4b5563;margin-bottom:4px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#9ca3af;margin-bottom:4px;">
                         <span>#${r.rank} // ${r.domain}</span>
                         <a href="${r.link}" target="_blank" rel="noopener noreferrer" class="sharp-btn" style="padding:3px 9px;font-size:11px;text-decoration:none;">Open ↗</a>
                     </div>
-                    <a href="${r.link}" target="_blank" rel="noopener noreferrer" style="color:#111827;font-weight:700;font-size:14px;text-decoration:none;display:block;margin-bottom:4px;">${r.title}</a>
-                    <div style="font-size:12.5px;color:#334155;">${r.snippet}</div>
+                    <a href="${r.link}" target="_blank" rel="noopener noreferrer" style="color:#f3f4f6;font-weight:700;font-size:14px;text-decoration:none;display:block;margin-bottom:4px;">${r.title}</a>
+                    <div style="font-size:12.5px;color:#cbd5e1;">${r.snippet}</div>
                 `;
                 wrap.appendChild(card);
             });
@@ -163,4 +163,5 @@
     }
 </script>
 {% endblock %}
+
 

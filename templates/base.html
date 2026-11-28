@@ -6,37 +6,27 @@
     <title>{% block title %}ABSEO Suite{% endblock %}</title>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Serif+Bengali:wght@400;600;700&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="/static/css/brutal.css?v=9" />
+    <link rel="stylesheet" href="/static/css/brutal.css?v=10" />
     <script src="https://unpkg.com/lucide@latest"></script>
 </head>
 <body>
-    <!-- Graph Increase Loader -->
-    <div id="globalGraphLoader">
-        <div class="graph-loader-card">
-            <svg class="graph-svg" viewBox="0 0 140 76" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <line x1="8" y1="68" x2="132" y2="68" stroke="#4b5262" stroke-width="1.5"/>
-                <rect class="graph-bar" x="16" y="48" width="14" height="20" fill="#4b5563"/>
-                <rect class="graph-bar" x="38" y="38" width="14" height="30" fill="#6b7280"/>
-                <rect class="graph-bar" x="60" y="28" width="14" height="40" fill="#7c3aed"/>
-                <rect class="graph-bar" x="82" y="18" width="14" height="50" fill="#dc2626"/>
-                <rect class="graph-bar" x="104" y="8" width="14" height="60" fill="#dc2626"/>
-                <polyline class="graph-trend-line" points="14,52 45,36 67,26 89,16 118,6" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <div class="graph-progress-track">
-                <div id="graphProgressFill" class="graph-progress-fill"></div>
-            </div>
-            <div id="graphLoaderText" style="font-size:10.5px;color:#4b5563;letter-spacing:0.1em;">LOADING SEO ENGINE...</div>
-        </div>
+    <!-- Minimal Sharp Box-Draw Loader -->
+    <div id="globalBoxLoader">
+        <svg class="box-draw-svg" viewBox="0 0 68 68" xmlns="http://www.w3.org/2000/svg" aria-label="Loading">
+            <rect class="box-draw-outer" x="4" y="4" width="60" height="60" />
+            <rect class="box-draw-inner" x="16" y="16" width="36" height="36" />
+        </svg>
+        <div id="boxLoaderText" style="font-size:11px;color:#9ca3af;letter-spacing:0.18em;">LOADING</div>
     </div>
 
     <div class="app-shell">
         <aside id="sidebar" class="sidebar">
             <div class="sb-brand-wrap">
-                <a href="/tools/keyword-research" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#111827;">
+                <a href="/tools/keyword-research" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:#ffffff;">
                     <img src="/static/logo-abseo.svg" alt="ABSEO" style="width:30px;height:38px;display:block;flex-shrink:0;" />
                     <div class="sb-hide">
-                        <div style="font-weight:700;letter-spacing:0.1em;font-size:14px;color:#c92027;line-height:1.1;">ABSEO</div>
-                        <div style="font-size:10.5px;color:#4b5563;" data-en="SEO Engine" data-bn="এসইও ইঞ্জিন">SEO Engine</div>
+                        <div style="font-weight:700;letter-spacing:0.1em;font-size:14px;color:#ef4444;line-height:1.1;">ABSEO</div>
+                        <div style="font-size:10.5px;color:#9ca3af;" data-en="SEO Engine" data-bn="এসইও ইঞ্জিন">SEO Engine</div>
                     </div>
                 </a>
             </div>
@@ -61,14 +51,14 @@
                 </a>
                 {% endfor %}
 
-                <a href="/settings" class="nav-item {% if active_slug == 'settings' %}active{% endif %}" style="border-top:1px solid #dce3ec;margin-top:6px;" title="Settings & Database">
+                <a href="/settings" class="nav-item {% if active_slug == 'settings' %}active{% endif %}" style="border-top:1px solid #272b36;margin-top:6px;" title="Settings & Database">
                     <i data-lucide="settings" class="lucide"></i>
                     <span class="sb-hide" data-en="Settings & Database" data-bn="সেটিংস ও ডাটাবেস">Settings & Database</span>
                 </a>
             </nav>
 
             <div class="sb-footer">
-                <div id="adminBadge" class="sb-hide" style="font-size:11px;color:#4b5563;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;">Verifying...</div>
+                <div id="adminBadge" class="sb-hide" style="font-size:11px;color:#9ca3af;margin-bottom:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;">Verifying...</div>
                 <button id="logoutBtn" type="button" class="sharp-btn sharp-btn-danger sb-ctrl-btn" title="Logout">
                     <i data-lucide="log-out" class="lucide"></i>
                     <span class="sb-hide" data-en="Logout" data-bn="লগআউট">Logout</span>
@@ -87,23 +77,12 @@
         };
 
         (function () {
-            const loader = document.getElementById("globalGraphLoader");
-            const bar = document.getElementById("graphProgressFill");
-            const txt = document.getElementById("graphLoaderText");
-            const dur = 600;
-            const t0 = performance.now();
-            const iv = setInterval(() => {
-                const p = Math.min(100, Math.round(((performance.now() - t0) / dur) * 100));
-                if (bar) bar.style.width = p + "%";
-                if (txt) txt.textContent = "LOADING [" + p + "%]";
-                if (p >= 100) {
-                    clearInterval(iv);
-                    if (loader) {
-                        loader.style.opacity = "0";
-                        setTimeout(() => { loader.style.display = "none"; }, 240);
-                    }
-                }
-            }, 35);
+            const loader = document.getElementById("globalBoxLoader");
+            setTimeout(() => {
+                if (!loader) return;
+                loader.style.opacity = "0";
+                setTimeout(() => { loader.style.display = "none"; }, 240);
+            }, 620);
 
             const sidebar = document.getElementById("sidebar");
             const lockBtn = document.getElementById("lockSidebarBtn");
@@ -179,4 +158,3 @@
     {% block scripts %}{% endblock %}
 </body>
 </html>
-

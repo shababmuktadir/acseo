@@ -2,10 +2,10 @@
 {% block title %}ABSEO // Settings & Database{% endblock %}
 
 {% block content %}
-<div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-left:4px solid #c92027;">
+<div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-left:3px solid #ef4444;">
     <div>
-        <div style="font-size:11px;color:#4b5563;">USER ISOLATED VAULT // <span id="userUidLabel">Loading...</span></div>
-        <h1 style="margin:2px 0 0;font-size:18px;color:#111827;" data-en="Settings, Website Config & Database" data-bn="সেটিংস, ওয়েবসাইট কনফিগ ও ডাটাবেস">সেটিংস, ওয়েবসাইট কনফিগ ও ডাটাবেস</h1>
+        <div style="font-size:11px;color:#9ca3af;">USER ISOLATED VAULT // <span id="userUidLabel">Loading...</span></div>
+        <h1 style="margin:2px 0 0;font-size:18px;color:#f3f4f6;" data-en="Settings, Website Config & Database" data-bn="সেটিংস, ওয়েবসাইট কনফিগ ও ডাটাবেস">সেটিংস, ওয়েবসাইট কনফিগ ও ডাটাবেস</h1>
     </div>
     <a href="/tools/keyword-research" class="sharp-btn">
         <i data-lucide="arrow-left" class="lucide"></i>
@@ -16,24 +16,24 @@
 <!-- Stats -->
 <div class="sketch-box" style="padding:14px 16px;margin-bottom:16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;">
     <div>
-        <div style="font-size:11px;color:#4b5563;" data-en="Your Projects" data-bn="আপনার মোট প্রজেক্ট">আপনার মোট প্রজেক্ট</div>
+        <div style="font-size:11px;color:#9ca3af;" data-en="Your Projects" data-bn="আপনার মোট প্রজেক্ট">আপনার মোট প্রজেক্ট</div>
         <div id="statProjects" style="font-size:22px;font-weight:700;">—</div>
     </div>
     <div>
-        <div style="font-size:11px;color:#4b5563;" data-en="Total Keywords" data-bn="মোট কিওয়ার্ড">মোট কিওয়ার্ড</div>
+        <div style="font-size:11px;color:#9ca3af;" data-en="Total Keywords" data-bn="মোট কিওয়ার্ড">মোট কিওয়ার্ড</div>
         <div id="statSteps" style="font-size:22px;font-weight:700;">—</div>
     </div>
     <div>
-        <div style="font-size:11px;color:#4b5563;" data-en="Saved Website Configs" data-bn="সেভ করা ওয়েবসাইট কনফিগ">সেভ করা ওয়েবসাইট কনফিগ</div>
+        <div style="font-size:11px;color:#9ca3af;" data-en="Saved Website Configs" data-bn="সেভ করা ওয়েবসাইট কনফিগ">সেভ করা ওয়েবসাইট কনফিগ</div>
         <div id="statWebsites" style="font-size:22px;font-weight:700;">—</div>
     </div>
 </div>
 
 <!-- Multi-Select Bulk Project Delete -->
 <div class="sketch-box" style="padding:18px;margin-bottom:16px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #dce3ec;padding-bottom:12px;margin-bottom:14px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #272b36;padding-bottom:12px;margin-bottom:14px;">
         <div>
-            <div style="font-size:11px;color:#4b5563;">MULTI-SELECT PROJECT MANAGER</div>
+            <div style="font-size:11px;color:#9ca3af;">MULTI-SELECT PROJECT MANAGER</div>
             <h2 style="margin:2px 0 0;font-size:16px;" data-en="Select & Delete Multiple Projects" data-bn="ডাটাবেস থেকে একাধিক প্রজেক্ট সিলেক্ট করে ডিলিট করুন">ডাটাবেস থেকে একাধিক প্রজেক্ট সিলেক্ট করে ডিলিট করুন</h2>
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
@@ -48,37 +48,37 @@
         </div>
     </div>
     <div id="projectsBulkList" style="display:grid;gap:8px;max-height:300px;overflow-y:auto;"></div>
-    <div id="bulkDeleteMsg" style="font-size:12px;margin-top:10px;color:#4b5563;"></div>
+    <div id="bulkDeleteMsg" style="font-size:12px;margin-top:10px;color:#9ca3af;"></div>
 </div>
 
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
     <!-- Website Config Form -->
     <div class="sketch-box" style="padding:18px;">
-        <div style="border-bottom:1px solid #dce3ec;padding-bottom:10px;margin-bottom:14px;">
-            <div style="font-size:11px;color:#7c3aed;">WEBSITE CONFIGS (AUTO-FORMAT DOMAIN + MULTI-SELECT)</div>
+        <div style="border-bottom:1px solid #272b36;padding-bottom:10px;margin-bottom:14px;">
+            <div style="font-size:11px;color:#a78bfa;">WEBSITE CONFIGS (AUTO-FORMAT DOMAIN + MULTI-SELECT)</div>
             <h2 style="margin:2px 0 0;font-size:16px;" data-en="Add Website Config" data-bn="ওয়েবসাইট কনফিগ যোগ করুন">ওয়েবসাইট কনফিগ যোগ করুন</h2>
         </div>
 
         <div style="display:grid;gap:11px;margin-bottom:16px;">
             <div>
-                <label style="display:block;font-size:11.5px;color:#4b5563;margin-bottom:4px;">Website Name / ওয়েবসাইটের নাম *</label>
+                <label style="display:block;font-size:11.5px;color:#9ca3af;margin-bottom:4px;">Website Name / ওয়েবসাইটের নাম *</label>
                 <input id="wcName" class="sharp-input" placeholder="e.g. Academy Bangladesh" />
             </div>
             <div>
-                <label style="display:block;font-size:11.5px;color:#4b5563;margin-bottom:4px;">Domain / Website URL (Auto-formats to https://) *</label>
+                <label style="display:block;font-size:11.5px;color:#9ca3af;margin-bottom:4px;">Domain / Website URL (Auto-formats to https://) *</label>
                 <input id="wcUrl" type="text" class="sharp-input" placeholder="academybangladesh.com" />
             </div>
             <div>
-                <label style="display:block;font-size:11.5px;color:#4b5563;margin-bottom:4px;">Multiple Niches / একাধিক Niche (Dropdown + Add Custom)</label>
+                <label style="display:block;font-size:11.5px;color:#9ca3af;margin-bottom:4px;">Multiple Niches / একাধিক Niche (Dropdown + Add Custom)</label>
                 <div id="wcNicheWrap"></div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                 <div>
-                    <label style="display:block;font-size:11.5px;color:#4b5563;margin-bottom:4px;">Target Countries (Multi)</label>
+                    <label style="display:block;font-size:11.5px;color:#9ca3af;margin-bottom:4px;">Target Countries (Multi)</label>
                     <div id="wcCountryWrap"></div>
                 </div>
                 <div>
-                    <label style="display:block;font-size:11.5px;color:#4b5563;margin-bottom:4px;">Target Languages (Multi)</label>
+                    <label style="display:block;font-size:11.5px;color:#9ca3af;margin-bottom:4px;">Target Languages (Multi)</label>
                     <div id="wcLangWrap"></div>
                 </div>
             </div>
@@ -86,33 +86,33 @@
                 <i data-lucide="plus" class="lucide"></i>
                 <span data-en="Save Website Config" data-bn="ওয়েবসাইট কনফিগ সেভ করুন">ওয়েবসাইট কনফিগ সেভ করুন</span>
             </button>
-            <div id="wcMsg" style="font-size:12px;color:#4b5563;"></div>
+            <div id="wcMsg" style="font-size:12px;color:#9ca3af;"></div>
         </div>
 
-        <div style="border-top:1px solid #dce3ec;padding-top:14px;">
-            <div style="font-size:11.5px;color:#4b5563;margin-bottom:10px;">Saved Websites / সেভ করা ওয়েবসাইট তালিকা</div>
+        <div style="border-top:1px solid #272b36;padding-top:14px;">
+            <div style="font-size:11.5px;color:#9ca3af;margin-bottom:10px;">Saved Websites / সেভ করা ওয়েবসাইট তালিকা</div>
             <div id="websitesList" style="display:grid;gap:8px;"></div>
         </div>
     </div>
 
     <!-- Danger Zone -->
     <div class="sketch-box" style="padding:18px;border-color:#c92a2a;">
-        <div style="border-bottom:1px solid #fecaca;padding-bottom:10px;margin-bottom:14px;">
-            <div style="font-size:11px;color:#c92027;">DANGER ZONE // USER VAULT WIPE</div>
-            <h2 style="margin:2px 0 0;font-size:16px;color:#c92027;" data-en="Clean Your Database" data-bn="আপনার সম্পূর্ণ ডাটাবেস ক্লিন করুন">আপনার সম্পূর্ণ ডাটাবেস ক্লিন করুন</h2>
+        <div style="border-bottom:1px solid #3f1d22;padding-bottom:10px;margin-bottom:14px;">
+            <div style="font-size:11px;color:#ef4444;">DANGER ZONE // USER VAULT WIPE</div>
+            <h2 style="margin:2px 0 0;font-size:16px;color:#ef4444;" data-en="Clean Your Database" data-bn="আপনার সম্পূর্ণ ডাটাবেস ক্লিন করুন">আপনার সম্পূর্ণ ডাটাবেস ক্লিন করুন</h2>
         </div>
 
-        <p style="font-size:12.5px;color:#334155;line-height:1.6;margin-top:0;">
+        <p style="font-size:12.5px;color:#cbd5e1;line-height:1.6;margin-top:0;">
             This permanently deletes all projects and keywords under your User ID. Other users are unaffected.
         </p>
 
-        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#1e293b;margin-bottom:14px;cursor:pointer;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:#e5e7eb;margin-bottom:14px;cursor:pointer;">
             <input id="cleanWebsitesChk" type="checkbox" />
             <span data-en="Also delete saved website configs" data-bn="সেভ করা ওয়েবসাইট কনফিগগুলোও মুছে ফেলুন">সেভ করা ওয়েবসাইট কনফিগগুলোও মুছে ফেলুন</span>
         </label>
 
         <div style="margin-bottom:12px;">
-            <label style="display:block;font-size:11.5px;color:#c92027;margin-bottom:5px;">Type <strong>CLEAN</strong> to confirm:</label>
+            <label style="display:block;font-size:11.5px;color:#ef4444;margin-bottom:5px;">Type <strong>CLEAN</strong> to confirm:</label>
             <input id="cleanConfirmInput" class="sharp-input" placeholder="CLEAN" />
         </div>
 
@@ -120,7 +120,7 @@
             <i data-lucide="trash-2" class="lucide"></i>
             <span data-en="Clean Full Database" data-bn="সম্পূর্ণ ডাটাবেস ক্লিন করুন">সম্পূর্ণ ডাটাবেস ক্লিন করুন</span>
         </button>
-        <div id="cleanDbMsg" style="font-size:12px;margin-top:10px;color:#4b5563;"></div>
+        <div id="cleanDbMsg" style="font-size:12px;margin-top:10px;color:#9ca3af;"></div>
     </div>
 </div>
 {% endblock %}
@@ -159,20 +159,20 @@
         selectedProjectIds.clear();
         const host = document.getElementById("projectsBulkList");
         if (!allProjectsCache.length) {
-            host.innerHTML = `<div style="font-size:12px;color:#9ca3af;border:1px dashed #4b5262;padding:12px;">No projects found in your account.</div>`;
+            host.innerHTML = `<div style="font-size:12px;color:#9ca3af;border:1px solid #4b5262;padding:12px;">No projects found in your account.</div>`;
             syncBulkDeleteBtn();
             return;
         }
         host.innerHTML = "";
         allProjectsCache.forEach((p) => {
             const row = document.createElement("label");
-            row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #dce3ec;padding:10px 12px;background:#f8fafc;cursor:pointer;";
+            row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #272b36;padding:10px 12px;background:#0d0f12;cursor:pointer;";
             row.innerHTML = `
                 <div style="display:flex;align-items:center;gap:10px;min-width:0;">
                     <input type="checkbox" class="proj-del-chk" data-pid="${p.id}" />
                     <div style="min-width:0;">
-                        <div style="font-weight:700;font-size:13px;color:#111827;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.title}</div>
-                        <div style="font-size:11px;color:#4b5563;">${p.id}</div>
+                        <div style="font-weight:700;font-size:13px;color:#f3f4f6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${p.title}</div>
+                        <div style="font-size:11px;color:#9ca3af;">${p.id}</div>
                     </div>
                 </div>
             `;
@@ -231,18 +231,18 @@
         const listEl = document.getElementById("websitesList");
         const items = wb.websites || [];
         if (!items.length) {
-            listEl.innerHTML = `<div style="font-size:12px;color:#9ca3af;border:1px dashed #4b5262;padding:12px;">No website configs saved yet.</div>`;
+            listEl.innerHTML = `<div style="font-size:12px;color:#9ca3af;border:1px solid #4b5262;padding:12px;">No website configs saved yet.</div>`;
             return;
         }
         listEl.innerHTML = "";
         items.forEach((w) => {
             const row = document.createElement("div");
-            row.style.cssText = "border:1px solid #dce3ec;padding:10px 12px;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;gap:10px;";
+            row.style.cssText = "border:1px solid #272b36;padding:10px 12px;background:#0d0f12;display:flex;justify-content:space-between;align-items:center;gap:10px;";
             row.innerHTML = `
                 <div style="min-width:0;">
-                    <div style="font-weight:700;font-size:13px;color:#111827;">${w.website_name}</div>
-                    <div style="font-size:11px;color:#7c3aed;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${w.website_url}</div>
-                    <div style="font-size:11px;color:#4b5563;margin-top:2px;">Niche: ${w.main_niche || "—"} | Country: ${w.target_country || "—"} | Lang: ${w.target_language || "—"}</div>
+                    <div style="font-weight:700;font-size:13px;color:#f3f4f6;">${w.website_name}</div>
+                    <div style="font-size:11px;color:#a78bfa;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${w.website_url}</div>
+                    <div style="font-size:11px;color:#9ca3af;margin-top:2px;">Niche: ${w.main_niche || "—"} | Country: ${w.target_country || "—"} | Lang: ${w.target_language || "—"}</div>
                 </div>
                 <button class="sharp-btn sharp-btn-danger del-web-btn" style="padding:5px 9px;font-size:11px;"><i data-lucide="trash-2" class="lucide"></i></button>
             `;
@@ -312,4 +312,5 @@
     if (window.refreshIcons) window.refreshIcons();
 </script>
 {% endblock %}
+
 
