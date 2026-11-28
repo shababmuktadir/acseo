@@ -4,291 +4,175 @@
 {% block content %}
 <div class="sketch-box" style="padding:14px 16px;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-left:3px solid #ef4444;">
     <div>
-        <div style="font-size:11px;color:#9ca3af;" data-en="4-SEGMENT GOOGLE TRENDS, KGR GOLDEN RATIO & 100-POINT SCORING" data-bn="৪-সেগমেন্ট গুগল ট্রেন্ডস, KGR গোল্ডেন রেশিও ও ১০০-নম্বরের স্কোরিং">৪-সেগমেন্ট গুগল ট্রেন্ডস, KGR গোল্ডেন রেশিও ও ১০০-নম্বরের স্কোরিং</div>
-        <h1 style="margin:2px 0 0;font-size:19px;color:#f3f4f6;" data-en="Keyword Research" data-bn="কিওয়ার্ড রিসার্চ (Keyword Research)">কিওয়ার্ড রিসার্চ (Keyword Research)</h1>
+        <div style="font-size:11px;color:#9ca3af;">18-INPUT MATRIX • 14 MATHEMATICAL FORMULAS • 100-POINT NORMALIZED SCORING</div>
+        <h1 style="margin:2px 0 0;font-size:19px;" data-en="Keyword Research" data-bn="কিওয়ার্ড রিসার্চ (Keyword Research)">কিওয়ার্ড রিসার্চ (Keyword Research)</h1>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-        <a href="/tools/serp-search" class="sharp-btn">
-            <i data-lucide="search" class="lucide"></i>
-            <span data-en="SerpApi & Google Search" data-bn="SerpApi ও গুগল সার্চ">SerpApi ও গুগল সার্চ</span>
-        </a>
-        <div id="krProjectSelectWrap" style="width:230px;"></div>
-        <button id="krNewProjectBtn" class="sharp-btn sharp-btn-primary">
-            <i data-lucide="plus" class="lucide"></i>
-            <span data-en="New Project" data-bn="নতুন প্রজেক্ট">নতুন প্রজেক্ট</span>
-        </button>
-        <button id="krDeleteProjectBtn" class="sharp-btn sharp-btn-danger">
-            <i data-lucide="trash-2" class="lucide"></i>
-            <span data-en="Delete" data-bn="ডিলিট">ডিলিট</span>
-        </button>
+        <button type="button" class="sharp-btn page-refresh-btn"><i data-lucide="refresh-cw" class="lucide"></i><span>Refresh</span></button>
+        <a href="/tools/serp-search" class="sharp-btn"><i data-lucide="search" class="lucide"></i><span>SERP Search</span></a>
+        <div id="krProjectSelectWrap" style="width:225px;"></div>
+        <button id="krNewProjectBtn" class="sharp-btn sharp-btn-primary"><i data-lucide="plus" class="lucide"></i><span>New Project</span></button>
+        <button id="krDeleteProjectBtn" class="sharp-btn sharp-btn-danger"><i data-lucide="trash-2" class="lucide"></i><span>Delete</span></button>
     </div>
 </div>
 
-<!-- ট্যাব নেভিগেশন -->
 <div class="mode-tabs" style="margin-bottom:14px;">
-    <button class="mode-tab active" data-tab="upload">
-        <i data-lucide="upload-cloud" class="lucide"></i>
-        <span data-en="01 // 4-Segment Upload & Discovery" data-bn="০১ // ৪-সেগমেন্ট আপলোড ও ডিসকভারি">০১ // ৪-সেগমেন্ট আপলোড ও ডিসকভারি</span>
-    </button>
-    <button class="mode-tab" data-tab="niche">
-        <i data-lucide="sliders-horizontal" class="lucide"></i>
-        <span data-en="02 // Niche & Targeting Form" data-bn="০২ // Niche ও Targeting ফর্ম">০২ // Niche ও Targeting ফর্ম</span>
-    </button>
-        <button class="mode-tab" data-tab="kgr">
-        <i data-lucide="calculator" class="lucide"></i>
-        <span data-en="03 // KGR Calculator" data-bn="০৩ // KGR ক্যালকুলেটর">০৩ // KGR ক্যালকুলেটর</span>
-        [<span id="kgrGoldenBadge">0</span>]
-    </button>
-    <button class="mode-tab" data-tab="dashboard">
-        <i data-lucide="pie-chart" class="lucide"></i>
-        <span data-en="04 // Dashboard & Charts" data-bn="০৪ // ড্যাশবোর্ড ও চার্ট">০৪ // ড্যাশবোর্ড ও চার্ট</span>
-    </button>
-    <button class="mode-tab" data-tab="master">
-        <i data-lucide="table-2" class="lucide"></i>
-        <span data-en="05 // Final Editable Table" data-bn="০৫ // ফাইনাল এডিটেবল টেবিল">০৫ // ফাইনাল এডিটেবল টেবিল</span>
-        [<span id="kwTotalBadge">0</span>]
-    </button>
+    <button class="mode-tab active" data-tab="upload"><i data-lucide="upload-cloud" class="lucide"></i><span>01 // Upload & 18-Input Entry</span></button>
+    <button class="mode-tab" data-tab="niche"><i data-lucide="sliders-horizontal" class="lucide"></i><span>02 // Niche & Targeting</span></button>
+    <button class="mode-tab" data-tab="kgr"><i data-lucide="calculator" class="lucide"></i><span>03 // 14-Matrix Calculator</span> [<span id="kgrGoldenBadge">0</span>]</button>
+    <button class="mode-tab" data-tab="dashboard"><i data-lucide="pie-chart" class="lucide"></i><span>04 // Dashboard</span></button>
+    <button class="mode-tab" data-tab="master"><i data-lucide="table-2" class="lucide"></i><span>05 // Final Report & Matrix</span> [<span id="kwTotalBadge">0</span>]</button>
 </div>
 
-<!-- ট্যাব ১: ৪-সেগমেন্ট Drag & Drop ফাইল আপলোড -->
+<!-- TAB 1: UPLOAD + 18-INPUT MANUAL ENTRY + COLUMN MAPPER -->
 <div id="tab-upload">
-    <div class="sketch-box" style="padding:18px;margin-bottom:14px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+    <div class="sketch-box" style="padding:16px;margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
             <div>
-                <div style="font-size:11.5px;color:#a78bfa;font-weight:700;">DRAG & DROP OR CLICK TO CHOOSE FILES (.CSV / .XLSX / .XLS / .TXT)</div>
-                <h2 style="margin:2px 0 0;font-size:16px;color:#f3f4f6;" data-en="Upload 4 Google Trends Segments (EN + BN Guide)" data-bn="Google Trends-এর ৪টি সেগমেন্ট ফাইল আলাদা বক্সে ড্র্যাগ-অ্যান্ড-ড্রপ বা সিলেক্ট করুন">Google Trends-এর ৪টি সেগমেন্ট ফাইল আলাদা বক্সে ড্র্যাগ-অ্যান্ড-ড্রপ বা সিলেক্ট করুন</h2>
+                <div style="font-size:11px;color:#a78bfa;font-weight:700;">4-SEGMENT GOOGLE TRENDS UPLOADER (.CSV / .XLSX / .TXT)</div>
+                <h2 style="margin:2px 0 0;font-size:15.5px;">Google Trends-এর ৪টি সেগমেন্ট ফাইল আপলোড করুন</h2>
             </div>
             <div style="display:flex;align-items:center;gap:8px;">
-                <label style="font-size:12px;color:#9ca3af;" data-en="Trend Period:" data-bn="ট্রেন্ড সময়কাল:">ট্রেন্ড সময়কাল:</label>
-                <div id="uploadTrendPeriodWrap" style="width:195px;"></div>
+                <label style="font-size:12px;color:#9ca3af;">Trend Period:</label>
+                <div id="uploadTrendPeriodWrap" style="width:190px;"></div>
             </div>
         </div>
-
         <div class="segment-upload-grid">
-            <div class="dropzone-card" data-input="segTimelineInput">
-                <input id="segTimelineInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
-                <div style="display:flex;gap:12px;align-items:flex-start;">
-                    <i data-lucide="trending-up" class="lucide" style="width:28px;height:28px;color:#8b5cf6;"></i>
-                    <div>
-                        <div style="font-size:12.5px;font-weight:700;color:#f3f4f6;">01. Interest Over Time (সময়ের সাথে আগ্রহ)</div>
-                        <div style="font-size:11.5px;color:#a78bfa;margin-top:2px;">File: <code>multiTimeline.csv</code></div>
-                        <div style="font-size:11.5px;color:#9ca3af;margin-top:5px;">
-                            <strong>EN:</strong> Upload Google Trends "Interest over time" CSV.<br/>
-                            <strong>বাংলা:</strong> তারিখ অনুযায়ী ট্রেন্ড গ্রাফের CSV ফাইল এখানে দিন (গ্রোথ ও ফোরকাস্ট বের হবে)।
-                        </div>
-                    </div>
-                </div>
-                <div class="dropzone-file-pill" id="pill-segTimelineInput">
-                    <i data-lucide="file-up" class="lucide"></i>
-                    <span>Drag & drop or click to browse / ফাইল সিলেক্ট করুন</span>
-                </div>
-            </div>
-
-            <div class="dropzone-card" data-input="segRegionInput">
-                <input id="segRegionInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
-                <div style="display:flex;gap:12px;align-items:flex-start;">
-                    <i data-lucide="globe-2" class="lucide" style="width:28px;height:28px;color:#8b5cf6;"></i>
-                    <div>
-                        <div style="font-size:12.5px;font-weight:700;color:#f3f4f6;">02. Interest by Region (দেশ ও অঞ্চল অনুযায়ী)</div>
-                        <div style="font-size:11.5px;color:#a78bfa;margin-top:2px;">File: <code>geoMap.csv</code></div>
-                        <div style="font-size:11.5px;color:#9ca3af;margin-top:5px;">
-                            <strong>EN:</strong> Upload Google Trends "Interest by region" CSV.<br/>
-                            <strong>বাংলা:</strong> কোন দেশ বা বিভাগে সার্চ বেশি তার ম্যাপ CSV ফাইল দিন (Country/Region অটো-ফিল হবে)।
-                        </div>
-                    </div>
-                </div>
-                <div class="dropzone-file-pill" id="pill-segRegionInput">
-                    <i data-lucide="file-up" class="lucide"></i>
-                    <span>Drag & drop or click to browse / ফাইল সিলেক্ট করুন</span>
-                </div>
-            </div>
-
-            <div class="dropzone-card" data-input="segTopicsInput">
-                <input id="segTopicsInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
-                <div style="display:flex;gap:12px;align-items:flex-start;">
-                    <i data-lucide="layers" class="lucide" style="width:28px;height:28px;color:#8b5cf6;"></i>
-                    <div>
-                        <div style="font-size:12.5px;font-weight:700;color:#f3f4f6;">03. Related Topics (সম্পর্কিত টপিক)</div>
-                        <div style="font-size:11.5px;color:#a78bfa;margin-top:2px;">File: <code>relatedEntities.csv</code></div>
-                        <div style="font-size:11.5px;color:#9ca3af;margin-top:5px;">
-                            <strong>EN:</strong> Upload Google Trends "Related topics" CSV.<br/>
-                            <strong>বাংলা:</strong> সম্পর্কিত টপিক বক্সের CSV ফাইল দিন (Sub-Niche ও Parent Topic অটো-ফিল হবে)।
-                        </div>
-                    </div>
-                </div>
-                <div class="dropzone-file-pill" id="pill-segTopicsInput">
-                    <i data-lucide="file-up" class="lucide"></i>
-                    <span>Drag & drop or click to browse / ফাইল সিলেক্ট করুন</span>
-                </div>
-            </div>
-
-            <div class="dropzone-card" data-input="segQueriesInput">
-                <input id="segQueriesInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" />
-                <div style="display:flex;gap:12px;align-items:flex-start;">
-                    <i data-lucide="file-spreadsheet" class="lucide" style="width:28px;height:28px;color:#8b5cf6;"></i>
-                    <div>
-                        <div style="font-size:12.5px;font-weight:700;color:#f3f4f6;">04. Related Queries / Keyword Sheet (কিওয়ার্ড লিস্ট)</div>
-                        <div style="font-size:11.5px;color:#a78bfa;margin-top:2px;">File: <code>relatedQueries.csv</code> / Ahrefs / XLSX</div>
-                        <div style="font-size:11.5px;color:#9ca3af;margin-top:5px;">
-                            <strong>EN:</strong> Upload "Related queries" or any SEO CSV/XLSX/TXT.<br/>
-                            <strong>বাংলা:</strong> সম্পর্কিত সার্চ কুয়েরি অথবা Volume/KD-সহ যেকোনো কিওয়ার্ড ফাইল এখানে দিন।
-                        </div>
-                    </div>
-                </div>
-                <div class="dropzone-file-pill" id="pill-segQueriesInput">
-                    <i data-lucide="file-up" class="lucide"></i>
-                    <span>Drag & drop or click to browse / ফাইল সিলেক্ট করুন</span>
-                </div>
-            </div>
+            <div class="dropzone-card" data-input="segTimelineInput"><input id="segTimelineInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" /><div style="font-weight:700;font-size:12.5px;">01. Interest Over Time (multiTimeline.csv)</div><div class="dropzone-file-pill" id="pill-segTimelineInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div></div>
+            <div class="dropzone-card" data-input="segRegionInput"><input id="segRegionInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" /><div style="font-weight:700;font-size:12.5px;">02. Interest by Region (geoMap.csv)</div><div class="dropzone-file-pill" id="pill-segRegionInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div></div>
+            <div class="dropzone-card" data-input="segTopicsInput"><input id="segTopicsInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" /><div style="font-weight:700;font-size:12.5px;">03. Related Topics (relatedEntities.csv)</div><div class="dropzone-file-pill" id="pill-segTopicsInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div></div>
+            <div class="dropzone-card" data-input="segQueriesInput"><input id="segQueriesInput" type="file" multiple accept=".csv,.xlsx,.xls,.txt" style="display:none;" /><div style="font-weight:700;font-size:12.5px;">04. Related Queries / SEO Sheet</div><div class="dropzone-file-pill" id="pill-segQueriesInput"><i data-lucide="file-up" class="lucide"></i><span>Drop or click to browse</span></div></div>
         </div>
-
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <span id="krUploadStatus" style="font-size:12.5px;color:#ef4444;"></span>
-            <button id="krUploadBtn" class="sharp-btn sharp-btn-primary">
-                <i data-lucide="sparkles" class="lucide"></i>
-                <span data-en="Upload & Auto-Analyze All Segments" data-bn="সব সেগমেন্ট আপলোড ও অটো-অ্যানালাইসিস করুন">সব সেগমেন্ট আপলোড ও অটো-অ্যানালাইসিস করুন</span>
-            </button>
+            <span id="krUploadStatus" style="font-size:12px;color:#a78bfa;"></span>
+            <button id="krUploadBtn" class="sharp-btn sharp-btn-primary"><i data-lucide="upload" class="lucide"></i><span>Upload & Analyze</span></button>
         </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;">
-                <div class="sketch-box" style="padding:16px;">
-            <div style="font-size:11px;color:#9ca3af;">AUTO KEYWORD GENERATOR ENGINE (BN → EN / EN → BN / BILINGUAL)</div>
-            <h2 style="margin:2px 0 10px;font-size:15px;" data-en="Auto-Generate Unique Keywords by Category" data-bn="ক্যাটাগরি সিলেক্ট করে বাংলা→ইংরেজি অটো ইউনিক কিওয়ার্ড জেনারেট">ক্যাটাগরি সিলেক্ট করে বাংলা→ইংরেজি অটো ইউনিক কিওয়ার্ড জেনারেট</h2>
-            <div style="display:grid;gap:9px;">
-                <input id="discSeedInput" class="sharp-input" placeholder="Seed keyword (বাংলা বা English লিখুন, যেমন: বীজগণিত)" />
-                <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;">
-                    <div id="discCategoryWrap"></div>
-                    <div id="discLangModeWrap"></div>
-                </div>
-                <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;">
-                    <input id="discCountry" class="sharp-input" value="BD" placeholder="Country Code (BD/US/GB)" />
-                    <input id="discMaxCount" type="number" min="10" max="120" value="40" class="sharp-input" title="Unique Keywords Limit" placeholder="Max Keywords (e.g. 40)" />
-                </div>
-                <button id="krDiscoverBtn" class="sharp-btn sharp-btn-primary">
-                    <i data-lucide="sparkles" class="lucide"></i>
-                    <span data-en="Auto-Generate & Add Unique Keywords" data-bn="অটো ইউনিক কিওয়ার্ড জেনারেট ও অ্যাড করুন">অটো ইউনিক কিওয়ার্ড জেনারেট ও অ্যাড করুন</span>
-                </button>
-                <div id="krDiscoverStatus" style="font-size:12px;color:#a78bfa;"></div>
+    <!-- 18-Input Manual Entry (Auto-Clears after add) -->
+    <div class="sketch-box" style="padding:16px;margin-bottom:14px;">
+        <div style="font-size:11px;color:#9ca3af;">18-INPUT DATA MATRIX (MANUAL ENTRY — AUTO-CLEARS AFTER ADD)</div>
+        <h2 style="margin:2px 0 10px;font-size:15.5px;">ম্যানুয়াল কিওয়ার্ড ও সব ম্যাথমেটিক্যাল ভ্যালু যোগ করুন</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:8px;">
+            <div id="manCategoryWrap"></div>
+            <div id="manSeparatorWrap"></div>
+            <input id="manCountry" class="sharp-input" placeholder="Country (e.g. BD/US)" />
+            <input id="manLang" class="sharp-input" placeholder="Language (Bengali/English)" />
+            <input id="manIntent" class="sharp-input" placeholder="Search Intent (Informational)" />
+            <input id="manContentType" class="sharp-input" placeholder="Content Type (Blog/Video)" />
+            <input id="manTopic" class="sharp-input" placeholder="Assigned Topic" />
+            <input id="manSourceLink" class="sharp-input" placeholder="Reference Source Link" />
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:8px;">
+            <input id="manVolume" type="number" class="sharp-input" placeholder="Search Volume" />
+            <input id="manKd" type="number" step="0.1" class="sharp-input" placeholder="Manual KD (0-100)" />
+            <input id="manAllintitle" type="number" class="sharp-input" placeholder="Allintitle" />
+            <input id="manCompCount" type="number" class="sharp-input" placeholder="Competitor Count" />
+            <input id="manCpc" type="number" step="0.01" class="sharp-input" placeholder="CPC ($)" />
+            <input id="manTrendsAvg" type="number" class="sharp-input" placeholder="Trends Avg (0-100)" />
+            <input id="manTrendsCur" type="number" step="0.1" class="sharp-input" placeholder="Trends Current" />
+            <input id="manTrendsPrev" type="number" step="0.1" class="sharp-input" placeholder="Trends Previous" />
+            <input id="manRegInt" type="number" step="0.1" class="sharp-input" placeholder="Regional Interest" />
+            <input id="manStdDev" type="number" step="0.1" class="sharp-input" placeholder="Trends StdDev" />
+            <input id="manIntentRating" type="number" step="1" class="sharp-input" placeholder="Intent Rating (0-100)" />
+            <input id="manWeakPages" type="number" class="sharp-input" placeholder="Weak SERP Pages" />
+            <input id="manAnalPages" type="number" class="sharp-input" placeholder="Analyzed SERP Pages" />
+            <input id="manUsage" type="number" min="1" value="1" class="sharp-input" placeholder="Use Count" />
+        </div>
+        <textarea id="manPasteArea" rows="3" class="sharp-textarea" placeholder="কমা, ট্যাব, স্পেস বা নতুন লাইনে কিওয়ার্ড পেস্ট করুন..."></textarea>
+        <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+            <span id="manPasteStatus" style="font-size:12px;color:#a78bfa;"></span>
+            <button id="manPasteBtn" class="sharp-btn sharp-btn-primary"><i data-lucide="plus-circle" class="lucide"></i><span>Add & Calculate 14 Metrics</span></button>
+        </div>
+    </div>
+
+    <!-- Custom Sheet & Column Mapper -->
+    <div id="mappedCsvSection" class="sketch-box" style="padding:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #272b36;padding-bottom:10px;margin-bottom:12px;">
+            <div>
+                <div style="font-size:11px;color:#9ca3af;">SHEET & COLUMN MAPPER (CSV / XLSX)</div>
+                <h2 style="margin:2px 0 0;font-size:15px;">CSV/XLSX শিট ও কলাম সিলেক্ট করে ডেটা ইম্পোর্ট করুন</h2>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <input id="mapFileInput" type="file" accept=".csv,.xlsx,.xls" class="sharp-input" style="width:230px;padding:6px;" />
+                <button id="mapPreviewBtn" type="button" class="sharp-btn"><i data-lucide="columns-3" class="lucide"></i><span>Detect</span></button>
             </div>
         </div>
-
-        <div class="sketch-box" style="padding:16px;">
-            <div style="font-size:11px;color:#9ca3af;">MANUAL CATEGORY-WISE ENTRY (COMMA / TAB / SPACE)</div>
-            <h2 style="margin:2px 0 10px;font-size:15px;color:#f3f4f6;" data-en="Paste Keywords by Category" data-bn="ক্যাটাগরি অনুযায়ী কিওয়ার্ড পেস্ট করুন">ক্যাটাগরি অনুযায়ী কিওয়ার্ড পেস্ট করুন</h2>
-            <div style="display:grid;grid-template-columns:1fr 1fr 76px;gap:8px;margin-bottom:8px;">
-                <div id="manCategoryWrap"></div>
-                <div id="manSeparatorWrap"></div>
-                <input id="manUsage" type="number" min="1" value="2" class="sharp-input" title="Usage Count" />
+        <div id="mapControlsWrap" style="display:none;">
+            <div style="display:grid;grid-template-columns:minmax(0,240px) 1fr;gap:10px;align-items:end;margin-bottom:10px;">
+                <div><label style="display:block;font-size:11px;color:#ef4444;margin-bottom:4px;">Select Sheet</label><div id="mapSheetWrap"></div></div>
+                <div id="mapSheetInfo" style="font-size:11.5px;color:#9ca3af;"></div>
             </div>
-            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:8px;">
-                <input id="manTopic" class="sharp-input" placeholder="Assigned Topic / টপিক" />
-                <input id="manSourceLink" type="url" class="sharp-input" placeholder="Open Source Link / লিংক" />
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:10px;">
+                <div><label style="font-size:11px;color:#9ca3af;">Keyword *</label><div id="mapColKeywordWrap"></div></div>
+                <div><label style="font-size:11px;color:#9ca3af;">Volume</label><div id="mapColVolumeWrap"></div></div>
+                <div><label style="font-size:11px;color:#9ca3af;">Manual KD</label><div id="mapColKdWrap"></div></div>
+                <div><label style="font-size:11px;color:#9ca3af;">Allintitle</label><div id="mapColAitWrap"></div></div>
+                <div><label style="font-size:11px;color:#9ca3af;">Competitor Count</label><div id="mapColCompWrap"></div></div>
+                <div><label style="font-size:11px;color:#9ca3af;">CPC</label><div id="mapColCpcWrap"></div></div>
+                <div><label style="font-size:11px;color:#9ca3af;">Trends Avg</label><div id="mapColInterestWrap"></div></div>
+                <div><label style="font-size:11px;color:#9ca3af;">Regional Interest</label><div id="mapColRegWrap"></div></div>
+                <div><label style="font-size:11px;color:#9ca3af;">Category</label><div id="mapColCatWrap"></div></div>
+                <div><label style="font-size:11px;color:#9ca3af;">Topic</label><div id="mapColTopicWrap"></div></div>
+                <div><label style="font-size:11px;color:#9ca3af;">Source Link</label><div id="mapColLinkWrap"></div></div>
+                <div><label style="font-size:11px;color:#9ca3af;">Mode</label><div id="mapModeWrap"></div></div>
             </div>
-            <textarea id="manPasteArea" rows="3" class="sharp-textarea" placeholder="Paste comma, tab, space or newline separated keywords..."></textarea>
-            <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
-                <span id="manPasteStatus" style="font-size:12px;color:#ef4444;"></span>
-                <button id="manPasteBtn" class="sharp-btn sharp-btn-primary">
-                    <i data-lucide="plus-circle" class="lucide"></i>
-                    <span data-en="Add to Table" data-bn="টেবিলে যোগ করুন">টেবিলে যোগ করুন</span>
-                </button>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span id="mapStatusMsg" style="font-size:12px;color:#a78bfa;"></span>
+                <button id="mapRunBtn" type="button" class="sharp-btn sharp-btn-primary"><i data-lucide="play" class="lucide"></i><span>Import & Run 14-Matrix</span></button>
             </div>
         </div>
     </div>
 </div>
 
-<!-- ট্যাব ২: Niche & Targeting Form -->
+<!-- TAB 2: NICHE & TARGETING -->
 <div id="tab-niche" style="display:none;">
     <div class="sketch-box" style="padding:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;border-bottom:1px solid #272b36;padding-bottom:12px;margin-bottom:14px;">
-            <div>
-                <div style="font-size:11.5px;color:#9ca3af;">Missing file/config fields are <span class="manual-badge">Highlighted Grey</span> — fill manually</div>
-                <h2 style="margin:4px 0 0;font-size:16px;color:#f3f4f6;" data-en="Niche & Targeting Form (Edit / Approve / Save)" data-bn="Niche ও Targeting ফর্ম (এডিট ও সেভ)">Niche ও Targeting ফর্ম</h2>
-            </div>
+            <h2 style="margin:0;font-size:16px;">Niche ও Targeting ফর্ম</h2>
             <div style="display:flex;gap:8px;align-items:center;">
-                <div id="krWebsiteConfigPickerWrap" style="width:240px;"></div>
-                <button id="saveNicheFormBtn" class="sharp-btn sharp-btn-primary">
-                    <i data-lucide="check-circle-2" class="lucide"></i>
-                    <span data-en="Approve & Save" data-bn="Approve ও সেভ করুন">Approve ও সেভ করুন</span>
-                </button>
+                <div id="krWebsiteConfigPickerWrap" style="width:230px;"></div>
+                <button id="saveNicheFormBtn" class="sharp-btn sharp-btn-primary"><i data-lucide="check-circle-2" class="lucide"></i><span>Approve & Save</span></button>
             </div>
         </div>
         <div id="nicheFormGrid" class="form-grid"></div>
-        <div id="nicheFormStatus" style="font-size:12px;color:#ef4444;margin-top:10px;"></div>
+        <div id="nicheFormStatus" style="font-size:12px;color:#a78bfa;margin-top:10px;"></div>
     </div>
 </div>
 
-<!-- ট্যাব ৩: ডেডিকেটেড KGR Calculator (Volume, KD, Allintitle + CSV Upload + Live Formula) -->
+<!-- TAB 3: 14-MATRIX LIVE INPUT & CALCULATOR -->
 <div id="tab-kgr" style="display:none;">
-    <!-- KGR Summary KPI -->
-    <div id="kgrSummaryGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px;"></div>
-
-    <!-- KGR CSV/XLSX Quick Upload & Column Mapper -->
-    <div class="sketch-box" style="padding:14px 16px;margin-bottom:12px;border-left:3px solid #ef4444;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-            <div>
-                <div style="font-size:11px;color:#9ca3af;">CSV / XLSX IMPORT FOR KGR (KEYWORD, VOLUME, KD, ALLINTITLE)</div>
-                <h2 style="margin:2px 0 0;font-size:15px;" data-en="Upload CSV/Excel to Auto-Calculate KGR" data-bn="CSV/Excel আপলোড করে অটো KGR ক্যালকুলেট করুন">CSV/Excel আপলোড করে অটো KGR ক্যালকুলেট করুন</h2>
-            </div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <input id="kgrFileInput" type="file" accept=".csv,.xlsx,.xls" class="sharp-input" style="width:230px;padding:6px;" />
-                <button id="kgrDetectColsBtn" type="button" class="sharp-btn">
-                    <i data-lucide="columns-3" class="lucide"></i>
-                    <span>Detect Columns</span>
-                </button>
-            </div>
-        </div>
-
-        <div id="kgrMapBox" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #272b36;">
-            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-bottom:10px;">
-                <div><label style="display:block;font-size:11px;color:#ef4444;margin-bottom:4px;">Select Sheet</label><div id="kgrSheetWrap"></div></div>
-                <div><label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">Keyword Column *</label><div id="kgrColKwWrap"></div></div>
-                <div><label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">Volume Column</label><div id="kgrColVolWrap"></div></div>
-                <div><label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">KD Column</label><div id="kgrColKdWrap"></div></div>
-                <div><label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">Allintitle Column</label><div id="kgrColAitWrap"></div></div>
-                <div><label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">Import Mode</label><div id="kgrModeWrap"></div></div>
-            </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-                <span id="kgrUploadMsg" style="font-size:12px;color:#a78bfa;"></span>
-                <button id="kgrRunImportBtn" type="button" class="sharp-btn sharp-btn-primary">
-                    <i data-lucide="calculator" class="lucide"></i>
-                    <span data-en="Import & Calculate KGR" data-bn="ইম্পোর্ট ও KGR হিসাব করুন">ইম্পোর্ট ও KGR হিসাব করুন</span>
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- KGR Live Editor Toolbar -->
+    <div id="kgrSummaryGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;margin-bottom:12px;"></div>
     <div class="sketch-box" style="padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-            <div id="kgrProjectSelectWrap" style="width:220px;"></div>
-            <input id="kgrSearchInput" class="sharp-input" style="width:200px;" placeholder="Search keyword..." />
-            <div id="kgrStatusFilterWrap" style="width:210px;"></div>
-            <span style="font-size:11px;color:#9ca3af;">Formula: KGR = Allintitle ÷ Volume (≤ 0.25 & Vol ≤ 250 = Golden Ratio)</span>
+            <div id="kgrProjectSelectWrap" style="width:210px;"></div>
+            <input id="kgrSearchInput" class="sharp-input" style="width:185px;" placeholder="Search keyword..." />
+            <div id="kgrStatusFilterWrap" style="width:195px;"></div>
         </div>
         <div style="display:flex;gap:8px;align-items:center;">
             <span id="kgrSaveAllMsg" style="font-size:12px;color:#a78bfa;"></span>
-            <button id="kgrSaveAllBtn" type="button" class="sharp-btn sharp-btn-primary">
-                <i data-lucide="save" class="lucide"></i>
-                <span data-en="Save All KGR Data" data-bn="সব KGR ডেটা সেভ করুন">সব KGR ডেটা সেভ করুন</span>
-            </button>
+            <button id="kgrSaveAllBtn" type="button" class="sharp-btn sharp-btn-primary"><i data-lucide="save" class="lucide"></i><span>Save & Recalculate All 14 Metrics</span></button>
         </div>
     </div>
-
-    <!-- Live KGR Calculator Table -->
     <div class="sketch-box" style="padding:10px;overflow-x:auto;">
-        <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:1050px;">
+        <table style="width:100%;border-collapse:collapse;font-size:11.5px;min-width:1680px;">
             <thead>
                 <tr style="background:#14171d;text-align:left;color:#ef4444;">
-                    <th style="padding:8px;border:1px solid #272b36;width:44px;">#</th>
-                    <th style="padding:8px;border:1px solid #272b36;">Keyword & Category</th>
-                    <th style="padding:8px;border:1px solid #272b36;width:120px;">Volume (Monthly)</th>
-                    <th style="padding:8px;border:1px solid #272b36;width:95px;">KD (0–100)</th>
-                    <th style="padding:8px;border:1px solid #272b36;width:120px;">Allintitle Count</th>
-                    <th style="padding:8px;border:1px solid #272b36;width:140px;">Check Allintitle</th>
-                    <th style="padding:8px;border:1px solid #272b36;width:110px;">Live KGR</th>
-                    <th style="padding:8px;border:1px solid #272b36;width:170px;">KGR Status</th>
-                    <th style="padding:8px;border:1px solid #272b36;width:80px;">Save</th>
+                    <th style="padding:7px;border:1px solid #272b36;">#</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Keyword (Click/DblClick Copy)</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Volume</th>
+                    <th style="padding:7px;border:1px solid #272b36;">KD</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Allintitle</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Comp Cnt</th>
+                    <th style="padding:7px;border:1px solid #272b36;">CPC ($)</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Trends Avg</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Cur / Prev</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Reg Int</th>
+                    <th style="padding:7px;border:1px solid #272b36;">StdDev</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Intent (0-100)</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Weak / Anal</th>
+                    <th style="padding:7px;border:1px solid #272b36;">KGR & Final Score</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Save</th>
                 </tr>
             </thead>
             <tbody id="kgrTableBody"></tbody>
@@ -296,77 +180,68 @@
     </div>
 </div>
 
-<!-- ট্যাব ৩: ড্যাশবোর্ড -->
+<!-- TAB 4: DASHBOARD -->
 <div id="tab-dashboard" style="display:none;">
     <div id="krKpiGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px;"></div>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;">
-        <div class="sketch-box" style="padding:14px;">
-            <div style="font-size:12px;color:#9ca3af;margin-bottom:8px;">Category & Golden Ratio Distribution</div>
-            <canvas id="chartCategory" height="210"></canvas>
-        </div>
-        <div class="sketch-box" style="padding:14px;">
-            <div style="font-size:12px;color:#9ca3af;margin-bottom:8px;">Opportunity Score Distribution (0–100)</div>
-            <canvas id="chartScore" height="210"></canvas>
-        </div>
+        <div class="sketch-box" style="padding:14px;"><div style="font-size:12px;color:#9ca3af;margin-bottom:8px;">Category Distribution</div><canvas id="chartCategory" height="210"></canvas></div>
+        <div class="sketch-box" style="padding:14px;"><div style="font-size:12px;color:#9ca3af;margin-bottom:8px;">Final Score Classification (0–100)</div><canvas id="chartScore" height="210"></canvas></div>
     </div>
 </div>
 
-<!-- ট্যাব ৪: ফাইনাল এডিটেবল মাস্টার টেবিল -->
+<!-- TAB 5: FINAL REPORT & FULL 14-MATRIX TABLE -->
 <div id="tab-master" style="display:none;">
-    <!-- Category-wise Bulk Topic, Reference Source Link & Use Count Assign -->
-    <div class="sketch-box" style="padding:14px;margin-bottom:12px;border-left:3px solid #7c3aed;">
-        <div style="font-size:11px;color:#9ca3af;margin-bottom:8px;">CATEGORY-WISE / SELECTED BULK ASSIGN — TOPIC, REFERENCE SOURCE LINK & USE COUNT</div>
-        <div style="display:grid;grid-template-columns:minmax(0,185px) minmax(0,1fr) minmax(0,1.2fr) minmax(0,95px) auto;gap:8px;align-items:center;">
+    <div class="sketch-box" style="padding:12px 14px;margin-bottom:12px;border-left:3px solid #7c3aed;">
+        <div style="font-size:11px;color:#9ca3af;margin-bottom:6px;">BULK ASSIGN TOPIC, REFERENCE SOURCE LINK & USE COUNT</div>
+        <div style="display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) minmax(0,1.2fr) minmax(0,85px) auto;gap:8px;align-items:center;">
             <div id="bulkTargetCatWrap"></div>
-            <input id="bulkTopicInput" class="sharp-input" placeholder="Topic Name (কোন টপিকে ব্যবহার হবে)" />
-            <input id="bulkSourceLinkInput" class="sharp-input" placeholder="Reference Source Link(s) (কমা দিয়ে একাধিক লিংক)" />
-            <input id="bulkUsageInput" type="number" min="1" class="sharp-input" placeholder="Use Count" title="কতবার ব্যবহার হবে" />
-            <button id="bulkAssignBtn" type="button" class="sharp-btn sharp-btn-primary">
-                <i data-lucide="check-check" class="lucide"></i>
-                <span data-en="Apply" data-bn="অ্যাপ্লাই করুন">অ্যাপ্লাই করুন</span>
-            </button>
+            <input id="bulkTopicInput" class="sharp-input" placeholder="Topic Name" />
+            <input id="bulkSourceLinkInput" class="sharp-input" placeholder="Reference Source Link(s)" />
+            <input id="bulkUsageInput" type="number" min="1" class="sharp-input" placeholder="Use" />
+            <button id="bulkAssignBtn" type="button" class="sharp-btn sharp-btn-primary"><i data-lucide="check-check" class="lucide"></i><span>Apply</span></button>
         </div>
-        <div id="bulkAssignStatus" style="font-size:11.5px;color:#a78bfa;margin-top:6px;"></div>
+        <div id="bulkAssignStatus" style="font-size:11.5px;color:#a78bfa;margin-top:5px;"></div>
     </div>
 
-    <!-- Filter & Export Bar -->
-    <div class="sketch-box" style="padding:14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
+    <div class="sketch-box" style="padding:12px 14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
-            <input id="masterSearchInput" class="sharp-input" style="width:200px;" placeholder="Search keyword / topic..." />
-            <div id="masterCatFilterWrap" style="width:185px;"></div>
-            <span style="font-size:11px;color:#9ca3af;">* Grey cells = Manual input needed</span>
+            <input id="masterSearchInput" class="sharp-input" style="width:190px;" placeholder="Search keyword / topic..." />
+            <div id="masterCatFilterWrap" style="width:170px;"></div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
-            <button id="expCsvBtn" class="sharp-btn sharp-btn-primary"><i data-lucide="download" class="lucide"></i><span>CSV</span></button>
+            <button id="autoAllintitleAllBtn" type="button" class="sharp-btn sharp-btn-primary"><i data-lucide="zap" class="lucide"></i><span>Auto Allintitle All</span></button>
+            <button id="bulkDeleteKwBtn" type="button" class="sharp-btn sharp-btn-danger"><i data-lucide="trash-2" class="lucide"></i><span>Delete Selected</span></button>
+            <button id="expCsvBtn" class="sharp-btn"><i data-lucide="download" class="lucide"></i><span>CSV</span></button>
             <button id="expXlsxBtn" class="sharp-btn"><i data-lucide="file-spreadsheet" class="lucide"></i><span>Excel</span></button>
             <button id="expJsonBtn" class="sharp-btn"><i data-lucide="braces" class="lucide"></i><span>JSON</span></button>
             <button id="expPdfBtn" class="sharp-btn"><i data-lucide="printer" class="lucide"></i><span>PDF</span></button>
         </div>
     </div>
 
-    <!-- Export Column Selector -->
     <div class="sketch-box" style="padding:10px 14px;margin-bottom:12px;">
-        <div style="font-size:11.5px;color:#9ca3af;margin-bottom:6px;" data-en="Select Columns for CSV / Excel Export:" data-bn="CSV / Excel এক্সপোর্টের জন্য প্রয়োজনীয় কলাম সিলেক্ট করুন:">CSV / Excel এক্সপোর্টের জন্য প্রয়োজনীয় কলাম সিলেক্ট করুন:</div>
+        <div style="font-size:11px;color:#9ca3af;margin-bottom:6px;">Select Export Columns:</div>
         <div id="exportColsWrap" style="display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;"></div>
     </div>
 
-    <!-- Final Master Table -->
     <div class="sketch-box" style="padding:10px;overflow-x:auto;">
-        <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:1560px;">
+        <table style="width:100%;border-collapse:collapse;font-size:11.5px;min-width:1950px;">
             <thead>
                 <tr style="background:#14171d;text-align:left;color:#ef4444;">
-                    <th style="padding:8px;border:1px solid #272b36;width:44px;"><input id="masterSelectAllChk" type="checkbox" title="Select All" /></th>
-                    <th style="padding:8px;border:1px solid #272b36;">Keyword & Cluster</th>
-                    <th style="padding:8px;border:1px solid #272b36;">Category</th>
-                    <th style="padding:8px;border:1px solid #272b36;">KD</th>
-                    <th style="padding:8px;border:1px solid #272b36;">Volume</th>
-                    <th style="padding:8px;border:1px solid #272b36;">Allintitle & KGR</th>
-                    <th style="padding:8px;border:1px solid #272b36;">Topic Name</th>
-                    <th style="padding:8px;border:1px solid #272b36;">How Many Use</th>
-                    <th style="padding:8px;border:1px solid #272b36;">Source Link & Use Link</th>
-                    <th style="padding:8px;border:1px solid #272b36;">Scoring (0–100)</th>
-                    <th style="padding:8px;border:1px solid #272b36;">Trend Analysis & Forecast</th>
-                    <th style="padding:8px;border:1px solid #272b36;">Full Details & Actions</th>
+                    <th style="padding:7px;border:1px solid #272b36;width:40px;"><input id="masterSelectAllChk" type="checkbox" /></th>
+                    <th style="padding:7px;border:1px solid #272b36;">Keyword (Click/DblClick)</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Cat / Country / Lang</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Volume</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Trends Avg & Growth</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Allintitle & KD</th>
+                    <th style="padding:7px;border:1px solid #272b36;">KGR</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Eff. & Opp.</th>
+                    <th style="padding:7px;border:1px solid #272b36;">CPC & Long-tail</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Intent & SERP Weak</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Rel/Reg/Stab</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Final Score & Priority</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Decision</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Topic, Use & Source Link</th>
+                    <th style="padding:7px;border:1px solid #272b36;">Actions</th>
                 </tr>
             </thead>
             <tbody id="masterTableBody"></tbody>
@@ -374,66 +249,37 @@
     </div>
 </div>
 
-<!-- Keyword Full Details Modal (10-Criteria Scoring + Trend Analysis + Clickable Reference Links) -->
+<!-- Keyword Full Report & 14-Matrix Details Modal -->
 <div id="kwDetailsModal" class="modal-backdrop">
-    <div class="modal-box" style="max-width:780px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #272b36;padding-bottom:10px;margin-bottom:14px;">
-            <h3 id="kwDetTitle" style="margin:0;font-size:16px;">Keyword Full Details</h3>
-            <button id="closeKwDetBtn" type="button" class="sharp-btn" style="padding:4px 10px;">
-                <i data-lucide="x" class="lucide"></i>
-            </button>
+    <div class="modal-box" style="max-width:860px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #272b36;padding-bottom:10px;margin-bottom:12px;">
+            <h3 id="kwDetTitle" style="margin:0;font-size:16px;">Keyword Full Report</h3>
+            <button id="closeKwDetBtn" type="button" class="sharp-btn" style="padding:4px 10px;"><i data-lucide="x" class="lucide"></i></button>
         </div>
         <div id="kwDetBody"></div>
     </div>
 </div>
 
-<!-- First Project Config / New Project Modal -->
+<!-- New Project Modal -->
 <div id="krNewProjModal" class="modal-backdrop">
     <div class="modal-box">
-        <h3 style="margin-top:0;border-bottom:1px solid #272b36;padding-bottom:10px;color:#f3f4f6;display:flex;align-items:center;gap:8px;">
-            <i data-lucide="folder-plus" class="lucide"></i>
-            <span data-en="New Keyword Research Project Config" data-bn="নতুন Keyword Research প্রজেক্ট কনফিগ">নতুন Keyword Research প্রজেক্ট কনফিগ</span>
-        </h3>
-        <div style="display:grid;gap:11px;margin-bottom:16px;">
-            <div>
-                <label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">Load from Saved Website Config (Optional)</label>
-                <div id="krModalSitePickerWrap"></div>
+        <h3 style="margin-top:0;border-bottom:1px solid #272b36;padding-bottom:10px;">নতুন Keyword Research প্রজেক্ট</h3>
+        <div style="display:grid;gap:10px;margin-bottom:14px;">
+            <div id="krModalSitePickerWrap"></div>
+            <input id="krNpTitle" class="sharp-input" placeholder="Project Title *" />
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;">
+                <input id="krNpWebsite" class="sharp-input" placeholder="Website Name" />
+                <input id="krNpUrl" class="sharp-input" placeholder="Domain (auto https://)" />
             </div>
-            <div>
-                <label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">Project Title / প্রজেক্টের নাম *</label>
-                <input id="krNpTitle" class="sharp-input" placeholder="e.g. Algebra SEO Cluster" />
-            </div>
-            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;">
-                <div>
-                    <label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">Website Name</label>
-                    <input id="krNpWebsite" class="sharp-input" placeholder="Academy Bangladesh" />
-                </div>
-                <div>
-                    <label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">Domain (Auto-formats to https://)</label>
-                    <input id="krNpUrl" class="sharp-input" placeholder="academybangladesh.com" />
-                </div>
-            </div>
-            <div>
-                <label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">Multiple Niches (Dropdown + Add Custom)</label>
-                <div id="krNpNicheWrap"></div>
-            </div>
-            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;">
-                <div>
-                    <label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">Target Countries (Multi)</label>
-                    <div id="krNpCountryWrap"></div>
-                </div>
-                <div>
-                    <label style="display:block;font-size:11px;color:#9ca3af;margin-bottom:4px;">Target Languages (Multi)</label>
-                    <div id="krNpLangWrap"></div>
-                </div>
+            <div id="krNpNicheWrap"></div>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;">
+                <div id="krNpCountryWrap"></div>
+                <div id="krNpLangWrap"></div>
             </div>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;">
-            <button id="krCancelProjBtn" class="sharp-btn" data-en="Cancel" data-bn="বাতিল">বাতিল</button>
-            <button id="krConfirmProjBtn" class="sharp-btn sharp-btn-primary">
-                <i data-lucide="check" class="lucide"></i>
-                <span data-en="Create Project" data-bn="তৈরি করুন">তৈরি করুন</span>
-            </button>
+            <button id="krCancelProjBtn" class="sharp-btn">Cancel</button>
+            <button id="krConfirmProjBtn" class="sharp-btn sharp-btn-primary">Create</button>
         </div>
     </div>
 </div>
@@ -441,13 +287,5 @@
 
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script type="module" src="/static/js/keyword_research.js?v=13"></script>
+<script type="module" src="/static/js/keyword_research.js?v=16"></script>
 {% endblock %}
-
-
-
-
-
-
-
-
