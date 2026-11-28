@@ -9,25 +9,37 @@
     <link rel="stylesheet" href="/static/css/brutal.css" />
 </head>
 <body>
-    <!-- গ্লোবাল কম্প্যাক্ট Evil Smile SVG + Music Beat লোডার -->
+    <!-- গ্লোবাল Evil Smile SVG + Time-Travel Warp + Crash Glitch + Evil Sound -->
     <div id="globalEvilLoader">
+        <div class="warp-bg" aria-hidden="true">
+            <div class="warp-ring"></div>
+            <div class="warp-ring"></div>
+            <div class="warp-ring"></div>
+            <div class="warp-ring"></div>
+            <div class="warp-ring"></div>
+        </div>
+        <div class="crash-glitch-layer" aria-hidden="true"></div>
+
         <div class="evil-loader-card">
+            <!-- ক্লিন ও অ্যাকুরেট Evil Smile SVG (কোনো র‍্যান্ডম সিম্বল নেই) -->
             <svg class="evil-svg-icon" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Evil Smile">
-                <rect x="4" y="4" width="56" height="56" stroke="#00ff66" stroke-width="2.2" fill="#050505"/>
-                <!-- তীক্ষ্ণ ভ্রু ও চোখ -->
-                <path d="M16 20L27 25L18 27Z" fill="#00ff66"/>
-                <path d="M48 20L37 25L46 27Z" fill="#00ff66"/>
-                <!-- Evil Grin -->
-                <path d="M15 37C21 48 43 48 49 37C42 42 22 42 15 37Z" fill="#00ff66"/>
-                <path d="M23 41V45M32 42V46M41 41V45" stroke="#000000" stroke-width="1.8"/>
+                <circle cx="32" cy="32" r="28" stroke="#00ff66" stroke-width="2.4" fill="#050505"/>
+                <!-- বাঁকা শয়তানি চোখ -->
+                <path d="M17 22L28 27.5L19.5 29.5L17 22Z" fill="#00ff66"/>
+                <path d="M47 22L36 27.5L44.5 29.5L47 22Z" fill="#00ff66"/>
+                <!-- তীক্ষ্ণ Evil Grin -->
+                <path d="M15 36.5C20.5 48.5 43.5 48.5 49 36.5C41.5 42.2 22.5 42.2 15 36.5Z" fill="#00ff66"/>
+                <path d="M23 40.5V45.2M32 41.5V46.2M41 40.5V45.2" stroke="#000000" stroke-width="1.9" stroke-linecap="square"/>
             </svg>
-            <div id="evilSymbolsStrip" class="evil-symbols-line">+_>:<?"{|+_>:</div>
+
             <div class="music-beat-bars" aria-hidden="true">
                 <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
-            <div style="font-family:'JetBrains Mono',monospace !important;font-size:10px;color:#888;letter-spacing:0.12em;">LOADING ABSEO...</div>
+            <div style="font-family:'JetBrains Mono',monospace !important;font-size:10px;color:#00ff66;letter-spacing:0.16em;">WARPING ABSEO</div>
         </div>
     </div>
+
+    <audio id="evilSoundFx" preload="auto" src="https://res.cloudinary.com/p7kfrr7l/video/upload/v1795851153/derunfassbare-diabolisches-lachen-252777.mp3"></audio>
 
     <div class="app-shell">
         <aside id="sidebar" class="sidebar">
@@ -72,29 +84,40 @@
     <script>
         (function () {
             const loader = document.getElementById("globalEvilLoader");
-            const strip = document.getElementById("evilSymbolsStrip");
-            const chars = '+_>:<?"{}|^~*#$%&/\\=';
-            const scramble = setInterval(() => {
-                if (!strip) return;
-                let s = "";
-                for (let i = 0; i < 14; i++) s += chars[Math.floor(Math.random() * chars.length)];
-                strip.textContent = s;
-            }, 85);
+            const audio = document.getElementById("evilSoundFx");
+
+            function playEvilSound() {
+                if (!audio) return;
+                audio.volume = 0.55;
+                audio.currentTime = 0;
+                const p = audio.play();
+                if (p && typeof p.catch === "function") {
+                    p.catch(() => {
+                        // ব্রাউজার অটোপ্লে ব্লক করলে প্রথম ক্লিকে আনলক করে বাজাবে
+                        const unlock = () => {
+                            audio.currentTime = 0;
+                            audio.play().catch(() => {});
+                            document.removeEventListener("pointerdown", unlock);
+                        };
+                        document.addEventListener("pointerdown", unlock, { once: true });
+                    });
+                }
+            }
+
+            playEvilSound();
 
             function hideLoader() {
-                clearInterval(scramble);
                 if (!loader) return;
                 loader.style.opacity = "0";
-                setTimeout(() => { loader.style.display = "none"; }, 260);
+                setTimeout(() => { loader.style.display = "none"; }, 280);
             }
 
             if (document.readyState === "complete") {
-                setTimeout(hideLoader, 750);
+                setTimeout(hideLoader, 950);
             } else {
-                window.addEventListener("load", () => setTimeout(hideLoader, 750));
+                window.addEventListener("load", () => setTimeout(hideLoader, 950));
             }
-            // সর্বোচ্চ ২.৫ সেকেন্ডের মধ্যে নিশ্চিতভাবে বন্ধ হবে
-            setTimeout(hideLoader, 2500);
+            setTimeout(hideLoader, 2400);
         })();
     </script>
 
