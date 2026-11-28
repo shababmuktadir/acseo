@@ -134,6 +134,27 @@ function mountStaticDropdowns() {
         })
     );
 
+    const btHost = document.getElementById("bulkTargetCatWrap");
+    if (btHost) {
+        btHost.appendChild(
+            createCustomDropdown({
+                options: [
+                    { value: "SELECTED", label: "Checked Rows Only" },
+                    { value: "PK", label: "Category: PK (Primary)" },
+                    { value: "SPK", label: "Category: SPK (Secondary)" },
+                    { value: "GUK", label: "Category: GUK (General)" },
+                    { value: "WK", label: "Category: WK (Question)" },
+                    { value: "Commercial", label: "Category: Commercial" },
+                    { value: "Golden Ratio", label: "Category: Golden Ratio" },
+                    { value: "ALL", label: "All Project Keywords" },
+                ],
+                value: "PK",
+                searchable: false,
+                inputId: "bulkTargetCat",
+            })
+        );
+    }
+
     // New Project Modal dropdowns
     attachDomainAutoFormat(document.getElementById("krNpUrl"));
     npNicheDd = createCustomDropdown({ options: NICHES, multi: true, allowCustom: true, inputId: "krNpNiche", placeholder: "Select multiple niches..." });
@@ -328,6 +349,92 @@ function renderDashboard() {
     });
 }
 
+function parseSourceLinks(raw) {
+    return String(raw || "")
+        .split(/[\n,]+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length > 3)
+        .map((s) => (/^https?:\/\//i.test(s) ? s : "https://" + s));
+}
+
+function openKeywordDetails(k) {
+    const modal = document.getElementById("kwDetailsModal");
+    const titleEl = document.getElementById("kwDetTitle");
+    const bodyEl = document.getElementById("kwDetBody");
+    if (!modal || !bodyEl) return;
+
+    titleEl.textContent = `${k.keyword} [${k.kw_category}]`;
+
+    let breakdown = {};
+    try { breakdown = JSON.parse(k.score_breakdown_json || "{}"); } catch {}
+
+    const links = parseSourceLinks(k.source_link);
+    const linksHtml = links.length
+        ? links.map((u, i) => `<a href="${u}" target="_blank" rel="noopener noreferrer" class="sharp-btn" style="padding:4px 9px;font-size:11px;margin:2px 4px 2px 0;"><i data-lucide="external-link" class="lucide" style="width:12px;height:12px;"></i><span>Use Link ${i + 1}</span></a>`).join("")
+        : `<span style="color:#9ca3af;">No reference link added</span>`;
+
+    const criteriaLabels = {
+        search_volume: "Search Volume (15)",
+        keyword_difficulty: "Keyword Difficulty (15)",
+        allintitle_competition: "Allintitle Competition (10)",
+        trends_growth: "Google Trends Growth (15)",
+        trend_stability: "Trend Stability (10)",
+        search_intent: "Search Intent (10)",
+        country_demand: "Country Demand (10)",
+        content_gap: "Content Gap / KGR (5)",
+        cpc_monetization: "CPC & Monetization (5)",
+        future_potential: "Future Trend Potential (5)",
+    };
+
+    const scoreRows = Object.entries(criteriaLabels).map(([key, label]) => {
+        const b = breakdown[key] || { score: null, max: "-", note: "Data Unavailable" };
+        const scTxt = b.score !== null && b.score !== undefined ? `${b.score} / ${b.max}` : `Missing (0/${b.max})`;
+        return `<tr>
+            <td style="padding:6px 8px;border:1px solid #272b36;">${label}</td>
+            <td style="padding:6px 8px;border:1px solid #272b36;font-weight:700;color:${b.score !== null ? "#a78bfa" : "#9ca3af"};">${scTxt}</td>
+            <td style="padding:6px 8px;border:1px solid #272b36;color:#9ca3af;">${b.note || "—"}</td>
+        </tr>`;
+    }).join("");
+
+    bodyEl.innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px;">
+            <div class="sketch-box" style="padding:10px;"><div style="font-size:10.5px;color:#9ca3af;">Opportunity Score</div><div style="font-size:18px;font-weight:700;color:#ef4444;">${k.opportunity_score} / 100</div><div style="font-size:10.5px;color:#a78bfa;">${k.score_rating} (Conf: ${k.confidence_score}%)</div></div>
+            <div class="sketch-box" style="padding:10px;"><div style="font-size:10.5px;color:#9ca3af;">KGR (Golden Ratio)</div><div style="font-size:18px;font-weight:700;">${k.kgr !== null ? k.kgr : "N/A"}</div><div style="font-size:10.5px;color:#9ca3af;">${k.kgr_status}</div></div>
+            <div class="sketch-box" style="padding:10px;"><div style="font-size:10.5px;color:#9ca3af;">Volume / KD / Allintitle</div><div style="font-size:14px;font-weight:700;">${k.search_volume ?? "N/A"} / ${k.kd ?? "N/A"} / ${k.allintitle ?? "N/A"}</div><div style="font-size:10.5px;color:#9ca3af;">CPC: ${k.cpc !== null ? "$" + k.cpc : "N/A"}</div></div>
+            <div class="sketch-box" style="padding:10px;"><div style="font-size:10.5px;color:#9ca3af;">Content Usage Plan</div><div style="font-size:13px;font-weight:700;">Use: ${k.usage_count || 1}x</div><div style="font-size:10.5px;color:#a78bfa;">Topic: ${k.assigned_topic || "Not assigned"}</div></div>
+        </div>
+
+        <div class="sketch-box" style="padding:10px 12px;margin-bottom:12px;">
+            <div style="font-size:11px;color:#ef4444;font-weight:700;margin-bottom:6px;">CONTENT REFERENCE SOURCE LINKS</div>
+            <div>${linksHtml}</div>
+            <div style="font-size:11px;color:#9ca3af;margin-top:6px;">Auto Class: <strong>${k.auto_class}</strong> | Cluster: <strong>${k.cluster_name}</strong> | Intent: <strong>${k.search_intent}</strong> (${k.keyword_type}) | Recommendation: <strong style="color:#a78bfa;">${k.recommendation}</strong></div>
+        </div>
+
+        <div class="sketch-box" style="padding:10px 12px;margin-bottom:12px;">
+            <div style="font-size:11px;color:#ef4444;font-weight:700;margin-bottom:6px;">TREND ANALYSIS & FORECAST (${k.trend_period || "Past 12 Months"})</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;font-size:12px;">
+                <div>Trends Index: <strong>${k.trends_interest ?? "N/A"}/100</strong></div>
+                <div>Growth %: <strong>${k.trend_growth !== null ? k.trend_growth + "%" : "N/A"}</strong></div>
+                <div>Category: <strong style="color:#a78bfa;">${k.trend_category}</strong></div>
+                <div>Direction: <strong>${k.trend_direction || "—"}</strong></div>
+                <div>3M Forecast: <strong>${k.forecast_3m || "—"}</strong></div>
+                <div>6M Forecast: <strong>${k.forecast_6m || "—"}</strong></div>
+                <div>12M Forecast: <strong>${k.forecast_12m || "—"}</strong></div>
+                <div>Country / Lang: <strong>${k.target_country || "—"} / ${k.target_language || "—"}</strong></div>
+            </div>
+        </div>
+
+        <div style="font-size:11px;color:#ef4444;font-weight:700;margin-bottom:6px;">100-POINT SCORING BREAKDOWN</div>
+        <table style="width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:10px;">
+            <thead><tr style="background:#14171d;"><th style="padding:6px 8px;border:1px solid #272b36;text-align:left;">Criteria</th><th style="padding:6px 8px;border:1px solid #272b36;text-align:left;">Score</th><th style="padding:6px 8px;border:1px solid #272b36;text-align:left;">Details</th></tr></thead>
+            <tbody>${scoreRows}</tbody>
+        </table>
+        <div style="font-size:11px;color:#9ca3af;">Source File: ${k.source_file || "Manual"} | Data Source: ${k.data_source || "—"} | SERP Features: ${k.serp_features || "—"}</div>
+    `;
+    modal.classList.add("open");
+    if (window.refreshIcons) window.refreshIcons();
+}
+
 function renderMasterTable() {
     const tbody = document.getElementById("masterTableBody");
     const q = (document.getElementById("masterSearchInput").value || "").trim().toLowerCase();
@@ -341,60 +448,70 @@ function renderMasterTable() {
     });
 
     if (!list.length) {
-        tbody.innerHTML = `<tr><td colspan="14" style="padding:18px;text-align:center;color:#9ca3af;">No keywords yet. Upload files or add manually in Tab 01.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="12" style="padding:18px;text-align:center;color:#9ca3af;">No keywords yet. Upload files or add manually in Tab 01.</td></tr>`;
         return;
     }
 
     tbody.innerHTML = "";
     list.forEach((k, idx) => {
         const tr = document.createElement("tr");
-        tr.style.borderBottom = "1px solid #dce3ec";
+        tr.style.borderBottom = "1px solid #272b36";
         const gSearch = `https://www.google.com/search?q=${encodeURIComponent(k.keyword)}`;
         const gAit = `https://www.google.com/search?q=${encodeURIComponent('allintitle:"' + k.keyword + '"')}`;
-        const kgrColor = k.kgr !== null && k.kgr <= 0.25 ? "#dc2626" : "#b4bac6";
+        const kgrColor = k.kgr !== null && k.kgr <= 0.25 ? "#ef4444" : "#9ca3af";
         const mCls = (v) => (v === null || v === undefined || String(v).trim() === "" ? "needs-manual" : "");
 
+        const parsedLinks = parseSourceLinks(k.source_link);
+        const openLinkBtns = parsedLinks.length
+            ? parsedLinks.slice(0, 2).map((u, i) => `<a href="${u}" target="_blank" rel="noopener noreferrer" class="sharp-btn" style="padding:2px 6px;font-size:10px;margin-top:4px;" title="${u}"><i data-lucide="external-link" class="lucide" style="width:11px;height:11px;"></i><span>Use Link${parsedLinks.length > 1 ? " " + (i + 1) : ""}</span></a>`).join(" ")
+            : "";
+
         tr.innerHTML = `
-            <td style="padding:6px;border:1px solid #272b36;">${idx + 1}</td>
-            <td style="padding:6px;border:1px solid #272b36;min-width:170px;">
+            <td style="padding:6px;border:1px solid #272b36;text-align:center;">
+                <input type="checkbox" class="master-row-chk" data-kid="${k.id}" />
+                <div style="font-size:10px;color:#9ca3af;">${idx + 1}</div>
+            </td>
+            <td style="padding:6px;border:1px solid #272b36;min-width:175px;">
                 <div style="font-weight:700;color:#f3f4f6;">${k.keyword}</div>
-                <div style="font-size:10px;color:#a78bfa;">${k.auto_class} | ${k.cluster_name}</div>
-                <div style="font-size:10px;color:#64748b;">Src: ${k.source_file}</div>
+                <div style="font-size:10px;color:#a78bfa;">${k.auto_class} | ${k.search_intent}</div>
+                <div style="font-size:10px;color:#9ca3af;">${k.cluster_name}</div>
             </td>
             <td style="padding:6px;border:1px solid #272b36;">
-                <select class="sharp-input tbl-cat" style="padding:4px 24px 4px 6px;font-size:11px;">
+                <select class="sharp-input tbl-cat" style="padding:4px 24px 4px 6px;font-size:11px;width:110px;">
                     ${["PK", "SPK", "GUK", "WK", "Commercial", "Golden Ratio"].map((c) => `<option value="${c}" ${k.kw_category === c ? "selected" : ""}>${c}</option>`).join("")}
                 </select>
             </td>
-            <td style="padding:6px;border:1px solid #272b36;"><input type="number" min="1" class="sharp-input tbl-use" style="width:55px;padding:4px;" value="${k.usage_count || 1}" /></td>
-            <td style="padding:6px;border:1px solid #272b36;"><input class="sharp-input tbl-topic ${mCls(k.assigned_topic)}" style="width:140px;padding:4px;" value="${(k.assigned_topic || "").replace(/"/g, "&quot;")}" placeholder="Topic" /></td>
-            <td style="padding:6px;border:1px solid #272b36;"><input class="sharp-input tbl-link ${mCls(k.source_link)}" style="width:140px;padding:4px;" value="${(k.source_link || "").replace(/"/g, "&quot;")}" placeholder="Source URL" /></td>
-            <td style="padding:6px;border:1px solid #272b36;"><input type="number" class="sharp-input tbl-vol ${mCls(k.search_volume)}" style="width:72px;padding:4px;" value="${k.search_volume ?? ""}" placeholder="Manual" /></td>
-            <td style="padding:6px;border:1px solid #272b36;"><input type="number" step="0.1" class="sharp-input tbl-kd ${mCls(k.kd)}" style="width:58px;padding:4px;" value="${k.kd ?? ""}" placeholder="Manual" /></td>
-            <td style="padding:6px;border:1px solid #272b36;"><input type="number" class="sharp-input tbl-ait ${mCls(k.allintitle)}" style="width:65px;padding:4px;" value="${k.allintitle ?? ""}" placeholder="Manual" /></td>
-            <td style="padding:6px;border:1px solid #272b36;color:${kgrColor};">
-                <strong>${k.kgr !== null ? k.kgr : "N/A"}</strong>
-                <div style="font-size:10px;">${k.kgr_status}</div>
+            <td style="padding:6px;border:1px solid #272b36;"><input type="number" step="0.1" class="sharp-input tbl-kd ${mCls(k.kd)}" style="width:58px;padding:4px;" value="${k.kd ?? ""}" placeholder="KD" /></td>
+            <td style="padding:6px;border:1px solid #272b36;"><input type="number" class="sharp-input tbl-vol ${mCls(k.search_volume)}" style="width:72px;padding:4px;" value="${k.search_volume ?? ""}" placeholder="Vol" /></td>
+            <td style="padding:6px;border:1px solid #272b36;min-width:115px;">
+                <div style="display:flex;gap:4px;align-items:center;margin-bottom:3px;">
+                    <input type="number" class="sharp-input tbl-ait ${mCls(k.allintitle)}" style="width:62px;padding:3px 4px;font-size:11px;" value="${k.allintitle ?? ""}" placeholder="AIT" />
+                    <strong style="color:${kgrColor};font-size:11.5px;">${k.kgr !== null ? k.kgr : "N/A"}</strong>
+                </div>
+                <div style="font-size:10px;color:${kgrColor};">${k.kgr_status}</div>
             </td>
-            <td style="padding:6px;border:1px solid #272b36;font-size:10.5px;">
-                <div>Idx: ${k.trends_interest ?? "N/A"}/100 | ${k.trend_growth !== null ? k.trend_growth + "%" : "N/A"}</div>
-                <div style="color:#ef4444;">${k.trend_category} (${k.trend_period})</div>
-                <div style="color:#64748b;">3M: ${k.forecast_3m}</div>
+            <td style="padding:6px;border:1px solid #272b36;"><input class="sharp-input tbl-topic ${mCls(k.assigned_topic)}" style="width:145px;padding:4px;" value="${(k.assigned_topic || "").replace(/"/g, "&quot;")}" placeholder="Topic Name" /></td>
+            <td style="padding:6px;border:1px solid #272b36;"><input type="number" min="1" class="sharp-input tbl-use" style="width:58px;padding:4px;" value="${k.usage_count || 1}" /></td>
+            <td style="padding:6px;border:1px solid #272b36;min-width:165px;">
+                <input class="sharp-input tbl-link ${mCls(k.source_link)}" style="width:155px;padding:4px;" value="${(k.source_link || "").replace(/"/g, "&quot;")}" placeholder="Paste Reference Link" />
+                <div style="display:flex;flex-wrap:wrap;gap:4px;">${openLinkBtns}</div>
             </td>
-            <td style="padding:6px;border:1px solid #272b36;">
-                <strong style="color:#f3f4f6;">${k.opportunity_score}/100</strong>
+            <td style="padding:6px;border:1px solid #272b36;min-width:110px;">
+                <strong style="color:#ef4444;font-size:13px;">${k.opportunity_score}/100</strong>
                 <div style="font-size:10px;color:#a78bfa;">${k.score_rating}</div>
-                <div style="font-size:10px;color:#64748b;">Conf: ${k.confidence_score}%</div>
+                <div style="font-size:10px;color:#9ca3af;">Conf: ${k.confidence_score}%</div>
             </td>
-            <td style="padding:6px;border:1px solid #272b36;font-size:10.5px;">
-                <div>${k.target_country || "—"} | ${k.target_language || "—"}</div>
-                <div style="color:#64748b;">${k.target_audience || "—"}</div>
+            <td style="padding:6px;border:1px solid #272b36;font-size:10.5px;min-width:155px;">
+                <div>Idx: <strong>${k.trends_interest ?? "N/A"}/100</strong> | Growth: <strong>${k.trend_growth !== null ? k.trend_growth + "%" : "N/A"}</strong></div>
+                <div style="color:#a78bfa;">${k.trend_category} • ${k.trend_direction || "—"}</div>
+                <div style="color:#9ca3af;">3M: ${k.forecast_3m || "—"}</div>
             </td>
             <td style="padding:6px;border:1px solid #272b36;white-space:nowrap;">
                 <button class="sharp-btn sharp-btn-primary tbl-save" style="padding:4px 7px;font-size:10px;" title="Save Row"><i data-lucide="save" class="lucide" style="width:12px;height:12px;"></i></button>
+                <button class="sharp-btn tbl-details" style="padding:4px 7px;font-size:10px;" title="Full Details (Scoring + Trend)"><i data-lucide="info" class="lucide" style="width:12px;height:12px;"></i></button>
                 <button class="sharp-btn tbl-ait-btn" style="padding:4px 7px;font-size:10px;" title="SerpApi Allintitle"><i data-lucide="zap" class="lucide" style="width:12px;height:12px;"></i></button>
                 <a href="${gAit}" target="_blank" rel="noopener" class="sharp-btn" style="padding:4px 6px;font-size:10px;" title="Google Allintitle">AIT</a>
-                <a href="${gSearch}" target="_blank" rel="noopener" class="sharp-btn" style="padding:4px 6px;font-size:10px;" title="Google Search"><i data-lucide="external-link" class="lucide" style="width:12px;height:12px;"></i></a>
+                <a href="${gSearch}" target="_blank" rel="noopener" class="sharp-btn" style="padding:4px 6px;font-size:10px;" title="Google Search"><i data-lucide="search" class="lucide" style="width:12px;height:12px;"></i></a>
                 <button class="sharp-btn sharp-btn-danger tbl-del" style="padding:4px 6px;font-size:10px;" title="Delete"><i data-lucide="trash-2" class="lucide" style="width:12px;height:12px;"></i></button>
             </td>
         `;
@@ -402,6 +519,8 @@ function renderMasterTable() {
         tr.querySelectorAll("input.needs-manual").forEach((inp) => {
             inp.addEventListener("input", () => inp.classList.toggle("needs-manual", inp.value.trim() === ""));
         });
+
+        tr.querySelector(".tbl-details").onclick = () => openKeywordDetails(k);
 
         tr.querySelector(".tbl-save").onclick = async () => {
             const toNum = (v) => (v === "" ? null : Number(v));
@@ -626,6 +745,59 @@ function bindEvents() {
     document.getElementById("expXlsxBtn").onclick = () => downloadExport("xlsx");
     document.getElementById("expJsonBtn").onclick = () => downloadExport("json");
     document.getElementById("expPdfBtn").onclick = () => window.print();
+    const closeDet = document.getElementById("closeKwDetBtn");
+    if (closeDet) closeDet.onclick = () => document.getElementById("kwDetailsModal").classList.remove("open");
+
+    const selAllChk = document.getElementById("masterSelectAllChk");
+    if (selAllChk) {
+        selAllChk.onchange = (e) => {
+            document.querySelectorAll(".master-row-chk").forEach((c) => (c.checked = e.target.checked));
+        };
+    }
+
+    const bulkBtn = document.getElementById("bulkAssignBtn");
+    if (bulkBtn) {
+        bulkBtn.onclick = async () => {
+            if (!CURRENT_PID) return;
+            const target = (document.getElementById("bulkTargetCat") || {}).value || "PK";
+            const assigned_topic = document.getElementById("bulkTopicInput").value.trim();
+            const source_link = document.getElementById("bulkSourceLinkInput").value.trim();
+            const uRaw = document.getElementById("bulkUsageInput").value.trim();
+            const usage_count = uRaw !== "" ? Number(uRaw) : null;
+            const msg = document.getElementById("bulkAssignStatus");
+
+            if (!assigned_topic && !source_link && usage_count === null) {
+                msg.textContent = "অন্তত Topic Name, Reference Link অথবা Use Count লিখুন।";
+                return;
+            }
+
+            let keyword_ids = [];
+            let category = target;
+            if (target === "SELECTED") {
+                keyword_ids = Array.from(document.querySelectorAll(".master-row-chk:checked")).map((c) => c.dataset.kid);
+                if (!keyword_ids.length) {
+                    msg.textContent = "চেকবক্স থেকে অন্তত একটি কিওয়ার্ড সিলেক্ট করুন।";
+                    return;
+                }
+                category = "";
+            }
+
+            const res = await apiFetch(`/api/keyword-research/projects/${CURRENT_PID}/bulk-assign-category`, {
+                method: "POST",
+                body: JSON.stringify({ category, keyword_ids, assigned_topic, source_link, usage_count }),
+            });
+            const out = await res.json();
+            if (!res.ok) {
+                msg.textContent = out.detail || "আপডেট ব্যর্থ হয়েছে।";
+                return;
+            }
+            msg.textContent = `সফল! ${out.updated_count}টি কিওয়ার্ডে Topic / Reference Link / Use Count আপডেট হয়েছে।`;
+            document.getElementById("bulkTopicInput").value = "";
+            document.getElementById("bulkSourceLinkInput").value = "";
+            document.getElementById("bulkUsageInput").value = "";
+            await loadProjectDetail(CURRENT_PID);
+        };
+    }
 }
 
 async function boot() {
@@ -637,6 +809,7 @@ async function boot() {
 }
 
 boot();
+
 
 
 

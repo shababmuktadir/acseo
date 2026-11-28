@@ -894,3 +894,52 @@ async def live_serp_search(payload: LiveSerpPayload, _: dict = Depends(verify_us
 
     paa = [p.get("question", "") for p in data.get("related_questions", []) if p.get("question")]
     return {"results": results, "paa": paa}
+
+class BulkAssignPayload(BaseModel):
+    category: str = ""
+    keyword_ids: List[str] = []
+    assigned_topic: str = ""
+    source_link: str = ""
+    usage_count: int | None = None
+
+@router.post("/projects/{project_id}/bulk-assign-category")
+async def bulk_assign_category(project_id: str, payload: BulkAssignPayload, user: dict = Depends(verify_user)):
+    await ensure_tenant_schema()
+    uid = user["uid"]
+    topic = payload.assigned_topic.strip()
+    link = payload.source_link.strip()
+    use_cnt = max(1, int(payload.usage_count)) if payload.usage_count is not None else None
+
+    if not topic and not link and use_cnt is None:
+        raise HTTPException(status_code=400, detail="অন্তত Topic, Source Link অথবা Use Count দিন।")
+
+    if payload.keyword_ids:
+        target_rows = []
+        for kid in payload.keyword_ids:
+            r = await db_query("SELECT * FROM kw_items WHERE id = ? AND project_id = ? AND user_id = ?", [kid, project_id, uid])
+            if r:
+                target_rows.append(r[0])
+    elif payload.category and payload.category != "ALL":
+        target_rows = await db_query(
+            "SELECT * FROM kw_items WHERE project_id = ? AND user_id = ? AND kw_category = ?",
+            [project_id, uid, payload.category],
+        )
+    else:
+        target_rows = await db_query(
+            "SELECT * FROM kw_items WHERE project_id = ? AND user_id = ?",
+            [project_id, uid],
+        )
+
+    now = _now_iso()
+    updated = 0
+    for row in target_rows:
+        new_topic = topic if topic else (row.get("assigned_topic") or "")
+        new_link = link if link else (row.get("source_link") or "")
+        new_use = use_cnt if use_cnt is not None else int(row.get("usage_count") or 1)
+        await db_query(
+            "UPDATE kw_items SET assigned_topic = ?, source_link = ?, usage_count = ?, updated_at = ? WHERE id = ? AND user_id = ?",
+            [new_topic, new_link, new_use, now, row["id"], uid],
+        )
+        updated += 1
+
+    return {"updated_count": updated}

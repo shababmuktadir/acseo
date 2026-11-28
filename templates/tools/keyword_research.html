@@ -230,6 +230,23 @@
 
 <!-- ট্যাব ৪: ফাইনাল এডিটেবল মাস্টার টেবিল -->
 <div id="tab-master" style="display:none;">
+    <!-- Category-wise Bulk Topic, Reference Source Link & Use Count Assign -->
+    <div class="sketch-box" style="padding:14px;margin-bottom:12px;border-left:3px solid #7c3aed;">
+        <div style="font-size:11px;color:#9ca3af;margin-bottom:8px;">CATEGORY-WISE / SELECTED BULK ASSIGN — TOPIC, REFERENCE SOURCE LINK & USE COUNT</div>
+        <div style="display:grid;grid-template-columns:minmax(0,185px) minmax(0,1fr) minmax(0,1.2fr) minmax(0,95px) auto;gap:8px;align-items:center;">
+            <div id="bulkTargetCatWrap"></div>
+            <input id="bulkTopicInput" class="sharp-input" placeholder="Topic Name (কোন টপিকে ব্যবহার হবে)" />
+            <input id="bulkSourceLinkInput" class="sharp-input" placeholder="Reference Source Link(s) (কমা দিয়ে একাধিক লিংক)" />
+            <input id="bulkUsageInput" type="number" min="1" class="sharp-input" placeholder="Use Count" title="কতবার ব্যবহার হবে" />
+            <button id="bulkAssignBtn" type="button" class="sharp-btn sharp-btn-primary">
+                <i data-lucide="check-check" class="lucide"></i>
+                <span data-en="Apply" data-bn="অ্যাপ্লাই করুন">অ্যাপ্লাই করুন</span>
+            </button>
+        </div>
+        <div id="bulkAssignStatus" style="font-size:11.5px;color:#a78bfa;margin-top:6px;"></div>
+    </div>
+
+    <!-- Filter & Export Bar -->
     <div class="sketch-box" style="padding:14px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
             <input id="masterSearchInput" class="sharp-input" style="width:200px;" placeholder="Search keyword / topic..." />
@@ -244,28 +261,46 @@
         </div>
     </div>
 
+    <!-- Export Column Selector -->
+    <div class="sketch-box" style="padding:10px 14px;margin-bottom:12px;">
+        <div style="font-size:11.5px;color:#9ca3af;margin-bottom:6px;" data-en="Select Columns for CSV / Excel Export:" data-bn="CSV / Excel এক্সপোর্টের জন্য প্রয়োজনীয় কলাম সিলেক্ট করুন:">CSV / Excel এক্সপোর্টের জন্য প্রয়োজনীয় কলাম সিলেক্ট করুন:</div>
+        <div id="exportColsWrap" style="display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;"></div>
+    </div>
+
+    <!-- Final Master Table -->
     <div class="sketch-box" style="padding:10px;overflow-x:auto;">
-        <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:1480px;">
+        <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:1560px;">
             <thead>
-                <tr style="background:#1c2029;text-align:left;color:#f3f4f6;">
-                    <th style="padding:8px;border:1px solid #343946;">#</th>
-                    <th style="padding:8px;border:1px solid #343946;">Keyword & Cluster</th>
-                    <th style="padding:8px;border:1px solid #343946;">Category</th>
-                    <th style="padding:8px;border:1px solid #343946;">Use Count</th>
-                    <th style="padding:8px;border:1px solid #343946;">Assigned Topic</th>
-                    <th style="padding:8px;border:1px solid #343946;">Open Source Link</th>
-                    <th style="padding:8px;border:1px solid #343946;">Volume</th>
-                    <th style="padding:8px;border:1px solid #343946;">KD</th>
-                    <th style="padding:8px;border:1px solid #343946;">Allintitle</th>
-                    <th style="padding:8px;border:1px solid #343946;">KGR (Golden Ratio)</th>
-                    <th style="padding:8px;border:1px solid #343946;">Trends (0-100) & Forecast</th>
-                    <th style="padding:8px;border:1px solid #343946;">Score & Conf.</th>
-                    <th style="padding:8px;border:1px solid #343946;">Country / Lang / Audience</th>
-                    <th style="padding:8px;border:1px solid #343946;">Verify & Actions</th>
+                <tr style="background:#14171d;text-align:left;color:#ef4444;">
+                    <th style="padding:8px;border:1px solid #272b36;width:44px;"><input id="masterSelectAllChk" type="checkbox" title="Select All" /></th>
+                    <th style="padding:8px;border:1px solid #272b36;">Keyword & Cluster</th>
+                    <th style="padding:8px;border:1px solid #272b36;">Category</th>
+                    <th style="padding:8px;border:1px solid #272b36;">KD</th>
+                    <th style="padding:8px;border:1px solid #272b36;">Volume</th>
+                    <th style="padding:8px;border:1px solid #272b36;">Allintitle & KGR</th>
+                    <th style="padding:8px;border:1px solid #272b36;">Topic Name</th>
+                    <th style="padding:8px;border:1px solid #272b36;">How Many Use</th>
+                    <th style="padding:8px;border:1px solid #272b36;">Source Link & Use Link</th>
+                    <th style="padding:8px;border:1px solid #272b36;">Scoring (0–100)</th>
+                    <th style="padding:8px;border:1px solid #272b36;">Trend Analysis & Forecast</th>
+                    <th style="padding:8px;border:1px solid #272b36;">Full Details & Actions</th>
                 </tr>
             </thead>
             <tbody id="masterTableBody"></tbody>
         </table>
+    </div>
+</div>
+
+<!-- Keyword Full Details Modal (10-Criteria Scoring + Trend Analysis + Clickable Reference Links) -->
+<div id="kwDetailsModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:780px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #272b36;padding-bottom:10px;margin-bottom:14px;">
+            <h3 id="kwDetTitle" style="margin:0;font-size:16px;">Keyword Full Details</h3>
+            <button id="closeKwDetBtn" type="button" class="sharp-btn" style="padding:4px 10px;">
+                <i data-lucide="x" class="lucide"></i>
+            </button>
+        </div>
+        <div id="kwDetBody"></div>
     </div>
 </div>
 
@@ -323,8 +358,9 @@
 
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script type="module" src="/static/js/keyword_research.js?v=9"></script>
+<script type="module" src="/static/js/keyword_research.js?v=10"></script>
 {% endblock %}
+
 
 
 
